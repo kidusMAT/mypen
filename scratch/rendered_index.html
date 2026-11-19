@@ -1,0 +1,656 @@
+HTTP/1.1 200 OK
+Date: Sat, 14 Nov 2026 20:26:04 GMT
+Server: WSGIServer/0.2 CPython/3.11.9
+Content-Type: text/html; charset=utf-8
+X-Frame-Options: DENY
+Vary: Cookie
+Content-Length: 27518
+X-Content-Type-Options: nosniff
+Referrer-Policy: same-origin
+Cross-Origin-Opener-Policy: same-origin
+Set-Cookie:  csrftoken=ZpnKoKjKB3csZH1YI8XpfibPmmgpKidE; expires=Sat, 13 Nov 2027 20:26:04 GMT; Max-Age=31449600; Path=/; SameSite=Lax
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="google-site-verification" content="hb9sVkQOrLTxBAp2l2_75e1iXM0S2waGPLmsMDWX5dM" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <link rel="stylesheet" href="/static/newapp/css/style.a7fab13930cd.css?v=4">
+    <link rel="icon" type="image/svg+xml" href="/static/newapp/images/favicon.df5611cf367a.svg?v=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <title> Mypen | home page </title>
+    
+</head>
+
+<body>
+    <canvas id="star-sparks-bg" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; opacity: 1;"></canvas>
+    
+    <header class="global-header">
+        <div class="header-container">
+            <div class="header-left">
+                <a href="/" class="logo-inkwell">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>Mypen</span>
+                </a>
+            </div>
+
+            <nav class="header-center">
+                <ul class="nav-links">
+                    <li><a href="/discover/">Discover</a></li>
+                    <li><a href="/feed/">Trending</a></li>
+
+                    <li><a href="/poems/">Poems</a></li>
+                    <li><a href="/scripts/">Scripts</a></li>
+                    <li><a href="/books/">Books</a></li>
+                    <li><a href="/confessions/">Confessions</a></li>
+                    <li><a href="/reviews/">Reviews</a></li>
+
+                </ul>
+            </nav>
+
+            <div class="header-right">
+                <ul class="user-actions">
+                    
+                    <li><a href="/accounts/login/" class="signin">Sign In</a></li>
+                    
+                    <li><a href="/write/new/" class="btn-start-writing"><i class="fa-solid fa-pen-nib"></i> Start
+                            Writing</a></li>
+                </ul>
+                <button class="mobile-menu-btn" id="mobile-menu-toggle">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+        <!-- Mobile Navigation Overlay -->
+        <div class="mobile-nav-overlay" id="mobile-nav-overlay">
+            <div class="mobile-nav-content">
+                <div class="mobile-nav-header">
+                    <a href="/" class="logo-inkwell">
+                        <i class="fa-solid fa-book-open"></i>
+                        <span>Mypen</span>
+                    </a>
+                    <button class="close-mobile-menu" id="close-mobile-menu">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+                <ul class="mobile-nav-links">
+                    <li><a href="/discover/">Discover</a></li>
+                    <li><a href="/feed/">Trending</a></li>
+                    <li><a href="/poems/">Poems</a></li>
+                    <li><a href="/scripts/">Scripts</a></li>
+                    <li><a href="/books/">Books</a></li>
+                    <li><a href="/confessions/">Confessions</a></li>
+                    <li><a href="/reviews/">Reviews</a></li>
+                </ul>
+                <div class="mobile-user-actions">
+                    
+                    <a href="/accounts/login/" class="mobile-signin">Sign In</a>
+                    
+                    <a href="/write/new/" class="mobile-btn-start">Start Writing</a>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    
+<div class="scroll-progress-container">
+    <div class="scroll-progress-bar" id="progressBar"></div>
+</div>
+
+<section class="first reveal">
+    <div class="top reveal-scale delay-100">
+        <h1>Write Your Story,<span> Share Your World</span> </h1>
+    </div>
+    <div class="mid reveal delay-200">
+        <p>A beautiful space for writers, storytellers, and dreamers. Create and publish stories, books, and scripts
+            that captivate readers worldwide.</p>
+    </div>
+    <div class="btns reveal delay-300">
+        <a href="/write/new/" class="swf">Start Writing Free</a>
+        <a href="/discover/" class="es">Explore Stories</a>
+    </div>
+    <div class="statstics reveal delay-400">
+        <div>
+            <p class="nums">7</p>
+            <p class="labels">Writers</p>
+        </div>
+        <div>
+            <p class="nums">4</p>
+            <p class="labels">Stories</p>
+        </div>
+        <div>
+            <p class="nums">467</p>
+            <p class="labels">Readers</p>
+        </div>
+    </div>
+</section>
+<section class="second reveal">
+
+    <h1 class="reveal-scale">Explore by Genre</h1>
+    <p class="sy reveal delay-100">Discover stories across every genre and style</p>
+    <div class="listed">
+        <div onclick="window.location.href='/books/?genre=Fiction';" style="cursor: pointer;"
+            class="reveal-scale delay-100">
+            <p class="icons"><i class="fa-solid fa-book-open" style="color: #8B5CF6;"></i></p>
+            <p class="titles">Fiction</p>
+            <p class="numbers">0 stories</p>
+        </div>
+        <div onclick="window.location.href='/scripts/';" style="cursor: pointer;" class="reveal-scale delay-200">
+            <p class="icons"><i class="fa-solid fa-scroll" style="color: #d946ef;"></i></p>
+            <p class="titles">Scripts</p>
+            <p class="numbers">1 script</p>
+        </div>
+        <div onclick="window.location.href='/poems/';" style="cursor: pointer;" class="reveal-scale delay-300">
+            <p class="icons"><i class="fa-solid fa-feather-pointed" style="color: #f59e0b;"></i></p>
+            <p class="titles">Poems</p>
+            <p class="numbers">1 poem</p>
+        </div>
+        <div onclick="window.location.href='/books/?genre=Fantasy';" style="cursor: pointer;"
+            class="reveal-scale delay-400">
+            <p class="icons"><i class="fa-solid fa-wand-magic-sparkles" style="color: #3b82f6;"></i></p>
+            <p class="titles">Fantasy</p>
+            <p class="numbers">0 stories</p>
+        </div>
+        <div onclick="window.location.href='/books/?genre=Romance';" style="cursor: pointer;"
+            class="reveal-scale delay-500">
+            <p class="icons"><i class="fa-solid fa-heart" style="color: #ef4444;"></i></p>
+            <p class="titles">Romance</p>
+            <p class="numbers">0 stories</p>
+        </div>
+        <div onclick="window.location.href='/books/?genre=Adventure';" style="cursor: pointer;"
+            class="reveal-scale delay-600">
+            <p class="icons"><i class="fa-solid fa-compass" style="color: #10b981;"></i></p>
+            <p class="titles">Adventure</p>
+            <p class="numbers">0 stories</p>
+        </div>
+
+    </div>
+</section>
+
+<section class="stories-box st reveal">
+    <div class="head">
+        <h1>Featured Books</h1>
+        <a href="/books/">View All <i class="fa-solid fa-chevron-right"
+                style="font-size: 10px; margin-left: 5px;"></i></a>
+    </div>
+
+    <div class="boxed book-list-view reveal delay-100">
+        
+        <div class="premium-story-card" onclick="window.location.href='/book/12/view/';">
+            
+            <div class="card-header-vibrant"
+                style="background-image: url('https://res.cloudinary.com/defalwpwf/image/upload/v1/media/book_covers/%E1%8A%AD%E1%88%A8%E1%88%9D%E1%89%B5_fs4ym4'); background-size: cover; background-position: center;">
+            </div>
+            
+            <div class="card-body-content">
+                <div class="card-badge-pill">Mystery</div>
+                <h3 class="card-story-title">ክረምት</h3>
+                <p class="card-author-line">by ጻድቁ ሃበሻ</p>
+                <p class="card-preview-text">
+                    
+                    የህይወት መጋረጃ ሲገለጥ የህይወት ብርሃን ስትደምቅ ሰፊው የህይወት ታሪክ በትንሿ ህንጻ መድረክነት ለታዳሚዎቿ እንዲህ ባለ …
+                    
+                </p>
+
+                <div class="card-metrics-footer">
+                    <div class="metric">
+                        <i class="fa-regular fa-file-lines"></i>
+                        <span>4 chs</span>
+                    </div>
+                    <div class="metric">
+                        <i class="fa-regular fa-eye"></i>
+                        <span>109</span>
+                    </div>
+                    <div class="metric" onclick="event.stopPropagation(); toggleBookLike(event, '12');"
+                        style="cursor: pointer;">
+                        
+                        <i class="fa-regular fa-heart"></i>
+                        
+                        <span>1</span>
+                    </div>
+                    <div class="metric" onclick="event.stopPropagation(); toggleBookBookmark(event, '12');"
+                        style="cursor: pointer;">
+                        
+                        <i class="fa-regular fa-bookmark"></i>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="premium-story-card" onclick="window.location.href='/book/7/view/';">
+            
+            <div
+                class="card-header-vibrant bg-grad-4">
+                <div class="card-icon-overlay">
+                    <i class="fa-solid fa-book"></i>
+                </div>
+            </div>
+            
+            <div class="card-body-content">
+                <div class="card-badge-pill">Mystery</div>
+                <h3 class="card-story-title">ተባቅተናል</h3>
+                <p class="card-author-line">by ተክለወልድ ተክለአልፋ</p>
+                <p class="card-preview-text">
+                    
+                    ...አሳዳጊ አልያም ወላጅ ብቻ የሰውን ልጅ የሚቀርጽ ቢሆን ኖሮ እሷ እንደ እናት አባቷ ደግና ሰው …
+                    
+                </p>
+
+                <div class="card-metrics-footer">
+                    <div class="metric">
+                        <i class="fa-regular fa-file-lines"></i>
+                        <span>2 chs</span>
+                    </div>
+                    <div class="metric">
+                        <i class="fa-regular fa-eye"></i>
+                        <span>156</span>
+                    </div>
+                    <div class="metric" onclick="event.stopPropagation(); toggleBookLike(event, '7');"
+                        style="cursor: pointer;">
+                        
+                        <i class="fa-regular fa-heart"></i>
+                        
+                        <span>0</span>
+                    </div>
+                    <div class="metric" onclick="event.stopPropagation(); toggleBookBookmark(event, '7');"
+                        style="cursor: pointer;">
+                        
+                        <i class="fa-regular fa-bookmark"></i>
+                        
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+</section>
+<section class="fourth reveal">
+    <h1>Ready To Share Your Story with the World?</h1>
+    <p class="saying reveal delay-100">Whether it's a ashort story, a full novel, or a screenplay,your words deserve to
+        be heard. Start
+        writing today.</p>
+    <div class="comps reveal delay-200"><a href="/write/new/">Create Your First Story</a>
+        <pre>free forever. No credit card required.</pre>
+    </div>
+</section>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- Scroll Tracking ---
+        const progressBar = document.getElementById('progressBar');
+        const header = document.querySelector('.global-header');
+        const heroSection = document.querySelector('.first');
+
+        window.addEventListener('scroll', () => {
+            const windowHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (window.scrollY / windowHeight) * 100;
+
+            if (progressBar) {
+                progressBar.style.width = scrolled + '%';
+            }
+
+            // Navbar state
+            if (window.scrollY > 50) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+
+            // Subtle parallax for hero
+            if (heroSection) {
+                const speed = 0.3;
+                const offset = window.scrollY * speed;
+                heroSection.style.backgroundPositionY = `calc(50% + ${offset}px)`;
+            }
+        });
+    });
+</script>
+
+<style>
+    /* Mobile-specific tweaks for index page headers */
+    @media (max-width: 768px) {
+        .stories-box.st .head {
+            margin-bottom: 15px;
+            align-items: baseline;
+            padding: 0 15px;
+        }
+
+        .stories-box.st .head h1 {
+            font-size: 24px !important;
+        }
+
+        .stories-box.st .head a {
+            font-size: 14px;
+        }
+    }
+</style>
+
+
+    
+    <footer>
+        <section class="upper">
+            <div class="contact heads">
+                <a href="#" class="logo-bm">Mypen</a>
+                <div>
+                    <p class="saying">A home for writers and dreamers to share their stories with the world.</p>
+                </div>
+                <div class="socials">
+                    <a href="https://www.instagram.com/mypen.official2026/" class="social-icon-btn" title="Instagram" target="_blank">
+                        <i class="fa-brands fa-instagram"></i>
+                    </a>
+                    <a href="https://www.tiktok.com/@mypen.official?is_from_webapp=1&sender_device=pc" class="social-icon-btn" title="TikTok" target="_blank">
+                        <i class="fa-brands fa-tiktok"></i>
+                    </a>
+                    <a href="https://t.me/mypen_official" class="social-icon-btn" title="Telegram" target="_blank">
+                        <i class="fa-brands fa-telegram"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="Discover ">
+                <p class="heads">Discover</p>
+                <div class="LIst">
+                    <li><a href="/discover/">Discover</a></li>
+                    <li><a href="/poems/">Poems</a></li>
+                    <li><a href="/books/">Books</a></li>
+                    <li><a href="/scripts/">Scripts</a></li>
+                    <li><a href="/confessions/">Confessions</a></li>
+                </div>
+            </div>
+            <div class="Discover">
+                <p class="heads">Writers</p>
+                <div class="LIst">
+                    <li><a href="/write/new/">Start Writing</a></li>
+                    <li><a href="/writing-tips/">Writing Tips</a></li>
+
+                    <li><a href="/contests/">Contests</a></li>
+                    <li><a href="/authors/">Authors</a></li>
+                    <li><a href="/reviews/">Reviews</a></li>
+                </div>
+            </div>
+            <div class="Discover">
+                <p class="heads">Company</p>
+                <div class="LIst">
+                    <li><a href="/about/">About</a></li>
+                    <li><a href="/privacy/">Privacy</a></li>
+                    <li><a href="/terms/">Terms</a></li>
+                    <li><a href="/contact/">Contact</a></li>
+
+                </div>
+            </div>
+        </section>
+        <section class="lower">
+            <p>&copy; 2026 Mypen. All rights reserved. Made with love for writers everywhere.</p>
+        </section>
+    </footer>
+    
+    <script src="/static/newapp/js/common.e6b5309fe6ec.js?v=2"></script>
+    <script src="/static/newapp/js/paged_loader.c8d0b4111b1d.js?v=2"></script>
+    <script src="/static/newapp/js/shooting_stars.79ade5b720da.js"></script>
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+
+
+    <div id="toast-container"></div>
+
+    <!-- Custom Alert/Confirm Modal -->
+    <div id="custom-alert-overlay"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); backdrop-filter: blur(8px); z-index: 20000; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s ease;">
+        <div id="custom-alert-modal"
+            style="background: rgba(255, 255, 255, 0.95); width: 90%; max-width: 400px; padding: 30px; border-radius: 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.15); border: 1px solid rgba(255, 255, 255, 0.3); transform: scale(0.9); transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); text-align: center;">
+            <div id="custom-alert-icon"
+                style="width: 60px; height: 60px; border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem;">
+                <i class="fa-solid fa-circle-question"></i>
+            </div>
+            <h3 id="custom-alert-title"
+                style="margin: 0 0 10px; font-family: 'Inter', sans-serif; font-weight: 800; color: #111; font-size: 1.4rem;">
+                Are you sure?</h3>
+            <p id="custom-alert-message" style="margin: 0 0 25px; color: #666; font-size: 1rem; line-height: 1.5;">This
+                action cannot be undone.</p>
+            <div style="display: flex; gap: 12px; justify-content: center;">
+                <button id="custom-alert-cancel"
+                    style="padding: 12px 24px; border: none; background: #f0f0f0; color: #666; border-radius: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s; font-size: 0.95rem;">Cancel</button>
+                <button id="custom-alert-confirm"
+                    style="padding: 12px 24px; border: none; background: #cf7c1c; color: white; border-radius: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s; font-size: 0.95rem;">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        #toast-container {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .toast {
+            background: rgba(17, 17, 17, 0.9) !important;
+            backdrop-filter: blur(10px) !important;
+            color: #fff !important;
+            padding: 16px 24px !important;
+            border-radius: 16px !important;
+            display: flex !important;
+            align-items: center !important;
+            gap: 15px !important;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2) !important;
+            font-weight: 600 !important;
+            font-size: 0.9rem !important;
+            animation: slideInPremium 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        }
+
+        .toast.success {
+            border-left: 5px solid #22c55e !important;
+        }
+
+        .toast.info {
+            border-left: 5px solid #3b82f6 !important;
+        }
+
+        .toast.error {
+            border-left: 5px solid #ef4444 !important;
+        }
+
+        .toast span {
+            color: white !important;
+        }
+
+        .toast.fade-out {
+            opacity: 0 !important;
+            transform: translateX(30px) !important;
+        }
+
+        #custom-alert-cancel:hover {
+            background: #e5e5e5;
+            color: #111;
+        }
+
+        #custom-alert-confirm:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        @keyframes slideInPremium {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+
+    <script>
+        document.addEventListener('error', function (event) {
+            if (event.target.tagName.toLowerCase() === 'img') {
+                event.target.style.display = 'none';
+            }
+        }, true);
+
+        const isAuthenticated = "False" === "True";
+        // Display Django messages as toasts on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            
+
+            // Custom Sign Out confirmation popup
+            document.querySelectorAll(`a[href="/accounts/logout/"]`).forEach(link => {
+                link.addEventListener('click', async function(e) {
+                    e.preventDefault();
+                    
+                    // Close mobile overlay if it's open
+                    const mobileOverlay = document.getElementById('mobile-nav-overlay');
+                    if (mobileOverlay && mobileOverlay.classList.contains('active')) {
+                        mobileOverlay.classList.remove('active');
+                        document.body.classList.remove('no-scroll');
+                        document.documentElement.classList.remove('no-scroll');
+                    }
+
+                    const confirmed = await window.showCustomConfirm({
+                        title: 'Sign Out',
+                        message: 'Are you sure you want to sign out of your account?',
+                        type: 'info',
+                        confirmText: 'Sign Out'
+                    });
+
+                    if (confirmed) {
+                        const form = document.createElement('form');
+                        form.method = 'POST';
+                        form.action = "/accounts/logout/";
+                        
+                        const csrf = document.createElement('input');
+                        csrf.type = 'hidden';
+                        csrf.name = 'csrfmiddlewaretoken';
+                        csrf.value = 'Eh2Oup2gAbJQ4WwuB7f9gSgkkG3IKXAstwfoIZbQ14L8Ttni952ol0hZwS9Xk5DW';
+                        
+                        form.appendChild(csrf);
+                        document.body.appendChild(form);
+                        form.submit();
+                    }
+                });
+            });
+        });
+
+        function toggleLike(event, type, id) {
+            if (event) event.stopPropagation();
+            if (!isAuthenticated) {
+                showToast(`Please log in to like ${type}s`, 'info');
+                return;
+            }
+
+            fetch(`/ajax/toggle-like-${type}/${id}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': 'Eh2Oup2gAbJQ4WwuB7f9gSgkkG3IKXAstwfoIZbQ14L8Ttni952ol0hZwS9Xk5DW',
+                    'Content-Type': 'application/json'
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.liked !== undefined) {
+                        const target = event ? event.currentTarget : document.getElementById(`like-btn`);
+                        const icon = target.querySelector('i');
+                        const countSpan = target.querySelector('span');
+
+                        if (data.liked) {
+                            icon.classList.remove('fa-regular');
+                            icon.classList.add('fa-solid');
+                            icon.style.color = '#ef4444';
+                            showToast(`You liked this ${type}!`);
+                        } else {
+                            icon.classList.remove('fa-solid');
+                            icon.classList.add('fa-regular');
+                            icon.style.color = '';
+                            showToast(`Like removed`);
+                        }
+                        if (countSpan) countSpan.textContent = data.count;
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+        }
+
+        function toggleBookmark(event, type, id) {
+            if (event) event.stopPropagation();
+            if (!isAuthenticated) {
+                showToast(`Please log in to bookmark ${type}s`, 'info');
+                return;
+            }
+
+            fetch(`/ajax/toggle-bookmark-${type}/${id}/`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': 'Eh2Oup2gAbJQ4WwuB7f9gSgkkG3IKXAstwfoIZbQ14L8Ttni952ol0hZwS9Xk5DW',
+                    'Content-Type': 'application/json'
+                }
+            })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.bookmarked !== undefined) {
+                        const target = event ? event.currentTarget : document.getElementById(`bookmark-btn`);
+                        const icon = target.querySelector('i');
+
+                        if (data.bookmarked) {
+                            icon.classList.remove('fa-regular');
+                            icon.classList.add('fa-solid');
+                            icon.style.color = '#D48C11';
+                            showToast(`Saved to your bookmarks!`);
+                        } else {
+                            icon.classList.remove('fa-solid');
+                            icon.classList.add('fa-regular');
+                            icon.style.color = '';
+                            showToast(`Removed from your bookmarks`);
+                        }
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+        }
+
+        // Legacy/Alias functions for compatibility
+        function togglePoemLike(event, id) { toggleLike(event, 'poem', id); }
+        function togglePoemBookmark(event, id) { toggleBookmark(event, 'poem', id); }
+        function toggleScriptLike(event, id) { toggleLike(event, 'script', id); }
+        function toggleScriptBookmark(event, id) { toggleBookmark(event, 'script', id); }
+        function toggleBookLike(event, id) { toggleLike(event, 'book', id); }
+        function toggleBookBookmark(event, id) { toggleBookmark(event, 'book', id); }
+        // Mobile Menu Toggle
+        const mobileToggle = document.getElementById('mobile-menu-toggle');
+        const closeMobile = document.getElementById('close-mobile-menu');
+        const mobileOverlay = document.getElementById('mobile-nav-overlay');
+
+        if (mobileToggle && mobileOverlay) {
+            mobileToggle.addEventListener('click', (e) => {
+                e.stopPropagation();
+                mobileOverlay.classList.add('active');
+                document.body.classList.add('no-scroll');
+                document.documentElement.classList.add('no-scroll');
+            });
+        }
+
+        if (closeMobile && mobileOverlay) {
+            closeMobile.addEventListener('click', (e) => {
+                e.stopPropagation();
+                mobileOverlay.classList.remove('active');
+                document.body.classList.remove('no-scroll');
+                document.documentElement.classList.remove('no-scroll');
+            });
+        }
+
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,439 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mypen Write a book</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #fff;
+            color: #111;
+            -webkit-font-smoothing: antialiased;
+        }
+        a {
+            color: inherit;
+        }
+        .mypen-layout {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+            background: #fff;
+        }
+        .mypen-sidebar {
+            flex: 0 0 240px;
+            width: 240px;
+            min-width: 240px;
+            padding: 32px 20px;
+            border-right: 1px solid #ECECEC;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: #fff;
+        }
+        .mypen-logo {
+            font: 600 30px 'Newsreader', serif;
+            color: #111;
+            text-decoration: none;
+            padding-left: 14px;
+            display: block;
+        }
+        .nav-section {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .nav-label {
+            padding: 14px 14px 4px;
+            font-size: 12px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #6B6B6B;
+            font-weight: 600;
+        }
+        .nav-link {
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            text-decoration: none;
+            color: #555;
+            background: transparent;
+            font-weight: 400;
+            transition: all 0.15s ease;
+            display: block;
+        }
+        .nav-link:hover {
+            color: #111;
+            background: #F8F8FC;
+        }
+        .nav-link.active {
+            color: #111;
+            background: #F1F0FB;
+            font-weight: 600;
+        }
+        .btn-start-writing {
+            text-align: center;
+            background: #3B3BDB;
+            color: #fff !important;
+            padding: 13px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            display: block;
+            transition: background 0.15s ease;
+        }
+        .btn-start-writing:hover {
+            background: #2E2EC2;
+        }
+        .btn-auth {
+            text-align: center;
+            color: #111;
+            padding: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            border: 1px solid #E2E2E2;
+            border-radius: 12px;
+            display: block;
+            margin-top: 4px;
+        }
+        .sidebar-footer {
+            font-size: 13px;
+            line-height: 2;
+            padding-left: 14px;
+            margin-top: auto;
+            color: #555;
+        }
+        .sidebar-footer a {
+            color: #555;
+            text-decoration: none;
+        }
+        .mypen-main {
+            flex: 1 1 auto;
+            min-width: 0;
+            box-sizing: border-box;
+            padding: 48px 56px;
+        }
+        .write-layout-columns {
+            display: flex;
+            gap: 48px;
+            align-items: flex-start;
+        }
+        .write-left-col {
+            flex: 0 0 280px;
+            width: 280px;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+        }
+        .write-right-col {
+            flex: 1 1 auto;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        @media (max-width: 900px) {
+            .mypen-layout {
+                flex-direction: column;
+            }
+            .mypen-sidebar {
+                flex: 0 0 100%;
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #ECECEC;
+            }
+            .mypen-main {
+                padding: 32px 20px;
+            }
+            .write-layout-columns {
+                flex-direction: column;
+                gap: 32px;
+            }
+            .write-left-col {
+                width: 100%;
+                flex: 0 0 100%;
+            }
+        }
+
+        /* Type switcher modal */
+        .type-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4);
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        .type-modal.active {
+            display: flex;
+        }
+        .type-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 36px;
+            width: 90%;
+            max-width: 480px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+        }
+    </style>
+</head>
+<body>
+
+<div class="mypen-layout">
+    <!-- Sidebar -->
+    <aside class="mypen-sidebar">
+        <a href="{% url 'index' %}" class="mypen-logo">Mypen</a>
+        
+        <nav class="nav-section">
+            <span class="nav-label">Explore</span>
+            <a href="{% url 'index' %}" class="nav-link">Home</a>
+            <a href="{% url 'discover' %}" class="nav-link">Discover</a>
+            <a href="{% url 'trending' %}" class="nav-link">Trending</a>
+            <a href="{% url 'poems' %}" class="nav-link">Poems</a>
+            <a href="{% url 'scripts' %}" class="nav-link">Scripts</a>
+            <a href="{% url 'books' %}" class="nav-link">Books</a>
+            <a href="{% url 'confessions' %}" class="nav-link">Confessions</a>
+            <a href="{% url 'movie_reviews' %}" class="nav-link">Reviews</a>
+            <a href="{% url 'search' %}" class="nav-link">Search</a>
+            
+            <span class="nav-label">You</span>
+            <a href="{% url 'library' %}" class="nav-link">Library</a>
+            <a href="{% url 'write' %}" class="nav-link active">Write</a>
+            <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+            <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'edit_profile' %}" class="nav-link">Settings</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="nav-link">Settings</a>
+            {% endif %}
+            
+            <span class="nav-label">Community</span>
+            <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+            <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
+            <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'profile_view' user.username %}" class="nav-link">Author profile</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="nav-link">Author profile</a>
+            {% endif %}
+        </nav>
+        
+        <a href="{% url 'write' %}" class="btn-start-writing">Start writing</a>
+        
+        {% if user.is_authenticated %}
+        <a href="{% url 'account_logout' %}" class="btn-auth">Sign out</a>
+        {% else %}
+        <a href="{% url 'account_login' %}" class="btn-auth">Sign in</a>
+        {% endif %}
+        
+        <div class="sidebar-footer">
+            <a href="{% url 'about' %}">About</a><br>
+            <a href="{% url 'privacy' %}">Privacy &amp; terms</a><br>
+            <a href="{% url 'contact' %}">Contact</a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="mypen-main">
+        <form method="POST" action="{% if chapter %}{% url 'write_chapter' chapter.id %}{% else %}{% url 'create_content' %}{% endif %}" enctype="multipart/form-data" id="bookForm">
+            {% csrf_token %}
+            <input type="hidden" name="type" value="story">
+            <input type="hidden" name="status" id="statusField" value="{% if chapter %}{{ chapter.status }}{% else %}DRAFT{% endif %}">
+
+            <!-- Top bar -->
+            <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:28px">
+                <span id="autosaveLabel" style="flex:1 1 200px;color:#555;font-size:14px">Book &middot; {% if chapter and chapter.status == 'PUBLISHED' %}Published{% else %}Draft{% endif %} &middot; autosaved</span>
+                <button type="button" onclick="openTypeModal()" style="padding:12px 20px;border:1px solid #D4D4D4;border-radius:12px;background:#fff;color:#111;text-decoration:none;font-size:15px;font-family:Inter,sans-serif;cursor:pointer">&larr; Change type</button>
+                <button type="submit" name="save_draft" value="1" style="padding:12px 20px;border:1px solid #D4D4D4;border-radius:12px;background:#fff;color:#111;font-size:15px;font-family:Inter,sans-serif;cursor:pointer">Save draft</button>
+                <button type="submit" name="publish" value="1" style="padding:12px 24px;border-radius:12px;background:#3B3BDB;color:#fff;font-size:15px;font-family:Inter,sans-serif;border:0;cursor:pointer">Publish</button>
+            </div>
+
+            <!-- Top Section: Chapters (Left) and Editor (Right) -->
+            <div style="display:flex;gap:48px;align-items:flex-start;margin-bottom:48px">
+                
+                <!-- Chapters List (Left) -->
+                <div style="flex:0 0 180px;display:flex;flex-direction:column;gap:6px">
+                    <b style="font-size:12px;letter-spacing:.08em;color:#6B6B6B;margin-bottom:6px">CHAPTERS</b>
+                    {% if chapter and chapter.book %}
+                        {% for ch in chapter.book.chapters.all %}
+                        <a href="{% url 'write_chapter' ch.id %}" style="padding:12px 14px;border-radius:10px;font-size:15px;{% if ch.id == chapter.id %}background:#F1F0FB;color:#3B3BDB;font-weight:600;{% else %}color:#111;{% endif %}text-decoration:none;display:block">
+                            {{ ch.title|default:"Untitled Chapter" }}
+                        </a>
+                        {% endfor %}
+                        <a href="{% url 'add_chapter' chapter.book.id %}" style="padding:12px 14px;color:#3B3BDB;text-decoration:none;font-size:14px;display:block">+ Add chapter</a>
+                    {% else %}
+                        <div style="padding:12px 14px;border-radius:10px;font-size:15px;background:#F1F0FB;color:#3B3BDB;font-weight:600">Chapter 1</div>
+                        <a href="#" onclick="alert('Save your book first to add more chapters'); return false;" style="padding:12px 14px;color:#3B3BDB;text-decoration:none;font-size:14px;display:block">+ Add chapter</a>
+                    {% endif %}
+                </div>
+
+                <!-- Editor (Right) -->
+                <div style="flex:1 1 500px;min-width:0;display:flex;flex-direction:column;gap:16px">
+                    <label for="bt" style="position:absolute;left:-9999px">Book title</label>
+                    <input id="bt" name="Booktitle" placeholder="Book title" value="{% if chapter %}{{ chapter.book.title }}{% endif %}" required style="border:0;outline:0;font:600 44px 'Newsreader',serif;width:100%;background:transparent">
+                    
+                    <label for="ct" style="position:absolute;left:-9999px">Chapter title</label>
+                    <input id="ct" name="chaptername" placeholder="Chapter 1 title" value="{% if chapter %}{{ chapter.title }}{% endif %}" style="border:0;border-bottom:1px solid #ECECEC;padding-bottom:12px;outline:0;font:400 22px 'Newsreader',serif;width:100%;background:transparent">
+                    
+                    <label for="cb" style="position:absolute;left:-9999px">Chapter text</label>
+                    <textarea id="cb" name="thestory" placeholder="Start writing…" style="min-height:380px;border:0;outline:0;resize:vertical;font:400 20px/1.8 'Newsreader',serif;width:100%;background:transparent">{% if chapter %}{{ chapter.content }}{% endif %}</textarea>
+                </div>
+
+            </div>
+
+            <!-- Bottom Section: Book Details (At the bottom) -->
+            <div style="width:280px;display:flex;flex-direction:column;gap:18px;padding:24px;border:1px solid #ECECEC;border-radius:16px;background:#fff;margin-bottom:60px">
+                <b style="font:600 20px 'Newsreader',serif;color:#111">Book details</b>
+                
+                <div id="coverBox" onclick="document.getElementById('coverInput').click()" style="width:140px;height:210px;border:2px dashed #BDBDBD;border-radius:6px 14px 14px 6px;display:flex;align-items:center;justify-content:center;text-align:center;color:#555;font-size:14px;cursor:pointer;position:relative;background-size:cover;background-position:center;{% if chapter and chapter.book.cover_image %}background-image:url('{{ chapter.book.cover_image.url }}');{% endif %}">
+                    <span id="coverText" {% if chapter and chapter.book.cover_image %}style="display:none"{% endif %}>Add cover</span>
+                    <input type="file" id="coverInput" name="cover_image" accept="image/*" style="display:none" onchange="previewCover(this)">
+                </div>
+
+                <label for="g" style="display:flex;flex-direction:column;gap:6px;font-size:14px;color:#333">
+                    Genre
+                    <select id="g" name="genre" style="padding:12px;border:1px solid #D4D4D4;border-radius:10px;font:400 15px Inter,sans-serif;background:#fff">
+                        <option value="Mystery" {% if chapter and chapter.book.genre == 'Mystery' %}selected{% endif %}>Mystery</option>
+                        <option value="Fiction" {% if chapter and chapter.book.genre == 'Fiction' %}selected{% endif %}>Fiction</option>
+                        <option value="Fantasy" {% if chapter and chapter.book.genre == 'Fantasy' %}selected{% endif %}>Fantasy</option>
+                        <option value="Romance" {% if chapter and chapter.book.genre == 'Romance' %}selected{% endif %}>Romance</option>
+                        <option value="Adventure" {% if chapter and chapter.book.genre == 'Adventure' %}selected{% endif %}>Adventure</option>
+                    </select>
+                </label>
+
+                <label for="bl" style="display:flex;flex-direction:column;gap:6px;font-size:14px;color:#333">
+                    Blurb
+                    <textarea id="bl" name="description" placeholder="A short teaser readers see before they open the book" style="min-height:110px;padding:12px;border:1px solid #D4D4D4;border-radius:10px;font:400 15px Inter,sans-serif;resize:vertical">{% if chapter %}{{ chapter.book.description }}{% endif %}</textarea>
+                </label>
+
+                <div style="display:flex;gap:8px">
+                    <button type="button" id="ongoingBtn" onclick="toggleStatus('Ongoing')" style="padding:9px 16px;border-radius:999px;font-size:14px;background:#111;color:#fff;border:0;cursor:pointer">Ongoing</button>
+                    <button type="button" id="completedBtn" onclick="toggleStatus('Completed')" style="padding:9px 16px;border-radius:999px;font-size:14px;border:1px solid #D4D4D4;background:#fff;color:#111;cursor:pointer">Completed</button>
+                </div>
+            </div>
+        </form>
+    </main>
+</div>
+
+<!-- Type Change Modal -->
+<div id="typeModal" class="type-modal">
+    <div class="type-card">
+        <h2 style="font:600 26px 'Newsreader',serif;margin:0 0 10px;color:#111">Choose what to write</h2>
+        <p style="color:#666;font-size:14px;margin:0 0 24px">Select the format tailored to your creative work.</p>
+        <div style="display:flex;flex-direction:column;gap:12px">
+            <a href="{% url 'write' %}?type=book" style="padding:16px 20px;border:1px solid #ECECEC;border-radius:12px;text-decoration:none;display:flex;justify-content:space-between;align-items:center;background:#F1F0FB">
+                <div>
+                    <b style="font-size:16px;color:#111">Book / Serialized Novel</b>
+                    <p style="font-size:13px;color:#666;margin:4px 0 0">Chapters, custom cover, blurb, and serialization</p>
+                </div>
+                <span style="color:#3B3BDB;font-weight:600">&rarr;</span>
+            </a>
+            <a href="{% url 'write' %}?type=poem" style="padding:16px 20px;border:1px solid #ECECEC;border-radius:12px;text-decoration:none;display:flex;justify-content:space-between;align-items:center;background:#fff">
+                <div>
+                    <b style="font-size:16px;color:#111">Poem</b>
+                    <p style="font-size:13px;color:#666;margin:4px 0 0">Stanza formatting with side-by-side live preview</p>
+                </div>
+                <span style="color:#3B3BDB;font-weight:600">&rarr;</span>
+            </a>
+            <a href="{% url 'write' %}?type=script" style="padding:16px 20px;border:1px solid #ECECEC;border-radius:12px;text-decoration:none;display:flex;justify-content:space-between;align-items:center;background:#fff">
+                <div>
+                    <b style="font-size:16px;color:#111">Screenplay / Script</b>
+                    <p style="font-size:13px;color:#666;margin:4px 0 0">Scenes, character cues, dialogue, and Courier New flow</p>
+                </div>
+                <span style="color:#3B3BDB;font-weight:600">&rarr;</span>
+            </a>
+        </div>
+        <button type="button" onclick="closeTypeModal()" style="margin-top:20px;width:100%;padding:12px;background:#F5F5F5;border:0;border-radius:10px;font-size:14px;cursor:pointer;color:#333">Cancel</button>
+    </div>
+</div>
+
+<script>
+function openTypeModal() {
+    document.getElementById('typeModal').classList.add('active');
+}
+function closeTypeModal() {
+    document.getElementById('typeModal').classList.remove('active');
+}
+
+function previewCover(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const box = document.getElementById('coverBox');
+            box.style.backgroundImage = `url('${e.target.result}')`;
+            document.getElementById('coverText').style.display = 'none';
+        }
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+function toggleStatus(val) {
+    const ongoingBtn = document.getElementById('ongoingBtn');
+    const completedBtn = document.getElementById('completedBtn');
+    if (val === 'Ongoing') {
+        ongoingBtn.style.background = '#111';
+        ongoingBtn.style.color = '#fff';
+        ongoingBtn.style.border = '0';
+        completedBtn.style.background = '#fff';
+        completedBtn.style.color = '#111';
+        completedBtn.style.border = '1px solid #D4D4D4';
+    } else {
+        completedBtn.style.background = '#111';
+        completedBtn.style.color = '#fff';
+        completedBtn.style.border = '0';
+        ongoingBtn.style.background = '#fff';
+        ongoingBtn.style.color = '#111';
+        ongoingBtn.style.border = '1px solid #D4D4D4';
+    }
+}
+
+// Autosave for existing chapters
+{% if chapter %}
+const chapterId = {{ chapter.id }};
+const bodyTextarea = document.getElementById('cb');
+const titleInput = document.getElementById('ct');
+let autosaveTimer = null;
+
+function triggerAutosave() {
+    document.getElementById('autosaveLabel').textContent = 'Book · Editing…';
+    clearTimeout(autosaveTimer);
+    autosaveTimer = setTimeout(saveChapterAjax, 1500);
+}
+
+bodyTextarea.addEventListener('input', triggerAutosave);
+titleInput.addEventListener('input', triggerAutosave);
+
+function saveChapterAjax() {
+    const title = titleInput.value;
+    const content = bodyTextarea.value;
+    fetch(`/ajax/save-chapter/${chapterId}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({ title: title, content: content })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === 'success') {
+            document.getElementById('autosaveLabel').textContent = 'Book · Draft · autosaved';
+        }
+    })
+    .catch(() => {
+        document.getElementById('autosaveLabel').textContent = 'Book · Draft · unsaved';
+    });
+}
+{% endif %}
+</script>
+
+</body>
+</html>

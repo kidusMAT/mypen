@@ -1,0 +1,363 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Prompt - Mypen</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #fff;
+            color: #111;
+            -webkit-font-smoothing: antialiased;
+        }
+        a {
+            color: inherit;
+        }
+        .mypen-layout {
+            display: flex;
+            flex-wrap: wrap;
+            width: 100%;
+            min-height: 100vh;
+            background: #fff;
+        }
+        .mypen-sidebar {
+            flex: 0 0 240px;
+            width: 240px;
+            padding: 32px 20px;
+            border-right: 1px solid #ECECEC;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: #fff;
+        }
+        .mypen-logo {
+            font: 600 30px 'Newsreader', serif;
+            color: #111;
+            text-decoration: none;
+            padding-left: 14px;
+            display: block;
+        }
+        .nav-section {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .nav-label {
+            padding: 14px 14px 4px;
+            font-size: 12px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #6B6B6B;
+            font-weight: 600;
+        }
+        .nav-link {
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            text-decoration: none;
+            color: #555;
+            background: transparent;
+            font-weight: 400;
+            transition: all 0.15s ease;
+            display: block;
+        }
+        .nav-link:hover {
+            color: #111;
+            background: #F8F8FC;
+        }
+        .nav-link.active {
+            color: #111;
+            background: #F1F0FB;
+            font-weight: 600;
+        }
+        .btn-start-writing {
+            text-align: center;
+            background: #3B3BDB;
+            color: #fff !important;
+            padding: 13px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            display: block;
+            transition: background 0.15s ease;
+        }
+        .btn-start-writing:hover {
+            background: #2E2EC2;
+        }
+        .btn-auth {
+            text-align: center;
+            color: #111;
+            padding: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            border: 1px solid #E2E2E2;
+            border-radius: 12px;
+            display: block;
+            transition: background 0.15s ease;
+        }
+        .btn-auth:hover {
+            background: #F8F8F8;
+        }
+        .sidebar-footer {
+            font-size: 13px;
+            line-height: 2;
+            padding-left: 14px;
+        }
+        .sidebar-footer a {
+            color: #555;
+            text-decoration: none;
+        }
+        .sidebar-footer a:hover {
+            color: #111;
+            text-decoration: underline;
+        }
+        .mypen-main {
+            flex: 999 1 560px;
+            min-width: 0;
+            padding: 48px 56px;
+            background: #fff;
+        }
+        .prompt-banner {
+            padding: 40px;
+            border-radius: 24px;
+            background: #FFE7D6;
+            margin-bottom: 32px;
+        }
+        .prompt-badge {
+            font-size: 12px;
+            letter-spacing: .08em;
+            font-weight: 600;
+            color: #B04A12;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .prompt-heading {
+            margin: 0;
+            font: 600 40px/1.2 'Newsreader', serif;
+            color: #111;
+        }
+        .prompt-body-layout {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+        }
+        .prompt-input-col {
+            flex: 2 1 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .prompt-textarea {
+            min-height: 240px;
+            padding: 20px;
+            border: 1px solid #D4D4D4;
+            border-radius: 16px;
+            font: 400 18px/1.7 'Newsreader', serif;
+            width: 100%;
+            outline: none;
+            resize: vertical;
+            transition: border-color 0.15s ease;
+        }
+        .prompt-textarea:focus {
+            border-color: #3B3BDB;
+        }
+        .btn-post-answer {
+            background: #3B3BDB;
+            color: #fff;
+            padding: 13px 24px;
+            border-radius: 12px;
+            border: 0;
+            font: 500 15px Inter, sans-serif;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+        .btn-post-answer:hover {
+            background: #2E2EC2;
+        }
+        .posted-badge {
+            display: inline-block;
+            padding: 13px 24px;
+            border-radius: 12px;
+            background: #F1F0FB;
+            color: #3B3BDB;
+            font-size: 15px;
+            font-weight: 500;
+        }
+        .answers-heading {
+            margin: 32px 0 0;
+            font: 600 24px 'Newsreader', serif;
+            color: #111;
+        }
+        .answer-card {
+            padding: 20px;
+            border: 1px solid #ECECEC;
+            border-radius: 16px;
+            color: #333;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+        .answer-author {
+            font-size: 14px;
+            display: block;
+            margin-bottom: 6px;
+            color: #111;
+        }
+        .prompt-side-col {
+            flex: 1 1 240px;
+            max-width: 300px;
+        }
+        .streak-card {
+            padding: 24px;
+            border: 1px solid #ECECEC;
+            border-radius: 16px;
+            background: #fff;
+        }
+        .streak-title {
+            font: 600 20px 'Newsreader', serif;
+            display: block;
+            color: #111;
+        }
+        .streak-desc {
+            font-size: 14px;
+            color: #555;
+            margin: 6px 0 16px;
+        }
+        .streak-dots {
+            display: flex;
+            gap: 8px;
+        }
+        .streak-dot {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        @media (max-width: 900px) {
+            .mypen-sidebar {
+                flex: 0 0 100%;
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #ECECEC;
+            }
+            .mypen-main {
+                padding: 32px 20px;
+            }
+            .prompt-side-col {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="mypen-layout">
+    <!-- Sidebar -->
+    <aside class="mypen-sidebar">
+        <a href="{% url 'index' %}" class="mypen-logo">Mypen</a>
+        
+        <nav class="nav-section">
+            <span class="nav-label">Explore</span>
+            <a href="{% url 'index' %}" class="nav-link">Home</a>
+            <a href="{% url 'discover' %}" class="nav-link">Discover</a>
+            <a href="{% url 'trending' %}" class="nav-link">Trending</a>
+            <a href="{% url 'poems' %}" class="nav-link">Poems</a>
+            <a href="{% url 'scripts' %}" class="nav-link">Scripts</a>
+            <a href="{% url 'books' %}" class="nav-link">Books</a>
+            <a href="{% url 'confessions' %}" class="nav-link">Confessions</a>
+            <a href="{% url 'movie_reviews' %}" class="nav-link">Reviews</a>
+            <a href="{% url 'search' %}" class="nav-link">Search</a>
+            
+            <span class="nav-label">You</span>
+            <a href="{% url 'library' %}" class="nav-link">Library</a>
+            <a href="{% url 'write' %}" class="nav-link">Write</a>
+            <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+            <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'edit_profile' %}" class="nav-link">Settings</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="nav-link">Settings</a>
+            {% endif %}
+            
+            <span class="nav-label">Community</span>
+            <a href="{% url 'daily_prompt' %}" class="nav-link active">Daily prompt</a>
+            <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
+            <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'profile_view' user.username %}" class="nav-link">Author profile</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="nav-link">Author profile</a>
+            {% endif %}
+        </nav>
+        
+        <a href="{% url 'write' %}" class="btn-start-writing">Start writing</a>
+        
+        {% if user.is_authenticated %}
+        <a href="{% url 'account_logout' %}" class="btn-auth">Sign out</a>
+        {% else %}
+        <a href="{% url 'account_login' %}" class="btn-auth">Sign in</a>
+        {% endif %}
+        
+        <div class="sidebar-footer">
+            <a href="{% url 'about' %}">About</a><br>
+            <a href="{% url 'privacy' %}">Privacy &amp; terms</a><br>
+            <a href="{% url 'contact' %}">Contact</a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="mypen-main">
+        <div class="prompt-banner">
+            <span class="prompt-badge">TODAY’S PROMPT</span>
+            <h1 class="prompt-heading">{{ today_prompt }}</h1>
+        </div>
+
+        <div class="prompt-body-layout">
+            <div class="prompt-input-col">
+                <form method="POST" action="{% url 'daily_prompt' %}">
+                    {% csrf_token %}
+                    <label for="pr" style="position: absolute; left: -9999px;">Your answer</label>
+                    <textarea id="pr" name="answer" placeholder="Write your answer here…" class="prompt-textarea" {% if submitted %}disabled{% endif %}>{{ user_answer }}</textarea>
+                    <div style="margin-top: 12px;">
+                        {% if submitted %}
+                        <span class="posted-badge">Posted ✓ Come back tomorrow</span>
+                        {% else %}
+                        <button type="submit" class="btn-post-answer">Post my answer</button>
+                        {% endif %}
+                    </div>
+                </form>
+
+                <h2 class="answers-heading">Other writers’ answers</h2>
+                {% for ans in community_answers %}
+                <div class="answer-card">
+                    <b class="answer-author">{{ ans.author }}</b>
+                    {{ ans.text }}
+                </div>
+                {% endfor %}
+            </div>
+
+            <aside class="prompt-side-col">
+                <div class="streak-card">
+                    <b class="streak-title">🔥 {{ streak }}-day streak</b>
+                    <p class="streak-desc">Write every day to keep it alive.</p>
+                    <div class="streak-dots">
+                        {% for st in days_status %}
+                        <span class="streak-dot" style="background: {% if st %}#3B3BDB{% else %}#E4E4E4{% endif %};"></span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+</div>
+
+</body>
+</html>

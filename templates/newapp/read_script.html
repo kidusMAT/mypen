@@ -1,0 +1,531 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ script.title }} - Mypen</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #fff;
+            color: #111;
+            -webkit-font-smoothing: antialiased;
+        }
+        a {
+            color: inherit;
+        }
+        .mypen-layout {
+            display: flex;
+            flex-wrap: wrap;
+            width: 100%;
+            min-height: 100vh;
+            background: #fff;
+        }
+        .mypen-sidebar {
+            flex: 0 0 240px;
+            width: 240px;
+            padding: 32px 20px;
+            border-right: 1px solid #ECECEC;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: #fff;
+        }
+        .mypen-logo {
+            font: 600 30px 'Newsreader', serif;
+            color: #111;
+            text-decoration: none;
+            padding-left: 14px;
+            display: block;
+        }
+        .nav-section {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .nav-label {
+            padding: 14px 14px 4px;
+            font-size: 12px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #6B6B6B;
+            font-weight: 600;
+        }
+        .nav-link {
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            text-decoration: none;
+            color: #555;
+            background: transparent;
+            font-weight: 400;
+            transition: all 0.15s ease;
+            display: block;
+        }
+        .nav-link:hover {
+            color: #111;
+            background: #F8F8FC;
+        }
+        .nav-link.active {
+            color: #111;
+            background: #F1F0FB;
+            font-weight: 600;
+        }
+        .btn-start-writing {
+            text-align: center;
+            background: #3B3BDB;
+            color: #fff !important;
+            padding: 13px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            display: block;
+            transition: background 0.15s ease;
+        }
+        .btn-start-writing:hover {
+            background: #2E2EC2;
+        }
+        .btn-auth {
+            text-align: center;
+            color: #111;
+            padding: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            border: 1px solid #E2E2E2;
+            border-radius: 12px;
+            display: block;
+            transition: background 0.15s ease;
+        }
+        .btn-auth:hover {
+            background: #F8F8F8;
+        }
+        .sidebar-footer {
+            font-size: 13px;
+            line-height: 2;
+            padding-left: 14px;
+        }
+        .sidebar-footer a {
+            color: #555;
+            text-decoration: none;
+        }
+        .sidebar-footer a:hover {
+            color: #111;
+            text-decoration: underline;
+        }
+        .mypen-main {
+            flex: 999 1 560px;
+            min-width: 0;
+            padding: 48px 56px;
+            background: #fff;
+        }
+        .script-layout {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            align-items: flex-start;
+        }
+        .script-content-col {
+            flex: 3 1 460px;
+            min-width: 0;
+        }
+        .script-tag {
+            font-size: 12px;
+            letter-spacing: .08em;
+            font-weight: 600;
+            color: #3B3BDB;
+            text-transform: uppercase;
+        }
+        .script-title {
+            margin: 8px 0 16px;
+            font: 600 44px 'Newsreader', serif;
+            color: #111;
+            line-height: 1.2;
+        }
+        .script-meta {
+            color: #555;
+            font-size: 15px;
+            margin-bottom: 24px;
+        }
+        .mode-toggle-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+        .mode-pill {
+            padding: 8px 18px;
+            border-radius: 999px;
+            border: 1px solid #D4D4D4;
+            background: #fff;
+            color: #111;
+            font: 400 14px Inter, sans-serif;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .mode-pill.active {
+            background: #111;
+            color: #fff;
+            border-color: #111;
+            font-weight: 500;
+        }
+        .screenplay-box {
+            padding: 36px;
+            border: 1px solid #ECECEC;
+            border-radius: 12px;
+            background: #fff;
+            font: 400 16px/1.7 'Courier Prime', 'Courier New', monospace;
+            color: #111;
+            white-space: pre-wrap;
+            word-break: break-word;
+            margin-bottom: 32px;
+        }
+        .sc-line-scene { font-weight: 700; text-transform: uppercase; margin: 20px 0 8px; color: #111; }
+        .sc-line-action { margin: 8px 0; color: #222; }
+        .sc-line-character { text-align: center; text-transform: uppercase; font-weight: 600; margin: 18px 0 4px; color: #111; }
+        .sc-line-dialogue { text-align: center; margin: 0 auto 12px; max-width: 480px; color: #111; }
+        .sc-line-parenthetical { text-align: center; font-style: italic; margin: 2px auto; color: #555; }
+        .sc-line-transition { text-align: right; text-transform: uppercase; font-weight: 600; margin: 14px 0 8px; color: #333; }
+        .table-read-box {
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+            padding: 32px;
+            border: 1px solid #ECECEC;
+            border-radius: 16px;
+            background: #fff;
+            margin-bottom: 32px;
+        }
+        .table-read-box.active {
+            display: flex;
+        }
+        .bubble-left {
+            align-self: flex-start;
+            max-width: 75%;
+        }
+        .bubble-left .bubble-content {
+            padding: 14px 18px;
+            border-radius: 16px;
+            background: #F1F0FB;
+            margin-top: 4px;
+            font-size: 15px;
+            line-height: 1.5;
+            color: #111;
+        }
+        .bubble-right {
+            align-self: flex-end;
+            max-width: 75%;
+        }
+        .bubble-right .bubble-content {
+            padding: 14px 18px;
+            border-radius: 16px;
+            background: #FFE7D6;
+            margin-top: 4px;
+            font-size: 15px;
+            line-height: 1.5;
+            color: #111;
+        }
+        .bubble-char {
+            font-size: 12px;
+            font-weight: 600;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+        .script-side-col {
+            flex: 1 1 280px;
+            max-width: 320px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .side-box {
+            padding: 24px;
+            border: 1px solid #ECECEC;
+            border-radius: 16px;
+            background: #fff;
+        }
+        .side-box-title {
+            font: 600 20px 'Newsreader', serif;
+            color: #111;
+            margin-bottom: 12px;
+            display: block;
+        }
+        .side-box-purple {
+            background: #F1F0FB;
+            border: none;
+        }
+        .btn-contact-writer {
+            display: block;
+            text-align: center;
+            background: #3B3BDB;
+            color: #fff;
+            padding: 12px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            margin-top: 14px;
+            transition: background 0.15s ease;
+        }
+        .btn-contact-writer:hover {
+            background: #2E2EC2;
+        }
+        .nav-episode-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid #ECECEC;
+        }
+        .btn-epi-nav {
+            padding: 10px 20px;
+            border: 1px solid #D4D4D4;
+            border-radius: 10px;
+            background: #fff;
+            color: #111;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        @media (max-width: 900px) {
+            .mypen-sidebar {
+                flex: 0 0 100%;
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #ECECEC;
+            }
+            .mypen-main {
+                padding: 32px 20px;
+            }
+            .script-side-col {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="mypen-layout">
+    <!-- Sidebar -->
+    <aside class="mypen-sidebar">
+        <a href="{% url 'index' %}" class="mypen-logo">Mypen</a>
+        
+        <nav class="nav-section">
+            <span class="nav-label">Explore</span>
+            <a href="{% url 'index' %}" class="nav-link">Home</a>
+            <a href="{% url 'discover' %}" class="nav-link">Discover</a>
+            <a href="{% url 'trending' %}" class="nav-link">Trending</a>
+            <a href="{% url 'poems' %}" class="nav-link">Poems</a>
+            <a href="{% url 'scripts' %}" class="nav-link active">Scripts</a>
+            <a href="{% url 'books' %}" class="nav-link">Books</a>
+            <a href="{% url 'confessions' %}" class="nav-link">Confessions</a>
+            <a href="{% url 'movie_reviews' %}" class="nav-link">Reviews</a>
+            <a href="{% url 'search' %}" class="nav-link">Search</a>
+            
+            <span class="nav-label">You</span>
+            <a href="{% url 'library' %}" class="nav-link">Library</a>
+            <a href="{% url 'write' %}" class="nav-link">Write</a>
+            <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+            <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'edit_profile' %}" class="nav-link">Settings</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="nav-link">Settings</a>
+            {% endif %}
+            
+            <span class="nav-label">Community</span>
+            <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+            <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
+            <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'profile_view' user.username %}" class="nav-link">Author profile</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="nav-link">Author profile</a>
+            {% endif %}
+        </nav>
+        
+        <a href="{% url 'write' %}" class="btn-start-writing">Start writing</a>
+        
+        {% if user.is_authenticated %}
+        <a href="{% url 'account_logout' %}" class="btn-auth">Sign out</a>
+        {% else %}
+        <a href="{% url 'account_login' %}" class="btn-auth">Sign in</a>
+        {% endif %}
+        
+        <div class="sidebar-footer">
+            <a href="{% url 'about' %}">About</a><br>
+            <a href="{% url 'privacy' %}">Privacy &amp; terms</a><br>
+            <a href="{% url 'contact' %}">Contact</a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="mypen-main">
+        <div class="script-layout">
+            <div class="script-content-col">
+                <span class="script-tag">SCRIPT &bull; {{ script.get_script_format_display|default:"Screenplay" }}</span>
+                <h1 class="script-title">{{ script.title }}{% if episode %} &bull; {{ episode.title }}{% endif %}</h1>
+                <div class="script-meta">
+                    by <a href="{% url 'profile_view' script.author.username %}" style="color: #111; text-decoration: underline;">{{ script.author.username }}</a> &bull; {{ script.genre|default:"Drama" }}
+                </div>
+
+                <!-- Mode Toggles -->
+                <div class="mode-toggle-group">
+                    <button type="button" class="mode-pill active" onclick="switchScriptView('screenplay', this)">Script</button>
+                    <button type="button" class="mode-pill" onclick="switchScriptView('table-read', this)">Table read</button>
+                </div>
+
+                <!-- Screenplay View -->
+                <div id="screenplay-view" class="screenplay-box">
+                    {% if script.script_file %}
+                    <div style="text-align: center; padding: 40px 20px;">
+                        <p style="font-size: 18px; margin-bottom: 20px;">PDF Script File</p>
+                        <a href="{{ script.script_file.url }}" target="_blank" style="display: inline-block; background: #3B3BDB; color: #fff; padding: 12px 24px; border-radius: 10px; text-decoration: none; font-family: Inter, sans-serif;">Open PDF Document</a>
+                    </div>
+                    {% elif episode %}
+                        {{ episode.content|safe }}
+                    {% else %}
+                        {{ script.content|safe }}
+                    {% endif %}
+                </div>
+
+                <!-- Table Read View -->
+                <div id="table-read-view" class="table-read-box">
+                    <div class="bubble-left">
+                        <span class="bubble-char">SCENE DIRECTION</span>
+                        <div class="bubble-content">The scene opens. Characters interact in real-time as dialogue flows back and forth.</div>
+                    </div>
+                    <div class="bubble-right">
+                        <span class="bubble-char">{{ script.author.username }}</span>
+                        <div class="bubble-content">Read each line with intended inflection and pacing.</div>
+                    </div>
+                    <div class="bubble-left">
+                        <span class="bubble-char">READER NOTE</span>
+                        <div class="bubble-content">Table read format parses dialogue blocks into alternating speaker turns.</div>
+                    </div>
+                </div>
+
+                <!-- Episode Navigation if episodic -->
+                {% if published_episodes %}
+                <div class="nav-episode-bar">
+                    {% if prev_episode %}
+                    <a href="{% url 'read_episode' prev_episode.id %}" class="btn-epi-nav">&larr; Previous Episode</a>
+                    {% else %}
+                    <span></span>
+                    {% endif %}
+
+                    {% if next_episode %}
+                    <a href="{% url 'read_episode' next_episode.id %}" class="btn-epi-nav">Next Episode &rarr;</a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Right Sidebar -->
+            <aside class="script-side-col">
+                <!-- Cast & Characters -->
+                <div class="side-box">
+                    <b class="side-box-title">About this Script</b>
+                    <p style="color: #555; font-size: 14px; line-height: 1.6; margin: 0 0 16px;">
+                        {{ script.description|default:"No synopsis provided by the writer." }}
+                    </p>
+                    <div style="font-size: 13px; color: #777; display: flex; flex-direction: column; gap: 6px;">
+                        <div>Format: <b style="color: #111;">{{ script.get_script_format_display }}</b></div>
+                        <div>Reads: <b style="color: #111;">{{ script.views }}</b></div>
+                    </div>
+                </div>
+
+                {% if published_episodes %}
+                <div class="side-box">
+                    <b class="side-box-title">Episodes</b>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        {% for ep in published_episodes %}
+                        <a href="{% url 'read_episode' ep.id %}" style="display: block; padding: 8px 0; border-bottom: 1px solid #ECECEC; text-decoration: none; font-size: 14px; color: {% if episode and episode.id == ep.id %}#3B3BDB; font-weight: 600;{% else %}#111;{% endif %}">
+                            {{ ep.title }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Collaboration / Contact Card -->
+                <div class="side-box side-box-purple">
+                    <b style="font: 600 18px 'Newsreader', serif; color: #111; display: block; margin-bottom: 6px;">Connect with the Writer</b>
+                    <p style="color: #555; font-size: 14px; line-height: 1.5; margin: 0;">
+                        Interested in optioning, staging, or table reading this project? Reach out to {{ script.author.username }}.
+                    </p>
+                    <a href="{% url 'profile_view' script.author.username %}" class="btn-contact-writer">View Writer Profile</a>
+                </div>
+            </aside>
+        </div>
+    </main>
+</div>
+
+<script>
+    function switchScriptView(mode, btn) {
+        document.querySelectorAll('.mode-toggle-group .mode-pill').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        
+        const screenplayBox = document.getElementById('screenplay-view');
+        const tableReadBox = document.getElementById('table-read-view');
+        
+        if (mode === 'screenplay') {
+            screenplayBox.style.display = 'block';
+            tableReadBox.classList.remove('active');
+        } else {
+            screenplayBox.style.display = 'none';
+            tableReadBox.classList.add('active');
+        }
+    }
+
+    // Auto-render JSON screenplay content if detected
+    (function() {
+        const screenplayBox = document.getElementById('screenplay-view');
+        if (screenplayBox && !screenplayBox.querySelector('a')) {
+            const raw = screenplayBox.textContent.trim();
+            try {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    screenplayBox.innerHTML = '';
+                    parsed.forEach(l => {
+                        const p = document.createElement('p');
+                        p.className = `sc-line-${l.type || 'action'}`;
+                        p.textContent = l.text || '';
+                        screenplayBox.appendChild(p);
+                    });
+
+                    // Build table read bubbles if dialogues exist
+                    const tableReadBox = document.getElementById('table-read-view');
+                    if (tableReadBox) {
+                        const dialogueLines = parsed.filter(l => l.type === 'dialogue' || l.type === 'character');
+                        if (dialogueLines.length > 0) {
+                            tableReadBox.innerHTML = '';
+                            let curChar = 'CHARACTER';
+                            let alt = false;
+                            parsed.forEach(l => {
+                                if (l.type === 'character') {
+                                    curChar = l.text;
+                                } else if (l.type === 'dialogue') {
+                                    const b = document.createElement('div');
+                                    b.className = alt ? 'bubble-right' : 'bubble-left';
+                                    b.innerHTML = `<span class="bubble-char">${curChar}</span><div class="bubble-content">${l.text}</div>`;
+                                    tableReadBox.appendChild(b);
+                                    alt = !alt;
+                                }
+                            });
+                        }
+                    }
+                }
+            } catch(e) {}
+        }
+    })();
+</script>
+
+</body>
+</html>

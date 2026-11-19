@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mypen Trending</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #fff;
+            color: #111;
+            -webkit-font-smoothing: antialiased;
+        }
+        a {
+            color: inherit;
+        }
+        .mypen-layout {
+            display: flex;
+            flex-wrap: wrap;
+            width: 100%;
+            min-height: 100vh;
+            background: #fff;
+        }
+        .mypen-sidebar {
+            flex: 0 0 240px;
+            width: 240px;
+            padding: 32px 20px;
+            border-right: 1px solid #ECECEC;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: #fff;
+        }
+        .mypen-logo {
+            font: 600 30px 'Newsreader', serif;
+            color: #111;
+            text-decoration: none;
+            padding-left: 14px;
+            display: block;
+        }
+        .nav-section {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .nav-label {
+            padding: 14px 14px 4px;
+            font-size: 12px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #6B6B6B;
+            font-weight: 600;
+        }
+        .nav-link {
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            text-decoration: none;
+            color: #555;
+            background: transparent;
+            font-weight: 400;
+            transition: all 0.15s ease;
+            display: block;
+        }
+        .nav-link:hover {
+            color: #111;
+            background: #F8F8FC;
+        }
+        .nav-link.active {
+            color: #111;
+            background: #F1F0FB;
+            font-weight: 600;
+        }
+        .btn-start-writing {
+            text-align: center;
+            background: #3B3BDB;
+            color: #fff !important;
+            padding: 13px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            display: block;
+            transition: background 0.15s ease;
+        }
+        .btn-start-writing:hover {
+            background: #2E2EC2;
+        }
+        .btn-auth {
+            text-align: center;
+            color: #111;
+            padding: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            border: 1px solid #E2E2E2;
+            border-radius: 12px;
+            display: block;
+            transition: background 0.15s ease;
+        }
+        .btn-auth:hover {
+            background: #F8F8F8;
+        }
+        .sidebar-footer {
+            font-size: 13px;
+            line-height: 2;
+            padding-left: 14px;
+        }
+        .sidebar-footer a {
+            color: #555;
+            text-decoration: none;
+        }
+        .sidebar-footer a:hover {
+            color: #111;
+            text-decoration: underline;
+        }
+        .mypen-main {
+            flex: 999 1 560px;
+            min-width: 0;
+            padding: 48px 56px;
+            background: #fff;
+        }
+        .page-title {
+            margin: 0 0 6px;
+            font: 600 44px 'Newsreader', serif;
+            color: #111;
+            letter-spacing: -0.01em;
+        }
+        .page-sub {
+            margin: 0 0 32px;
+            color: #555;
+            font-size: 16px;
+        }
+        .trending-item {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            padding: 20px 0;
+            border-bottom: 1px solid #ECECEC;
+            text-decoration: none;
+            color: inherit;
+            transition: background 0.15s ease, padding 0.15s ease;
+        }
+        .trending-item:hover {
+            background: #FAF9FE;
+            padding-left: 12px;
+            padding-right: 12px;
+            border-radius: 12px;
+        }
+        .trending-rank {
+            font: 600 40px 'Newsreader', serif;
+            color: #C9C6F5;
+            width: 56px;
+            flex-shrink: 0;
+            line-height: 1;
+        }
+        .trending-info {
+            flex: 1 1 200px;
+            min-width: 0;
+        }
+        .trending-title {
+            font: 600 20px 'Newsreader', serif;
+            color: #111;
+            line-height: 1.25;
+            display: inline-block;
+        }
+        .trending-author {
+            font-size: 14px;
+            color: #555;
+            margin-top: 4px;
+            display: inline-block;
+        }
+        .trending-meta {
+            font-size: 14px;
+            color: #555;
+            flex-shrink: 0;
+            padding: 0 16px;
+        }
+        .trending-stats {
+            font-size: 14px;
+            color: #3B3BDB;
+            flex-shrink: 0;
+            font-weight: 500;
+            text-align: right;
+            min-width: 120px;
+        }
+        @media (max-width: 900px) {
+            .mypen-sidebar {
+                flex: 0 0 100%;
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #ECECEC;
+            }
+            .mypen-main {
+                padding: 32px 20px;
+            }
+            .trending-item {
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+            .trending-meta {
+                padding: 0;
+            }
+            .trending-stats {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="mypen-layout">
+    <!-- Sidebar -->
+    <aside class="mypen-sidebar">
+        <a href="/" class="mypen-logo">Mypen</a>
+        
+        <nav class="nav-section">
+            <span class="nav-label">Explore</span>
+            <a href="/" class="nav-link">Home</a>
+            <a href="/discover/" class="nav-link">Discover</a>
+            <a href="/trending/" class="nav-link active">Trending</a>
+            <a href="/poems/" class="nav-link">Poems</a>
+            <a href="/scripts/" class="nav-link">Scripts</a>
+            <a href="/books/" class="nav-link">Books</a>
+            <a href="/confessions/" class="nav-link">Confessions</a>
+            <a href="/reviews/" class="nav-link">Reviews</a>
+            <a href="/discover/" class="nav-link">Search</a>
+            
+            <span class="nav-label">You</span>
+            <a href="/dashboard/" class="nav-link">Library</a>
+            <a href="/write/" class="nav-link">Write</a>
+            <a href="/dashboard/" class="nav-link">Dashboard</a>
+            <a href="/dashboard/" class="nav-link">Notifications</a>
+            <a href="/accounts/login/" class="nav-link">Settings</a>
+            
+            <span class="nav-label">Community</span>
+            <a href="/write/" class="nav-link">Daily prompt</a>
+            <a href="/contests/" class="nav-link">Contests</a>
+            <a href="/writing-tips/" class="nav-link">Writing tips</a>
+            <a href="/accounts/login/" class="nav-link">Author profile</a>
+        </nav>
+        
+        <a href="/write/" class="btn-start-writing">Start writing</a>
+        <a href="/accounts/login/" class="btn-auth">Sign in</a>
+        
+        <div class="sidebar-footer">
+            <a href="/about/">About</a><br>
+            <a href="/privacy/">Privacy &amp; terms</a><br>
+            <a href="/contact/">Contact</a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="mypen-main">
+        <h1 class="page-title">Trending</h1>
+        <p class="page-sub">Most read this week</p>
+        
+        <a href="/books/" class="trending-item">
+            <span class="trending-rank">01</span>
+            <span class="trending-info">
+                <b class="trending-title">ክረምት</b><br>
+                <span class="trending-author">ጻድቁ ሃበሻ</span>
+            </span>
+            <span class="trending-meta">Mystery · 4 chapters</span>
+            <span class="trending-stats">106 reads · 1 like</span>
+        </a>
+
+        <a href="/books/" class="trending-item">
+            <span class="trending-rank">02</span>
+            <span class="trending-info">
+                <b class="trending-title">ተባቅተናል</b><br>
+                <span class="trending-author">ተክለወልድ ተክለአልፋ</span>
+            </span>
+            <span class="trending-meta">Mystery · 2 chapters</span>
+            <span class="trending-stats">156 reads</span>
+        </a>
+
+        <a href="/books/" class="trending-item">
+            <span class="trending-rank">03</span>
+            <span class="trending-info">
+                <b class="trending-title">[Story title]</b><br>
+                <span class="trending-author">[Author name]</span>
+            </span>
+            <span class="trending-meta">[Genre]</span>
+            <span class="trending-stats">94 reads</span>
+        </a>
+
+        <a href="/books/" class="trending-item">
+            <span class="trending-rank">04</span>
+            <span class="trending-info">
+                <b class="trending-title">[Story title]</b><br>
+                <span class="trending-author">[Author name]</span>
+            </span>
+            <span class="trending-meta">[Genre]</span>
+            <span class="trending-stats">78 reads</span>
+        </a>
+    </main>
+</div>
+
+</body>
+</html>

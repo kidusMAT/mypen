@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ book.title }} - Mypen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+body {
+    margin: 0;
+    font-family: Inter, sans-serif;
+    background: #fff;
+    color: #111;
+}
+* {
+    box-sizing: border-box;
+}
+.sidebar-link {
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 15px;
+    text-decoration: none;
+    color: #555;
+    background: transparent;
+    font-weight: 400;
+    display: block;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+.sidebar-link:hover {
+    background: #F7F7F7;
+    color: #111;
+}
+.sidebar-link.active {
+    background: #F1F0FB;
+    color: #3B3BDB;
+    font-weight: 600;
+}
+.section-label {
+    padding: 14px 14px 4px;
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #6B6B6B;
+    display: block;
+}
+.chapter-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid #ECECEC;
+    text-decoration: none;
+    color: #111;
+    transition: background 0.15s ease, padding 0.15s ease;
+}
+.chapter-row:hover {
+    background: #FAFAFA;
+    padding-left: 8px;
+    padding-right: 8px;
+}
+#toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.toast {
+    background: #111;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+</style>
+</head>
+<body>
+<div style="display:flex;flex-wrap:wrap;width:100%;min-height:1300px;background:#fff">
+  <aside style="flex:0 0 240px;box-sizing:border-box;padding:32px 20px;border-right:1px solid #ECECEC;display:flex;flex-direction:column;gap:20px">
+    <a href="{% url 'index' %}" style="font:600 30px Newsreader,serif;color:#111;text-decoration:none;padding-left:14px">Mypen</a>
+    <nav style="display:flex;flex-direction:column;gap:2px">
+      <span class="section-label">Explore</span>
+      <a href="{% url 'index' %}" class="sidebar-link">Home</a>
+      <a href="{% url 'discover' %}" class="sidebar-link">Discover</a>
+      <a href="{% url 'trending' %}" class="sidebar-link">Trending</a>
+      <a href="{% url 'poems' %}" class="sidebar-link">Poems</a>
+      <a href="{% url 'scripts' %}" class="sidebar-link">Scripts</a>
+      <a href="{% url 'books' %}" class="sidebar-link active">Books</a>
+      <a href="{% url 'confessions' %}" class="sidebar-link">Confessions</a>
+      <a href="{% url 'movie_reviews' %}" class="sidebar-link">Reviews</a>
+      <a href="{% url 'search' %}" class="sidebar-link">Search</a>
+
+      <span class="section-label">You</span>
+      <a href="{% url 'library' %}" class="sidebar-link">Library</a>
+      <a href="{% url 'write' %}" class="sidebar-link">Write</a>
+      <a href="{% url 'dashboard' %}" class="sidebar-link">Dashboard</a>
+      <a href="{% url 'feed' %}" class="sidebar-link">Notifications</a>
+      <a href="{% if user.is_authenticated %}{% url 'edit_profile' %}{% else %}{% url 'account_login' %}{% endif %}" class="sidebar-link">Settings</a>
+
+      <span class="section-label">Community</span>
+      <a href="{% url 'daily_prompt' %}" class="sidebar-link">Daily prompt</a>
+      <a href="{% url 'contest_list' %}" class="sidebar-link">Contests</a>
+      <a href="{% url 'writing_tips' %}" class="sidebar-link">Writing tips</a>
+      <a href="{% url 'authors_list' %}" class="sidebar-link">Author profile</a>
+    </nav>
+    <a href="{% url 'write' %}" style="text-align:center;background:#3B3BDB;color:#fff;padding:13px;border-radius:12px;text-decoration:none;font-size:15px;font-weight:500">Start writing</a>
+    {% if user.is_authenticated %}
+    <a href="{% url 'profile_view' user.username %}" style="text-align:center;color:#111;padding:10px;text-decoration:none;font-size:14px;border:1px solid #E2E2E2;border-radius:12px">{{ user.username }}</a>
+    {% else %}
+    <a href="{% url 'account_login' %}" style="text-align:center;color:#111;padding:10px;text-decoration:none;font-size:14px;border:1px solid #E2E2E2;border-radius:12px">Sign in</a>
+    {% endif %}
+    <div style="font-size:13px;line-height:2;padding-left:14px">
+      <a href="{% url 'about' %}" style="color:#555;text-decoration:none">About</a><br>
+      <a href="{% url 'privacy' %}" style="color:#555;text-decoration:none">Privacy &amp; terms</a><br>
+      <a href="{% url 'contact' %}" style="color:#555;text-decoration:none">Contact</a><br>
+    </div>
+  </aside>
+
+  <main style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:48px 56px">
+    <div style="display:flex;flex-wrap:wrap;gap:48px">
+      <div style="flex:0 1 260px;min-width:200px">
+        {% if book.cover_image %}
+        <div style="aspect-ratio:2/3;border-radius:6px 14px 14px 6px;overflow:hidden;box-shadow:inset 6px 0 0 rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,0.08);background:{{ pastel_color }};">
+          <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" style="width:100%;height:100%;object-fit:cover;display:block;">
+        </div>
+        {% else %}
+        <div style="aspect-ratio:2/3;border-radius:6px 14px 14px 6px;background:{{ pastel_color }};box-shadow:inset 6px 0 0 rgba(0,0,0,.08);padding:20px;box-sizing:border-box;display:flex;align-items:flex-end">
+          <span style="font:600 26px/1.15 Newsreader,serif;color:#111">{{ book.title }}</span>
+        </div>
+        {% endif %}
+      </div>
+
+      <div style="flex:1 1 380px">
+        <span style="font-size:13px;color:#3B3BDB;font-weight:600;letter-spacing:0.04em">{{ book.genre|upper|default:"STORY" }} · {{ chapters|length }} CHAPTER{{ chapters|length|pluralize|upper }}</span>
+        <h1 style="margin:8px 0;font:600 52px Newsreader,serif;letter-spacing:-0.02em;line-height:1.1">{{ book.title }}</h1>
+        <p style="color:#555;margin:0 0 20px;font-size:15px">
+          by <a href="{% if book.author.username %}{% url 'profile_view' book.author.username %}{% else %}#{% endif %}" style="color:#111;text-decoration:none;font-weight:500">{{ book.author.authorprofile.pen_name|default:book.author.username }}</a> · {{ book.views }} read{{ book.views|pluralize }}
+        </p>
+        <p style="max-width:560px;line-height:1.7;color:#333;font-size:16px">{{ book.description|default:"No description provided yet." }}</p>
+
+        <div style="display:flex;flex-wrap:wrap;gap:12px;margin:24px 0">
+          {% if first_chapter %}
+          <a href="{% url 'read_chapter' first_chapter.id %}" style="display:inline-block;background:#3B3BDB;color:#fff;padding:13px 24px;border-radius:12px;text-decoration:none;font-size:15px;border:0;font-weight:500">Start reading</a>
+          {% else %}
+          <span style="display:inline-block;background:#E5E5E5;color:#777;padding:13px 24px;border-radius:12px;font-size:15px">No chapters yet</span>
+          {% endif %}
+
+          <button id="bookmark-btn" onclick="toggleSave()" style="background:{% if user_bookmarked %}#F1F0FB{% else %}#fff{% endif %};color:{% if user_bookmarked %}#3B3BDB{% else %}#111{% endif %};padding:13px 24px;border-radius:12px;border:1px solid {% if user_bookmarked %}transparent{% else %}#D4D4D4{% endif %};font:400 15px Inter,sans-serif;cursor:pointer">
+            <span id="bookmark-text">{% if user_bookmarked %}Saved to library ✓{% else %}Save to library{% endif %}</span>
+          </button>
+
+          <button id="like-btn" onclick="toggleLike()" style="background:#fff;color:#111;padding:13px 24px;border-radius:12px;border:1px solid #D4D4D4;font:400 15px Inter,sans-serif;cursor:pointer">
+            <span id="like-icon" style="color:{% if user_liked %}#ef4444{% else %}inherit{% endif %}">{% if user_liked %}♥{% else %}♡{% endif %}</span> <span id="like-count">{{ total_likes }}</span> like{{ total_likes|pluralize }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <h2 style="margin:56px 0 8px;font:600 26px Newsreader,serif">Chapters</h2>
+    {% if chapters %}
+      {% for ch in chapters %}
+      <a href="{% url 'read_chapter' ch.id %}" class="chapter-row">
+        <span style="font-weight:500">Chapter {{ ch.order|default:forloop.counter }}</span>
+        <span style="color:#555;font-size:14px">{{ ch.title|default:"Untitled Chapter" }}</span>
+      </a>
+      {% endfor %}
+    {% else %}
+      <p style="color:#666;font-size:15px;padding:16px 0">No published chapters yet.</p>
+    {% endif %}
+
+    <h2 style="margin:56px 0 16px;font:600 26px Newsreader,serif">Comments</h2>
+    <form id="comment-form" onsubmit="event.preventDefault(); addComment();" style="display:flex;flex-direction:column;gap:6px;font-size:14px;color:#333;max-width:600px">
+      <label for="c" style="font-weight:500">Add a comment</label>
+      <div style="display:flex;gap:8px">
+        <input id="c" type="text" placeholder="Share your thoughts..." style="flex:1;padding:13px 14px;border:1px solid #D4D4D4;border-radius:10px;font:400 15px Inter,sans-serif">
+        <button type="submit" style="background:#3B3BDB;color:#fff;border:0;border-radius:10px;padding:0 18px;font-size:14px;cursor:pointer">Post</button>
+      </div>
+    </form>
+    <div id="comments-container" style="margin-top:16px;display:flex;flex-direction:column;gap:12px">
+      <p id="no-comments-msg" style="color:#555;font-size:14px">[Reader comments appear here]</p>
+    </div>
+  </main>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+let isBookmarked = {% if user_bookmarked %}true{% else %}false{% endif %};
+let isLiked = {% if user_liked %}true{% else %}false{% endif %};
+let likeCount = {{ total_likes }};
+
+function showToast(msg) {
+    const c = document.getElementById('toast-container');
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.innerText = msg;
+    c.appendChild(t);
+    setTimeout(() => {
+        t.style.opacity = '0';
+        t.style.transform = 'translateY(10px)';
+        setTimeout(() => t.remove(), 400);
+    }, 2500);
+}
+
+function toggleSave() {
+    {% if not user.is_authenticated %}
+    showToast('Please sign in to save this story.');
+    return;
+    {% endif %}
+    fetch('/ajax/toggle-bookmark-book/{{ book.id }}/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(r => r.json())
+    .then(data => {
+        isBookmarked = data.bookmarked;
+        const btn = document.getElementById('bookmark-btn');
+        const text = document.getElementById('bookmark-text');
+        if (isBookmarked) {
+            btn.style.background = '#F1F0FB';
+            btn.style.color = '#3B3BDB';
+            btn.style.borderColor = 'transparent';
+            text.innerText = 'Saved to library ✓';
+            showToast('Saved to your library!');
+        } else {
+            btn.style.background = '#fff';
+            btn.style.color = '#111';
+            btn.style.borderColor = '#D4D4D4';
+            text.innerText = 'Save to library';
+            showToast('Removed from library');
+        }
+    })
+    .catch(() => showToast('Error updating library status'));
+}
+
+function toggleLike() {
+    {% if not user.is_authenticated %}
+    showToast('Please sign in to like this story.');
+    return;
+    {% endif %}
+    fetch('/ajax/toggle-like-book/{{ book.id }}/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(r => r.json())
+    .then(data => {
+        isLiked = data.liked;
+        const icon = document.getElementById('like-icon');
+        const count = document.getElementById('like-count');
+        icon.innerText = isLiked ? '♥' : '♡';
+        icon.style.color = isLiked ? '#ef4444' : 'inherit';
+        count.innerText = data.count;
+        showToast(isLiked ? 'Liked story!' : 'Unliked story');
+    })
+    .catch(() => showToast('Error updating like'));
+}
+
+function addComment() {
+    const input = document.getElementById('c');
+    const val = input.value.trim();
+    if (!val) return;
+    const noMsg = document.getElementById('no-comments-msg');
+    if (noMsg) noMsg.remove();
+    
+    const container = document.getElementById('comments-container');
+    const card = document.createElement('div');
+    card.style.cssText = 'padding:14px 18px;background:#F9F9FB;border-radius:10px;font-size:14px;color:#222;border:1px solid #ECECEC;';
+    
+    const userSpan = document.createElement('div');
+    userSpan.style.cssText = 'font-weight:600;margin-bottom:4px;color:#111;font-size:13px;';
+    userSpan.innerText = '{% if user.is_authenticated %}{{ user.username }}{% else %}Anonymous Reader{% endif %}';
+    
+    const textSpan = document.createElement('div');
+    textSpan.innerText = val;
+    
+    card.appendChild(userSpan);
+    card.appendChild(textSpan);
+    container.prepend(card);
+    input.value = '';
+    showToast('Comment posted!');
+}
+</script>
+</body>
+</html>
