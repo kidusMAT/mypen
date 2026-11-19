@@ -1,1098 +1,531 @@
-{% extends "newapp/_base.html" %}
-
-{% block title %} {{ script.title }} Reader | Mypen {% endblock %}
-
-{% block extra_head %}
-<link
-    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Courier+Prime:wght@400;700&family=Noto+Sans+Ethiopic:wght@300;400;700&display=swap"
-    rel="stylesheet">
-<style>
-    :root {
-        --script-gold: #d4a017;
-        --toolbar-bg: #ffffff;
-        --page-bg: #f8f9fa;
-        --text-main: #1a1a1a;
-        --text-muted: #7a736d;
-    }
-
-    /* Minimalist Navigation Footer */
-    .reader-footer {
-        height: 60px !important;
-        background: #ffffff !important;
-        border-top: 1px solid #f1f5f9;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0 40px;
-    }
-
-    .btn-nav-premium {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 6px 0;
-        font-family: system-ui, -apple-system, sans-serif;
-        font-size: 14px;
-        font-weight: 500;
-        text-decoration: none;
-        transition: color 0.2s;
-        cursor: pointer;
-        user-select: none;
-        background: transparent !important;
-        border: none !important;
-        box-shadow: none !important;
-    }
-
-    .footer-btn-premium {
-        color: #1a1a1a;
-    }
-
-    .footer-btn-premium:hover:not(.disabled) {
-        color: #000000;
-    }
-
-    /* Disabled State - plain light gray text */
-    .btn-nav-premium.disabled {
-        color: #cbd5e1 !important;
-        cursor: not-allowed !important;
-    }
-
-    .epi-nav-btn {
-        color: #D48C11;
-        font-weight: 600;
-    }
-
-    .epi-nav-btn:hover {
-        color: #bf7e0f;
-    }
-
-    .page-indicator {
-        font-family: system-ui, sans-serif;
-        font-weight: 600;
-        color: #475569;
-        font-size: 14px;
-    }
-
-    @media (max-width: 768px) {
-        .reader-footer {
-            padding: 0 10px;
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ script.title }} - Mypen</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap">
+    <style>
+        * {
+            box-sizing: border-box;
         }
-
-        .btn-nav-premium {
-            font-size: 14px;
-            gap: 5px;
+        body {
+            margin: 0;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #fff;
+            color: #111;
+            -webkit-font-smoothing: antialiased;
         }
-
-        .btn-nav-premium span {
-            display: inline; /* Show the labels as requested */
+        a {
+            color: inherit;
         }
-    }
-
-    /* TOC Sidebar / Episode Drawer */
-    .reading-sidebar {
-        position: fixed;
-        top: 0;
-        right: 0;
-        width: 320px;
-        height: 100%;
-        background: #ffffff;
-        box-shadow: -10px 0 30px rgba(0, 0, 0, 0.05);
-        z-index: 2000;
-        transform: translateX(100%);
-        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        display: flex;
-        flex-direction: column;
-        border-left: 1px solid rgba(0, 0, 0, 0.05);
-    }
-
-    .reading-sidebar.active {
-        transform: translateX(0);
-    }
-
-    .sidebar-header {
-        padding: 24px;
-        border-bottom: 1px solid #f1f5f9;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        background: #fff;
-        position: sticky;
-        top: 0;
-        z-index: 10;
-    }
-
-    .sidebar-header h3 {
-        margin: 0;
-        font-family: 'Playfair Display', serif;
-        font-size: 20px;
-        color: var(--text-main);
-    }
-
-    .sidebar-content {
-        flex: 1;
-        overflow-y: auto;
-        padding: 12px 0;
-        -webkit-overflow-scrolling: touch;
-    }
-
-    .toc-item {
-        display: flex;
-        align-items: center;
-        gap: 16px;
-        padding: 14px 24px;
-        text-decoration: none;
-        color: var(--text-muted);
-        transition: background 0.2s, color 0.2s;
-        border-left: 3px solid transparent;
-    }
-
-    .toc-item:hover {
-        background: #f8fafc;
-        color: var(--text-main);
-    }
-
-    .toc-item.active {
-        background: #fefce8;
-        color: var(--script-gold);
-        border-left-color: var(--script-gold);
-        font-weight: 600;
-    }
-
-    .toc-order {
-        font-family: 'Courier Prime', monospace;
-        font-size: 13px;
-        opacity: 0.6;
-        min-width: 20px;
-    }
-
-    .toc-title {
-        font-size: 15px;
-    }
-
-    @media (max-width: 480px) {
-        .reading-sidebar {
+        .mypen-layout {
+            display: flex;
+            flex-wrap: wrap;
             width: 100%;
+            min-height: 100vh;
+            background: #fff;
         }
-    }
-
-    body {
-        background-color: var(--page-bg);
-        margin: 0 !important;
-        padding: 0 !important;
-        box-sizing: border-box;
-    }
-
-    * {
-        box-sizing: border-box;
-    }
-
-    /* End-of-Episode CTA */
-    .end-of-episode-cta {
-        display: none;
-        justify-content: center;
-        align-items: center;
-        padding: 80px 20px 120px;
-    }
-
-    .eoe-inner {
-        text-align: center;
-        max-width: 480px;
-    }
-
-    .eoe-label {
-        font-size: 12px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 2px;
-        color: var(--script-gold);
-        margin-bottom: 12px;
-    }
-
-    .eoe-title {
-        font-family: 'Playfair Display', serif;
-        font-size: 40px;
-        font-weight: 700;
-        color: var(--text-main);
-        margin: 0 0 8px;
-    }
-
-    .eoe-next-title {
-        font-family: 'Playfair Display', serif;
-        font-size: 20px;
-        color: var(--text-muted);
-        margin: 0 0 32px;
-    }
-
-    .eoe-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        background: var(--script-gold);
-        color: #ffffff;
-        font-weight: 700;
-        font-size: 15px;
-        padding: 14px 32px;
-        border-radius: 12px;
-        text-decoration: none;
-        transition: background 0.2s, transform 0.2s;
-    }
-
-    .eoe-btn:hover {
-        background: #bf7e0f;
-        transform: translateY(-2px);
-        color: #ffffff;
-    }
-
-    /* Override base header for the reader experience */
-    .global-header {
-        display: none !important;
-    }
-
-    .reader-layout {
-        display: flex;
-        flex-direction: column;
-        min-height: 100vh;
-    }
-
-    /* Top Navigation Bar */
-    .reader-nav {
-        height: 64px;
-        background: var(--toolbar-bg);
-        border-bottom: 1px solid rgba(0, 0, 0, 0.06);
-        display: flex;
-        align-items: center;
-        padding: 0 24px;
-        position: fixed;
-        top: 0;
-        width: 100%;
-        z-index: 1000;
-        justify-content: space-between;
-    }
-
-    .nav-left {
-        display: flex;
-        align-items: center;
-        gap: 20px;
-    }
-
-    .back-btn {
-        color: var(--text-main);
-        font-size: 20px;
-        text-decoration: none;
-        transition: transform 0.2s;
-    }
-
-    .back-btn:hover {
-        transform: translateX(-3px);
-    }
-
-    .nav-info {
-        display: flex;
-        flex-direction: column;
-    }
-
-    .nav-title {
-        font-family: 'Playfair Display', serif;
-        font-size: 16px;
-        font-weight: 700;
-        margin: 0;
-    }
-
-    .nav-author {
-        font-size: 12px;
-        color: var(--text-muted);
-        margin: 0;
-    }
-
-    .nav-right {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-    }
-
-    .tool-group {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        margin-right: 10px;
-        padding-right: 10px;
-        border-right: 1px solid #eee;
-    }
-
-    .tool-btn {
-        background: none !important;
-        border: none !important;
-        color: var(--text-muted);
-        font-size: 18px;
-        cursor: pointer;
-        padding: 4px;
-        transition: color 0.2s, background-color 0.2s;
-        border-radius: 4px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 32px;
-        height: 32px;
-        outline: none;
-        box-shadow: none;
-    }
-
-    .tool-btn:hover {
-        color: var(--text-main);
-        background-color: rgba(0, 0, 0, 0.05) !important;
-    }
-
-    .zoom-value {
-        font-size: 14px;
-        font-weight: 600;
-        color: var(--text-muted);
-        min-width: 25px;
-        text-align: center;
-    }
-
-
-
-    /* Main Reader Content */
-    .reader-main {
-        margin-top: 64px;
-        margin-bottom: 64px;
-        padding: 80px 20px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-    }
-
-    .script-hero {
-        text-align: center;
-        margin-bottom: 50px;
-    }
-
-    .script-type-badge {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        color: var(--script-gold);
-        font-weight: 700;
-        text-transform: uppercase;
-        font-size: 14px;
-        letter-spacing: 1.5px;
-        margin-bottom: 15px;
-    }
-
-    .script-hero-title {
-        font-family: 'Playfair Display', serif;
-        font-size: 52px;
-        font-weight: 700;
-        margin: 0 0 10px 0;
-        color: var(--text-main);
-    }
-
-    .script-hero-author {
-        font-family: 'Playfair Display', serif;
-        font-size: 22px;
-        color: var(--text-muted);
-        margin: 0;
-    }
-
-    /* A4 Page Styling */
-    .pages-container {
-        display: flex;
-        flex-direction: column;
-        gap: 0;
-        align-items: center;
-        width: 100%;
-        padding-bottom: 100px;
-        counter-reset: scene-counter; /* Ensures continuous scene numbering across all pages */
-    }
-
-    .script-page {
-        background: #ffffff;
-        width: 210mm;
-        height: auto;
-        min-height: 297mm;
-        box-shadow: 0 5px 30px rgba(0, 0, 0, 0.05);
-        position: relative;
-        padding: 60px 80px; /* Matches desktop writer padding */
-        display: none;
-        border: 1px solid rgba(0, 0, 0, 0.03);
-        border-radius: 6px;
-    }
-
-    @media (max-width: 800px) {
-        .pages-container {
-            padding-bottom: 120px; /* Ensure current page can scroll past footer */
+        .mypen-sidebar {
+            flex: 0 0 240px;
+            width: 240px;
+            padding: 32px 20px;
+            border-right: 1px solid #ECECEC;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: #fff;
         }
-
-        .script-page {
-            width: 95vw;
-            height: auto !important; /* Force auto height to prevent clipping */
-            min-height: calc(95vw * 1.414); 
-            padding: 15px 10px 100px 10px; /* Added 100px bottom padding to keep text clear of footer */
+        .mypen-logo {
+            font: 600 30px 'Newsreader', serif;
+            color: #111;
+            text-decoration: none;
+            padding-left: 14px;
+            display: block;
         }
-    }
-
-    /* Balanced Font Stack Strategy */
-    @font-face {
-        font-family: 'ScriptMixed';
-        src: local('Courier Prime'), local('Courier New');
-        unicode-range: U+0000-00FF;
-        /* Latin (English) */
-    }
-
-    @font-face {
-        font-family: 'ScriptMixed';
-        src: local('Noto Sans Ethiopic'), local('Nyala');
-        unicode-range: U+1200-137F, U+2D80-2DDF, U+AB00-AB2F;
-        /* Ethiopic */
-    }
-
-    .script-page.active {
-        display: block;
-    }
-
-    .script-content {
-        font-family: 'ScriptMixed', 'Courier Prime', 'Noto Sans Ethiopic', 'Courier New', Courier, monospace;
-        font-size: 16px;
-        line-height: 1.2;
-        color: #000;
-        white-space: pre-wrap;
-        height: auto; /* Allow content to dictate page height */
-        width: 100%;
-        font-weight: 300 !important;
-        /* Thin for modern script look */
-        -webkit-font-smoothing: antialiased;
-        -moz-osx-font-smoothing: grayscale;
-    }
-
-    /* Remove top margin from first element on a page to avoid jumpy gaps */
-    .script-content>*:first-child {
-        margin-top: 0 !important;
-    }
-
-    /* Standard block spacing for raw text */
-    .script-content>div:not([class]),
-    .script-content>p:not([class]) {
-        margin-bottom: 0.8em;
-        font-weight: 300 !important;
-        /* Thin action text */
-        color: #000;
-    }
-
-
-
-    /* Professional Internal Screenplay Classes - Optimized for readability and formatting */
-    .script-scene {
-        display: block;
-        text-align: left;
-        font-weight: bold;
-        text-transform: uppercase;
-        margin-top: 1.5em;
-        margin-bottom: 0.8em;
-        width: 100%;
-    }
-
-    .script-left {
-        display: block;
-        text-align: left;
-        margin-left: 0;
-        margin-right: 0;
-        width: 100%;
-        font-weight: 300 !important;
-        /* Thin action */
-        color: #000;
-    }
-
-    .script-character {
-        display: block;
-        text-align: center;
-        width: 100%;
-        margin-left: 0 !important;
-        margin-right: 0 !important;
-        font-weight: bold !important;
-        /* Bold to differentiate from dialogue */
-        text-transform: uppercase;
-        margin-top: 1.2em;
-        margin-bottom: 0.2em;
-    }
-
-    .script-dialogue {
-        display: block;
-        margin-left: 30%;
-        margin-right: 10%;
-        width: auto;
-        margin-bottom: 1em;
-        text-align: left;
-        font-weight: 300 !important;
-        /* Thin Amharic dialogue */
-        color: #000;
-    }
-
-    .script-parenthetical {
-        display: block;
-        text-align: center;
-        width: 100%;
-        margin-left: 0 !important;
-        margin-right: 0 !important;
-        font-style: italic;
-        margin-bottom: 0.2em;
-    }
-
-    .script-transition {
-        display: block;
-        text-align: right;
-        text-transform: uppercase;
-        margin-top: 1.5em;
-        margin-bottom: 1em;
-        font-weight: normal;
-        /* Standard transition is usually not bold */
-        width: 100%;
-    }
-
-    /* Page Numbering in reader */
-    .page-number-hint {
-        position: absolute;
-        bottom: 15mm;
-        right: 25mm;
-        font-family: 'Courier New', Courier, monospace;
-        font-size: 12px;
-        color: #666;
-    }
-
-    /* Footer Navigation */
-    .reader-footer {
-        height: 60px;
-        background: var(--toolbar-bg);
-        border-top: 1px solid rgba(0, 0, 0, 0.08);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0 40px;
-        position: fixed;
-        bottom: 0;
-        width: 100%;
-        z-index: 1000;
-    }
-
-    .footer-btn {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        color: var(--text-main);
-        text-decoration: none;
-        font-weight: 600;
-        font-size: 14px;
-        transition: opacity 0.2s;
-        cursor: pointer;
-        padding: 10px;
-    }
-
-    .footer-btn.disabled {
-        opacity: 0.3;
-        cursor: not-allowed;
-    }
-
-    .footer-btn:hover:not(.disabled) {
-        opacity: 0.7;
-    }
-
-    .page-indicator {
-        font-size: 14px;
-        color: var(--text-muted);
-        font-weight: 500;
-    }
-
-    @media (max-width: 800px) {
-        .reader-nav {
-            padding: 0 12px;
-        }
-
-        .nav-left {
-            gap: 10px;
-            min-width: 0;
-            overflow: hidden;
-        }
-
-        .nav-info {
-            min-width: 0;
-        }
-
-        .nav-title {
-            font-size: 13px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            max-width: 120px;
-        }
-
-        .zoom-value {
-            display: none;
-        }
-
-        .tool-group {
-            gap: 6px;
-            margin-right: 6px;
-            padding-right: 6px;
-        }
-
-        .nav-right {
-            gap: 4px;
-            flex-shrink: 0;
-        }
-
-
-
-        .nav-right {
+        .nav-section {
+            display: flex;
+            flex-direction: column;
             gap: 2px;
         }
-
-        .tool-group {
-            border-right: none;
-            padding-right: 0;
-            margin-right: 0;
-            gap: 4px;
-        }
-
-        .tool-btn {
-            font-size: 15px;
-            padding: 3px;
-        }
-
-        /* Removed redundant height-constrained script-page block */
-
-        .script-content {
-            white-space: pre-line !important;
-        }
-
-        .script-character,
-        .script-parenthetical {
-            margin-left: 0 !important;
-            margin-right: 0 !important;
-            text-align: center;
-            width: 100%;
-        }
-
-        .script-dialogue {
-            margin-left: 10%;
-            margin-right: 10%;
-        }
-
-        .script-hero-title {
-            font-size: 28px;
-        }
-
-        .reader-footer {
-            padding: 0 12px;
-            height: 50px !important;
-        }
-
-        .footer-btn {
-            font-size: 11px;
-            gap: 4px;
-            padding: 6px 2px;
-        }
-
-        .page-indicator {
+        .nav-label {
+            padding: 14px 14px 4px;
             font-size: 12px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #6B6B6B;
+            font-weight: 600;
         }
-
-        .page-number-hint {
-            bottom: 12px !important;
-            right: 15px !important;
-            font-size: 10px !important;
-            opacity: 0.5;
+        .nav-link {
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            text-decoration: none;
+            color: #555;
+            background: transparent;
+            font-weight: 400;
+            transition: all 0.15s ease;
+            display: block;
         }
-
-        .reader-main {
-            padding: 40px 10px;
+        .nav-link:hover {
+            color: #111;
+            background: #F8F8FC;
         }
-    }
-</style>
-{% endblock %}
+        .nav-link.active {
+            color: #111;
+            background: #F1F0FB;
+            font-weight: 600;
+        }
+        .btn-start-writing {
+            text-align: center;
+            background: #3B3BDB;
+            color: #fff !important;
+            padding: 13px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            display: block;
+            transition: background 0.15s ease;
+        }
+        .btn-start-writing:hover {
+            background: #2E2EC2;
+        }
+        .btn-auth {
+            text-align: center;
+            color: #111;
+            padding: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            border: 1px solid #E2E2E2;
+            border-radius: 12px;
+            display: block;
+            transition: background 0.15s ease;
+        }
+        .btn-auth:hover {
+            background: #F8F8F8;
+        }
+        .sidebar-footer {
+            font-size: 13px;
+            line-height: 2;
+            padding-left: 14px;
+        }
+        .sidebar-footer a {
+            color: #555;
+            text-decoration: none;
+        }
+        .sidebar-footer a:hover {
+            color: #111;
+            text-decoration: underline;
+        }
+        .mypen-main {
+            flex: 999 1 560px;
+            min-width: 0;
+            padding: 48px 56px;
+            background: #fff;
+        }
+        .script-layout {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            align-items: flex-start;
+        }
+        .script-content-col {
+            flex: 3 1 460px;
+            min-width: 0;
+        }
+        .script-tag {
+            font-size: 12px;
+            letter-spacing: .08em;
+            font-weight: 600;
+            color: #3B3BDB;
+            text-transform: uppercase;
+        }
+        .script-title {
+            margin: 8px 0 16px;
+            font: 600 44px 'Newsreader', serif;
+            color: #111;
+            line-height: 1.2;
+        }
+        .script-meta {
+            color: #555;
+            font-size: 15px;
+            margin-bottom: 24px;
+        }
+        .mode-toggle-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+        .mode-pill {
+            padding: 8px 18px;
+            border-radius: 999px;
+            border: 1px solid #D4D4D4;
+            background: #fff;
+            color: #111;
+            font: 400 14px Inter, sans-serif;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .mode-pill.active {
+            background: #111;
+            color: #fff;
+            border-color: #111;
+            font-weight: 500;
+        }
+        .screenplay-box {
+            padding: 36px;
+            border: 1px solid #ECECEC;
+            border-radius: 12px;
+            background: #fff;
+            font: 400 16px/1.7 'Courier Prime', 'Courier New', monospace;
+            color: #111;
+            white-space: pre-wrap;
+            word-break: break-word;
+            margin-bottom: 32px;
+        }
+        .sc-line-scene { font-weight: 700; text-transform: uppercase; margin: 20px 0 8px; color: #111; }
+        .sc-line-action { margin: 8px 0; color: #222; }
+        .sc-line-character { text-align: center; text-transform: uppercase; font-weight: 600; margin: 18px 0 4px; color: #111; }
+        .sc-line-dialogue { text-align: center; margin: 0 auto 12px; max-width: 480px; color: #111; }
+        .sc-line-parenthetical { text-align: center; font-style: italic; margin: 2px auto; color: #555; }
+        .sc-line-transition { text-align: right; text-transform: uppercase; font-weight: 600; margin: 14px 0 8px; color: #333; }
+        .table-read-box {
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+            padding: 32px;
+            border: 1px solid #ECECEC;
+            border-radius: 16px;
+            background: #fff;
+            margin-bottom: 32px;
+        }
+        .table-read-box.active {
+            display: flex;
+        }
+        .bubble-left {
+            align-self: flex-start;
+            max-width: 75%;
+        }
+        .bubble-left .bubble-content {
+            padding: 14px 18px;
+            border-radius: 16px;
+            background: #F1F0FB;
+            margin-top: 4px;
+            font-size: 15px;
+            line-height: 1.5;
+            color: #111;
+        }
+        .bubble-right {
+            align-self: flex-end;
+            max-width: 75%;
+        }
+        .bubble-right .bubble-content {
+            padding: 14px 18px;
+            border-radius: 16px;
+            background: #FFE7D6;
+            margin-top: 4px;
+            font-size: 15px;
+            line-height: 1.5;
+            color: #111;
+        }
+        .bubble-char {
+            font-size: 12px;
+            font-weight: 600;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+        .script-side-col {
+            flex: 1 1 280px;
+            max-width: 320px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .side-box {
+            padding: 24px;
+            border: 1px solid #ECECEC;
+            border-radius: 16px;
+            background: #fff;
+        }
+        .side-box-title {
+            font: 600 20px 'Newsreader', serif;
+            color: #111;
+            margin-bottom: 12px;
+            display: block;
+        }
+        .side-box-purple {
+            background: #F1F0FB;
+            border: none;
+        }
+        .btn-contact-writer {
+            display: block;
+            text-align: center;
+            background: #3B3BDB;
+            color: #fff;
+            padding: 12px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            margin-top: 14px;
+            transition: background 0.15s ease;
+        }
+        .btn-contact-writer:hover {
+            background: #2E2EC2;
+        }
+        .nav-episode-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid #ECECEC;
+        }
+        .btn-epi-nav {
+            padding: 10px 20px;
+            border: 1px solid #D4D4D4;
+            border-radius: 10px;
+            background: #fff;
+            color: #111;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        @media (max-width: 900px) {
+            .mypen-sidebar {
+                flex: 0 0 100%;
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #ECECEC;
+            }
+            .mypen-main {
+                padding: 32px 20px;
+            }
+            .script-side-col {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
 
-{% block footer %}{% endblock %}
-
-{% block content %}
-<div class="reader-layout">
-    <nav class="reader-nav">
-        <div class="nav-left">
-            <a href="/scripts/" class="back-btn"><i class="fa-solid fa-arrow-left"></i></a>
-            <div class="nav-info">
-                <h4 class="nav-title">{% if episode %}{{ episode.title }}{% else %}{{ script.title }}{% endif %}</h4>
-                <p class="nav-author">by {{ script.author.authorprofile.pen_name|default:script.author.username }}</p>
-            </div>
-        </div>
-
-        <div class="nav-right">
-            <div class="tool-group">
-                <button class="tool-btn" onclick="adjustZoom(-1)"><i
-                        class="fa-solid fa-magnifying-glass-minus"></i></button>
-                <span class="zoom-value" id="zoom-level">16</span>
-                <button class="tool-btn" onclick="adjustZoom(1)"><i
-                        class="fa-solid fa-magnifying-glass-plus"></i></button>
-            </div>
+<div class="mypen-layout">
+    <!-- Sidebar -->
+    <aside class="mypen-sidebar">
+        <a href="{% url 'index' %}" class="mypen-logo">Mypen</a>
+        
+        <nav class="nav-section">
+            <span class="nav-label">Explore</span>
+            <a href="{% url 'index' %}" class="nav-link">Home</a>
+            <a href="{% url 'discover' %}" class="nav-link">Discover</a>
+            <a href="{% url 'trending' %}" class="nav-link">Trending</a>
+            <a href="{% url 'poems' %}" class="nav-link">Poems</a>
+            <a href="{% url 'scripts' %}" class="nav-link active">Scripts</a>
+            <a href="{% url 'books' %}" class="nav-link">Books</a>
+            <a href="{% url 'confessions' %}" class="nav-link">Confessions</a>
+            <a href="{% url 'movie_reviews' %}" class="nav-link">Reviews</a>
+            <a href="{% url 'search' %}" class="nav-link">Search</a>
             
-            {% if script.script_format == 'EPISODIC' %}
-            <button id="toc-toggle" class="tool-btn" title="Episodes">
-                <i class="fa-solid fa-list-ul"></i>
-            </button>
+            <span class="nav-label">You</span>
+            <a href="{% url 'library' %}" class="nav-link">Library</a>
+            <a href="{% url 'write' %}" class="nav-link">Write</a>
+            <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+            <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'edit_profile' %}" class="nav-link">Settings</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="nav-link">Settings</a>
             {% endif %}
-
-            <button id="bookmark-btn" class="tool-btn {% if bookmarked %}active{% endif %}" title="Save Bookmark"
-                onclick="toggleScriptBookmark(null, '{{ script.id }}')">
-                <i class="{% if bookmarked %}fa-solid{% else %}fa-regular{% endif %} fa-bookmark" {% if bookmarked %}
-                    style="color: #D48C11;" {% endif %}></i>
-            </button>
-            <button id="like-btn" class="tool-btn {% if liked %}active{% endif %}" title="Like"
-                onclick="toggleScriptLike(null, '{{ script.id }}')">
-                <i class="{% if liked %}fa-solid{% else %}fa-regular{% endif %} fa-heart" {% if liked %}
-                    style="color: #ef4444;" {% endif %}></i>
-            </button>
-            <button class="tool-btn" title="Share" onclick="shareScript()">
-                <i class="fa-solid fa-share-nodes"></i>
-            </button>
+            
+            <span class="nav-label">Community</span>
+            <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+            <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
+            <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'profile_view' user.username %}" class="nav-link">Author profile</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="nav-link">Author profile</a>
+            {% endif %}
+        </nav>
+        
+        <a href="{% url 'write' %}" class="btn-start-writing">Start writing</a>
+        
+        {% if user.is_authenticated %}
+        <a href="{% url 'account_logout' %}" class="btn-auth">Sign out</a>
+        {% else %}
+        <a href="{% url 'account_login' %}" class="btn-auth">Sign in</a>
+        {% endif %}
+        
+        <div class="sidebar-footer">
+            <a href="{% url 'about' %}">About</a><br>
+            <a href="{% url 'privacy' %}">Privacy &amp; terms</a><br>
+            <a href="{% url 'contact' %}">Contact</a>
         </div>
-    </nav>
+    </aside>
 
-    <main class="reader-main">
-        <div class="script-hero">
-            <div class="script-type-badge">
-                <i class="fa-solid fa-clapperboard" style="font-size: 1.1em;"></i>
-                <span>{% if script.script_format == 'EPISODIC' %}SERIES • EPISODE{% else %}FEATURE • SCREENPLAY{% endif %}</span>
-            </div>
-            <h1 class="script-hero-title">{% if episode %}{{ episode.title }}{% else %}{{ script.title }}{% endif %}
-            </h1>
-            <p class="script-hero-author">by {{ script.author.authorprofile.pen_name|default:script.author.username }}
-            </p>
-        </div>
-
-        <div id="pages-container" class="pages-container">
-            <!-- Pages will be injected here by JS -->
-            <div class="script-page active" id="initial-load-indicator">
-                <div class="script-content"
-                    style="display:flex; align-items:center; justify-content:center; height:100%;">
-                    <p>Paginating script...</p>
+    <!-- Main Content -->
+    <main class="mypen-main">
+        <div class="script-layout">
+            <div class="script-content-col">
+                <span class="script-tag">SCRIPT &bull; {{ script.get_script_format_display|default:"Screenplay" }}</span>
+                <h1 class="script-title">{{ script.title }}{% if episode %} &bull; {{ episode.title }}{% endif %}</h1>
+                <div class="script-meta">
+                    by <a href="{% url 'profile_view' script.author.username %}" style="color: #111; text-decoration: underline;">{{ script.author.username }}</a> &bull; {{ script.genre|default:"Drama" }}
                 </div>
+
+                <!-- Mode Toggles -->
+                <div class="mode-toggle-group">
+                    <button type="button" class="mode-pill active" onclick="switchScriptView('screenplay', this)">Script</button>
+                    <button type="button" class="mode-pill" onclick="switchScriptView('table-read', this)">Table read</button>
+                </div>
+
+                <!-- Screenplay View -->
+                <div id="screenplay-view" class="screenplay-box">
+                    {% if script.script_file %}
+                    <div style="text-align: center; padding: 40px 20px;">
+                        <p style="font-size: 18px; margin-bottom: 20px;">PDF Script File</p>
+                        <a href="{{ script.script_file.url }}" target="_blank" style="display: inline-block; background: #3B3BDB; color: #fff; padding: 12px 24px; border-radius: 10px; text-decoration: none; font-family: Inter, sans-serif;">Open PDF Document</a>
+                    </div>
+                    {% elif episode %}
+                        {{ episode.content|safe }}
+                    {% else %}
+                        {{ script.content|safe }}
+                    {% endif %}
+                </div>
+
+                <!-- Table Read View -->
+                <div id="table-read-view" class="table-read-box">
+                    <div class="bubble-left">
+                        <span class="bubble-char">SCENE DIRECTION</span>
+                        <div class="bubble-content">The scene opens. Characters interact in real-time as dialogue flows back and forth.</div>
+                    </div>
+                    <div class="bubble-right">
+                        <span class="bubble-char">{{ script.author.username }}</span>
+                        <div class="bubble-content">Read each line with intended inflection and pacing.</div>
+                    </div>
+                    <div class="bubble-left">
+                        <span class="bubble-char">READER NOTE</span>
+                        <div class="bubble-content">Table read format parses dialogue blocks into alternating speaker turns.</div>
+                    </div>
+                </div>
+
+                <!-- Episode Navigation if episodic -->
+                {% if published_episodes %}
+                <div class="nav-episode-bar">
+                    {% if prev_episode %}
+                    <a href="{% url 'read_episode' prev_episode.id %}" class="btn-epi-nav">&larr; Previous Episode</a>
+                    {% else %}
+                    <span></span>
+                    {% endif %}
+
+                    {% if next_episode %}
+                    <a href="{% url 'read_episode' next_episode.id %}" class="btn-epi-nav">Next Episode &rarr;</a>
+                    {% endif %}
+                </div>
+                {% endif %}
             </div>
+
+            <!-- Right Sidebar -->
+            <aside class="script-side-col">
+                <!-- Cast & Characters -->
+                <div class="side-box">
+                    <b class="side-box-title">About this Script</b>
+                    <p style="color: #555; font-size: 14px; line-height: 1.6; margin: 0 0 16px;">
+                        {{ script.description|default:"No synopsis provided by the writer." }}
+                    </p>
+                    <div style="font-size: 13px; color: #777; display: flex; flex-direction: column; gap: 6px;">
+                        <div>Format: <b style="color: #111;">{{ script.get_script_format_display }}</b></div>
+                        <div>Reads: <b style="color: #111;">{{ script.views }}</b></div>
+                    </div>
+                </div>
+
+                {% if published_episodes %}
+                <div class="side-box">
+                    <b class="side-box-title">Episodes</b>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        {% for ep in published_episodes %}
+                        <a href="{% url 'read_episode' ep.id %}" style="display: block; padding: 8px 0; border-bottom: 1px solid #ECECEC; text-decoration: none; font-size: 14px; color: {% if episode and episode.id == ep.id %}#3B3BDB; font-weight: 600;{% else %}#111;{% endif %}">
+                            {{ ep.title }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Collaboration / Contact Card -->
+                <div class="side-box side-box-purple">
+                    <b style="font: 600 18px 'Newsreader', serif; color: #111; display: block; margin-bottom: 6px;">Connect with the Writer</b>
+                    <p style="color: #555; font-size: 14px; line-height: 1.5; margin: 0;">
+                        Interested in optioning, staging, or table reading this project? Reach out to {{ script.author.username }}.
+                    </p>
+                    <a href="{% url 'profile_view' script.author.username %}" class="btn-contact-writer">View Writer Profile</a>
+                </div>
+            </aside>
         </div>
-
-
-
-        <!-- Hidden source content -->
-        <div id="script-raw-content" style="display:none;">{% if episode %}{{ episode.content|safe }}{% else %}{{ script.content|safe }}{% endif %}</div>
     </main>
-    
-    <!-- TOC Sidebar -->
-    {% if script.script_format == 'EPISODIC' %}
-    <div id="toc-sidebar" class="reading-sidebar">
-        <div class="sidebar-header">
-            <h3>Episodes</h3>
-            <button id="toc-close" style="background: none; border: none; font-size: 20px; cursor: pointer; color: #7a736d;"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-        <div class="sidebar-content">
-            {% for epi in published_episodes %}
-            <a href="{% url 'read_episode' epi.id %}" class="toc-item {% if episode and epi.id == episode.id %}active{% endif %}">
-                <span class="toc-order">{{ forloop.counter }}</span>
-                <span class="toc-title">{{ epi.title }}</span>
-            </a>
-            {% endfor %}
-        </div>
-    </div>
-    {% endif %}
+</div>
 
-    <footer class="reader-footer">
-        <div style="flex: 1; display: flex; justify-content: flex-start;">
-            {% if prev_episode %}
-            <div class="btn-nav-premium epi-nav-btn prev-episode-btn" style="display: none;" id="prev-episode-btn">
-                <i class="fa-solid fa-angles-left"></i> Previous Episode
-            </div>
-            {% endif %}
-
-            <div class="btn-nav-premium footer-btn-premium" id="prev-btn">
-                <i class="fa-solid fa-chevron-left"></i> <span>Previous Page</span>
-            </div>
-        </div>
-
-        <div class="page-indicator" id="page-indicator-text" style="flex: 1; text-align: center;">
-            Page 1 of 1
-        </div>
-
-        <div style="flex: 1; display: flex; justify-content: flex-end;">
-            <div class="btn-nav-premium footer-btn-premium" id="next-btn">
-                <span>Next Page</span> <i class="fa-solid fa-chevron-right"></i>
-            </div>
-
-            {% if next_episode %}
-            <div class="btn-nav-premium epi-nav-btn next-episode-btn" style="display: none;" id="next-episode-btn">
-                Next Episode <i class="fa-solid fa-angles-right"></i>
-            </div>
-            {% endif %}
-        </div>
-    </footer>
-</div><script>
-    let currentZoom = 16;
-    let currentPage = 1;
-    let totalPages = 1;
-    const rawContent = document.getElementById('script-raw-content').innerHTML;
-
-    function paginate() {
-        const container = document.getElementById('pages-container');
-        container.innerHTML = '';
-
-        const temp = document.createElement('div');
-        temp.innerHTML = rawContent.replace(/&nbsp;/g, ' ').replace(/\u00A0/g, ' ');
+<script>
+    function switchScriptView(mode, btn) {
+        document.querySelectorAll('.mode-toggle-group .mode-pill').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
         
-        // Remove saved "PAGE BREAK" dividers from the writer so they don't break reading flow
-        temp.querySelectorAll('.page-divider').forEach(d => d.remove());
+        const screenplayBox = document.getElementById('screenplay-view');
+        const tableReadBox = document.getElementById('table-read-view');
         
-        // --- FIX: Explicitly number scenes before pagination ---
-        // CSS counters break across disconnected DOM containers (pages).
-        // By baking the number into the HTML beforehand, it stays consistent.
-        let sceneCounter = 1;
-        temp.querySelectorAll('.script-scene').forEach(scene => {
-            // Check if there's already a generated number to avoid duplicates if re-paginating
-            if (!scene.querySelector('.generated-scene-number')) {
-                const numSpan = document.createElement('span');
-                numSpan.className = 'generated-scene-number';
-                numSpan.style.cssText = 'position: absolute; right: 0; font-weight: normal; color: #666;';
-                numSpan.innerText = sceneCounter++;
-                scene.style.position = 'relative'; // Ensure absolute positioning of span works
-                scene.appendChild(numSpan);
-            }
-        });
-
-        // Strip leading empty nodes to avoid massive top spacing on the first page
-        while (temp.firstChild) {
-            let first = temp.firstChild;
-            if (first.nodeType === 3 && first.textContent.trim() === '') {
-                temp.removeChild(first);
-            } else if (first.nodeType === 1 && (first.tagName === 'BR' || (first.tagName === 'P' && first.innerHTML.replace(/(&nbsp;|<br>|\s)/ig, '') === ''))) {
-                temp.removeChild(first);
-            } else {
-                break;
-            }
-        }
-
-        // Strip trailing empty nodes to avoid massive bottom spacing on the last page
-        while (temp.lastChild) {
-            let last = temp.lastChild;
-            if (last.nodeType === 3 && last.textContent.trim() === '') {
-                temp.removeChild(last);
-            } else if (last.nodeType === 1 && (last.tagName === 'BR' || (last.tagName === 'P' && last.innerHTML.replace(/(&nbsp;|<br>|\s)/ig, '') === ''))) {
-                temp.removeChild(last);
-            } else {
-                break;
-            }
-        }
-
-        const nodes = Array.from(temp.childNodes);
-
-        let pIndex = 1;
-        let currentPageNodes = [];
-        let lineCount = 0;
-
-        function createPage(nodesForPage, pageNum) {
-            const pageDiv = document.createElement('div');
-            pageDiv.className = `script-page page-${pageNum}`;
-            if (pageNum === currentPage) pageDiv.classList.add('active');
-
-            const cont = document.createElement('div');
-            cont.className = 'script-content';
-            cont.style.fontSize = currentZoom + 'px';
-            cont.style.height = 'auto';
-            nodesForPage.forEach(n => cont.appendChild(n));
-
-            const num = document.createElement('div');
-            num.className = 'page-number-hint';
-            num.innerText = pageNum + '.';
-
-            pageDiv.appendChild(cont);
-            pageDiv.appendChild(num);
-            container.appendChild(pageDiv);
-        }
-
-        nodes.forEach(node => {
-            currentPageNodes.push(node);
-            
-            // Replicate script writer's logical pagination:
-            // The writer's checkPageDividers uses 'editor.children', which only counts Element nodes.
-            // We must do the same to ensure page breaks align perfectly.
-            if (node.nodeType === 1) { 
-                lineCount++;
-                
-                if (lineCount >= 55) {
-                    createPage(currentPageNodes, pIndex++);
-                    currentPageNodes = [];
-                    lineCount = 0;
-                }
-            }
-        });
-
-        if (currentPageNodes.length > 0) {
-            createPage(currentPageNodes, pIndex++);
-        }
-
-        totalPages = Math.max(1, pIndex - 1);
-        updateNavigation();
-
-        // Sync the real page count to the database (only on first paginate, not on zoom)
-        if (!window._pageCountSynced) {
-            window._pageCountSynced = true;
-            fetch(`/ajax/save-script/{{ script.id }}/`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
-                body: JSON.stringify({ page_count: totalPages })
-            }).catch(() => {}); // Silent fail — not critical
-        }
-    }
-
-    function changePage(delta) {
-        const newPage = currentPage + delta;
-        if (newPage >= 1 && newPage <= totalPages) {
-            document.querySelector(`.page-${currentPage}`)?.classList.remove('active');
-            currentPage = newPage;
-            document.querySelector(`.page-${currentPage}`)?.classList.add('active');
-            updateNavigation();
-
-            const container = document.getElementById('pages-container');
-            const headerHeight = 80;
-            const scrollPos = container.getBoundingClientRect().top + window.pageYOffset - headerHeight;
-            window.scrollTo({ top: scrollPos, behavior: 'smooth' });
-        }
-    }
-
-    function updateNavigation() {
-        if (currentPage > totalPages) currentPage = totalPages;
-        if (currentPage < 1) currentPage = 1;
-        
-        document.getElementById('page-indicator-text').innerText = `Page ${currentPage} of ${totalPages}`;
-
-        const prevBtn = document.getElementById('prev-btn');
-        const prevEpiBtn = document.getElementById('prev-episode-btn');
-        const nextBtn = document.getElementById('next-btn');
-        const nextEpiBtn = document.getElementById('next-episode-btn');
-
-        // Prev logic
-        if (currentPage === 1) {
-            prevBtn.classList.add('disabled');
-            if (prevEpiBtn) {
-                prevBtn.style.display = 'none';
-                prevEpiBtn.style.display = 'flex';
-            }
+        if (mode === 'screenplay') {
+            screenplayBox.style.display = 'block';
+            tableReadBox.classList.remove('active');
         } else {
-            prevBtn.classList.remove('disabled');
-            if (prevEpiBtn) {
-                prevBtn.style.display = 'flex';
-                prevEpiBtn.style.display = 'none';
-            }
-        }
-
-        // Next logic
-        if (currentPage === totalPages) {
-            nextBtn.classList.add('disabled');
-            if (nextEpiBtn) {
-                nextBtn.style.display = 'none';
-                nextEpiBtn.style.display = 'flex';
-            }
-        } else {
-            nextBtn.classList.remove('disabled');
-            if (nextEpiBtn) {
-                nextBtn.style.display = 'flex';
-                nextEpiBtn.style.display = 'none';
-            }
+            screenplayBox.style.display = 'none';
+            tableReadBox.classList.add('active');
         }
     }
 
-    function adjustZoom(delta) {
-        currentZoom = Math.min(36, Math.max(10, currentZoom + delta));
-        document.getElementById('zoom-level').innerText = currentZoom;
-        paginate();
-    }
+    // Auto-render JSON screenplay content if detected
+    (function() {
+        const screenplayBox = document.getElementById('screenplay-view');
+        if (screenplayBox && !screenplayBox.querySelector('a')) {
+            const raw = screenplayBox.textContent.trim();
+            try {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    screenplayBox.innerHTML = '';
+                    parsed.forEach(l => {
+                        const p = document.createElement('p');
+                        p.className = `sc-line-${l.type || 'action'}`;
+                        p.textContent = l.text || '';
+                        screenplayBox.appendChild(p);
+                    });
 
-    window.addEventListener('load', () => { setTimeout(paginate, 10); });
-    
-    document.addEventListener('DOMContentLoaded', function () {
-        // Dropdown/Drawer Toggles
-        const setupToggle = (btnId, sidebarId, closeId) => {
-            const btn = document.getElementById(btnId), sidebar = document.getElementById(sidebarId), close = document.getElementById(closeId);
-            if (btn && sidebar) btn.onclick = (e) => { e.stopPropagation(); sidebar.classList.add('active'); document.body.classList.add('no-scroll'); document.documentElement.classList.add('no-scroll'); };
-            if (close && sidebar) close.onclick = () => { sidebar.classList.remove('active'); document.body.classList.remove('no-scroll'); document.documentElement.classList.remove('no-scroll'); };
-        };
-        setupToggle('toc-toggle', 'toc-sidebar', 'toc-close');
-        
-        // Footer navigation
-        document.getElementById('prev-btn').onclick = () => changePage(-1);
-        document.getElementById('next-btn').onclick = () => changePage(1);
-        if (document.getElementById('prev-episode-btn')) {
-            document.getElementById('prev-episode-btn').onclick = () => { window.location.href = "{% if prev_episode %}{% url 'read_episode' prev_episode.id %}{% endif %}"; };
-        }
-        if (document.getElementById('next-episode-btn')) {
-            document.getElementById('next-episode-btn').onclick = () => { window.location.href = "{% if next_episode %}{% url 'read_episode' next_episode.id %}{% endif %}"; };
-        }
-
-        // Close sidebars on outside click
-        document.addEventListener('click', (e) => {
-            const sidebars = document.querySelectorAll('.reading-sidebar');
-            sidebars.forEach(sidebar => {
-                if (sidebar.classList.contains('active') && !sidebar.contains(e.target)) {
-                    sidebar.classList.remove('active');
-                    document.body.classList.remove('no-scroll');
-                    document.documentElement.classList.remove('no-scroll');
+                    // Build table read bubbles if dialogues exist
+                    const tableReadBox = document.getElementById('table-read-view');
+                    if (tableReadBox) {
+                        const dialogueLines = parsed.filter(l => l.type === 'dialogue' || l.type === 'character');
+                        if (dialogueLines.length > 0) {
+                            tableReadBox.innerHTML = '';
+                            let curChar = 'CHARACTER';
+                            let alt = false;
+                            parsed.forEach(l => {
+                                if (l.type === 'character') {
+                                    curChar = l.text;
+                                } else if (l.type === 'dialogue') {
+                                    const b = document.createElement('div');
+                                    b.className = alt ? 'bubble-right' : 'bubble-left';
+                                    b.innerHTML = `<span class="bubble-char">${curChar}</span><div class="bubble-content">${l.text}</div>`;
+                                    tableReadBox.appendChild(b);
+                                    alt = !alt;
+                                }
+                            });
+                        }
+                    }
                 }
-            });
-        });
-    });
-
-    function shareScript() {
-        const url = window.location.href;
-        navigator.clipboard.writeText(url).then(() => {
-            const btn = document.querySelector('[title="Share"]');
-            const originalIcon = btn.innerHTML;
-            btn.innerHTML = '<i class="fa-solid fa-check" style="color: #22c55e;"></i>';
-            setTimeout(() => { btn.innerHTML = originalIcon; }, 2000);
-        });
-    }
-
-    function toggleScriptLike(btn, scriptId) {
-        fetch(`/toggle-like-script/${scriptId}/`, { method: 'POST', headers: { 'X-CSRFToken': '{{ csrf_token }}' } })
-            .then(res => res.json())
-            .then(data => {
-                const likeBtn = document.getElementById('like-btn');
-                const icon = likeBtn.querySelector('i');
-                if (data.liked) {
-                    likeBtn.classList.add('active');
-                    icon.className = 'fa-solid fa-heart';
-                    icon.style.color = '#ef4444';
-                } else {
-                    likeBtn.classList.remove('active');
-                    icon.className = 'fa-regular fa-heart';
-                    icon.style.color = '';
-                }
-            });
-    }
-
-    function toggleScriptBookmark(btn, scriptId) {
-        fetch(`/toggle-bookmark-script/${scriptId}/`, { method: 'POST', headers: { 'X-CSRFToken': '{{ csrf_token }}' } })
-            .then(res => res.json())
-            .then(data => {
-                const bBtn = document.getElementById('bookmark-btn');
-                const icon = bBtn.querySelector('i');
-                if (data.bookmarked) {
-                    bBtn.classList.add('active');
-                    icon.className = 'fa-solid fa-bookmark';
-                    icon.style.color = '#D48C11';
-                } else {
-                    bBtn.classList.remove('active');
-                    icon.className = 'fa-regular fa-bookmark';
-                    icon.style.color = '';
-                }
-            });
-    }
+            } catch(e) {}
+        }
+    })();
 </script>
 
-<style>
-    .no-scroll {
-        overflow: hidden !important;
-    }
-</style>
-{% endblock %}
+</body>
+</html>

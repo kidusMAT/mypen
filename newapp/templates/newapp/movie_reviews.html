@@ -1,692 +1,323 @@
-{% extends "newapp/_base.html" %}
-
-{% block title %} Reviews {% endblock %}
-
-{% block content %}
-<div id="toast-container" style="position: fixed; top: 20px; right: 20px; z-index: 9999;"></div>
-
-<style>
-    .toast {
-        background: #333;
-        color: white;
-        padding: 12px 24px;
-        border-radius: 8px;
-        margin-bottom: 10px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s forwards;
-    }
-
-    @keyframes slideIn {
-        from {
-            transform: translateX(100%);
-            opacity: 0;
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mypen Reviews</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap">
+    <style>
+        * {
+            box-sizing: border-box;
         }
-
-        to {
-            transform: translateX(0);
-            opacity: 1;
+        body {
+            margin: 0;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #fff;
+            color: #111;
+            -webkit-font-smoothing: antialiased;
         }
-    }
-
-    @keyframes fadeOut {
-        from {
-            opacity: 1;
+        a {
+            color: inherit;
         }
-
-        to {
-            opacity: 0;
+        .mypen-layout {
+            display: flex;
+            flex-wrap: wrap;
+            width: 100%;
+            min-height: 100vh;
+            background: #fff;
         }
-    }
-
-    .reviews-container {
-        max-width: 1300px;
-        margin: 0 auto;
-        padding: 60px 30px;
-    }
-
-    .header-section {
-        margin-bottom: 30px;
-    }
-
-    .header-main {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 15px;
-    }
-
-    .header-titles h1 {
-        font-family: 'Georgia', serif;
-        font-size: 2.8rem;
-        color: #302419;
-        margin: 0 0 5px 0;
-        display: flex;
-        align-items: center;
-        gap: 15px;
-    }
-
-    .header-titles h1 i {
-        color: #cf7c1c;
-        font-size: 2.2rem;
-    }
-
-    .header-titles p {
-        color: #888;
-        font-size: 1.1rem;
-        margin: 0;
-    }
-
-    .add-review-btn {
-        background: #cf7c1c;
-        color: white;
-        border: none;
-        padding: 12px 24px;
-        border-radius: 8px;
-        font-weight: 600;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        transition: all 0.2s;
-        box-shadow: 0 4px 12px rgba(207, 124, 28, 0.2);
-    }
-
-    .add-review-btn:hover {
-        background: #b56b16;
-        transform: translateY(-1px);
-    }
-
-    /* Search Bar mockup style */
-    .search-wrapper {
-        margin-bottom: 25px;
-        position: relative;
-    }
-
-    .search-input {
-        width: 100%;
-        padding: 14px 20px 14px 50px;
-        border: 1px solid #eee;
-        border-radius: 10px;
-        font-size: 1rem;
-        outline: none;
-        transition: all 0.2s;
-        background: #fafafa;
-        color: #333;
-    }
-
-    .search-input:focus {
-        background: #fff;
-        border-color: #cf7c1c;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-    }
-
-    .search-icon {
-        position: absolute;
-        left: 20px;
-        top: 50%;
-        transform: translateY(-50%);
-        color: #999;
-    }
-
-    /* Tab styles */
-    .nav-tabs {
-        display: flex;
-        gap: 10px;
-        margin-bottom: 30px;
-        background: #f0f0f0;
-        padding: 5px;
-        border-radius: 12px;
-        width: fit-content;
-    }
-
-    .nav-tab {
-        padding: 10px 20px;
-        border-radius: 8px;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-weight: 600;
-        color: #666;
-        transition: all 0.2s;
-        border: none;
-        background: transparent;
-    }
-
-    .nav-tab.active {
-        background: white;
-        color: #333;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    }
-
-    .nav-tab i {
-        font-size: 0.9rem;
-    }
-
-    .tab-content {
-        display: none;
-    }
-
-    .tab-content.active {
-        display: block;
-    }
-
-    .reviews-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-        gap: 20px;
-    }
-
-    /* Forms */
-    .add-form {
-        display: none;
-        background: white;
-        padding: 30px;
-        border-radius: 12px;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-        margin-bottom: 30px;
-        border: 1px solid #eee;
-    }
-
-    .add-form h3 {
-        font-family: 'Georgia', serif;
-        font-size: 1.5rem;
-        margin-top: 0;
-        margin-bottom: 20px;
-        color: #302419;
-    }
-
-    .form-row {
-        display: flex;
-        gap: 15px;
-        margin-bottom: 20px;
-        flex-wrap: wrap;
-    }
-
-    .form-input {
-        flex: 1;
-        padding: 12px 15px;
-        border: 1px solid #ddd;
-        border-radius: 6px;
-        outline: none;
-        transition: border 0.2s;
-    }
-
-    .form-input:focus {
-        border-color: #cf7c1c;
-    }
-
-    .empty-msg {
-        text-align: center;
-        padding: 60px 20px;
-        background: #fff;
-        border-radius: 12px;
-        border: 1px dashed #ddd;
-        color: #999;
-    }
-
-    /* Responsive Styles */
-    @media (max-width: 768px) {
-        .reviews-container {
-            padding: 30px 15px;
-        }
-
-        .header-main {
+        .mypen-sidebar {
+            flex: 0 0 240px;
+            width: 240px;
+            padding: 32px 20px;
+            border-right: 1px solid #ECECEC;
+            display: flex;
             flex-direction: column;
-            align-items: flex-start;
+            gap: 20px;
+            background: #fff;
+        }
+        .mypen-logo {
+            font: 600 30px 'Newsreader', serif;
+            color: #111;
+            text-decoration: none;
+            padding-left: 14px;
+            display: block;
+        }
+        .nav-section {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .nav-label {
+            padding: 14px 14px 4px;
+            font-size: 12px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #6B6B6B;
+            font-weight: 600;
+        }
+        .nav-link {
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            text-decoration: none;
+            color: #555;
+            background: transparent;
+            font-weight: 400;
+            transition: all 0.15s ease;
+            display: block;
+        }
+        .nav-link:hover {
+            color: #111;
+            background: #F8F8FC;
+        }
+        .nav-link.active {
+            color: #111;
+            background: #F1F0FB;
+            font-weight: 600;
+        }
+        .btn-start-writing {
+            text-align: center;
+            background: #3B3BDB;
+            color: #fff !important;
+            padding: 13px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            display: block;
+            transition: background 0.15s ease;
+        }
+        .btn-start-writing:hover {
+            background: #2E2EC2;
+        }
+        .btn-auth {
+            text-align: center;
+            color: #111;
+            padding: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            border: 1px solid #E2E2E2;
+            border-radius: 12px;
+            display: block;
+            transition: background 0.15s ease;
+        }
+        .btn-auth:hover {
+            background: #F8F8F8;
+        }
+        .sidebar-footer {
+            font-size: 13px;
+            line-height: 2;
+            padding-left: 14px;
+        }
+        .sidebar-footer a {
+            color: #555;
+            text-decoration: none;
+        }
+        .sidebar-footer a:hover {
+            color: #111;
+            text-decoration: underline;
+        }
+        .mypen-main {
+            flex: 999 1 560px;
+            min-width: 0;
+            padding: 48px 56px;
+            background: #fff;
+        }
+        .page-title {
+            margin: 0 0 6px;
+            font: 600 44px 'Newsreader', serif;
+            color: #111;
+            letter-spacing: -0.01em;
+        }
+        .page-sub {
+            margin: 0 0 32px;
+            color: #555;
+            font-size: 16px;
+        }
+        .reviews-layout {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+        }
+        .reviews-feed {
+            flex: 2 1 420px;
+            display: flex;
+            flex-direction: column;
             gap: 20px;
         }
-
-        .header-titles h1 {
-            font-size: 2.2rem;
-            gap: 10px;
+        .review-card {
+            padding: 24px;
+            border-radius: 16px;
+            background: #FAFAFA;
+            transition: transform 0.15s ease, background 0.15s ease;
         }
-
-        .header-titles h1 i {
-            font-size: 1.8rem;
+        .review-card:hover {
+            background: #F5F4FD;
+            transform: translateY(-2px);
         }
-
-        .header-titles p {
-            font-size: 1rem;
-            line-height: 1.4;
+        .review-book-title {
+            font: 600 20px 'Newsreader', serif;
+            color: #111;
+            display: block;
         }
-
-        .add-review-btn {
-            width: 100%;
-            justify-content: center;
-            padding: 14px;
-            font-size: 1.1rem;
+        .review-content {
+            color: #444;
+            line-height: 1.6;
+            font-size: 15px;
+            margin: 12px 0 16px;
         }
-
-        .nav-tabs {
-            width: 100%;
+        .reviewer-name {
+            font-size: 13px;
+            color: #3B3BDB;
+            font-weight: 500;
+        }
+        .reviews-sidebar-book {
+            flex: 1 1 200px;
+            max-width: 260px;
+        }
+        .book-card {
             display: flex;
+            flex-direction: column;
+            gap: 10px;
+            text-decoration: none;
+            color: inherit;
         }
-
-        .nav-tab {
-            flex: 1;
-            justify-content: center;
-            padding: 10px;
+        .book-cover {
+            aspect-ratio: 2/3;
+            border-radius: 6px 14px 14px 6px;
+            box-shadow: inset 6px 0 0 rgba(0,0,0,.08);
+            padding: 20px;
+            display: flex;
+            align-items: flex-end;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
-
-        .search-input {
-            font-size: 0.95rem;
+        .book-card:hover .book-cover {
+            transform: translateY(-4px);
+            box-shadow: inset 6px 0 0 rgba(0,0,0,.08), 0 10px 20px rgba(0,0,0,.06);
         }
-    }
-</style>
-
-<div class="reviews-container">
-    <div class="header-section">
-        <div class="header-main">
-            <div class="header-titles">
-                <h1><i class="fa-solid fa-clapperboard"></i> Reviews</h1>
-                <p id="header-desc">Rate, review, and discuss your favorite films</p>
-            </div>
-            <button class="add-review-btn" onclick="toggleAddForm()" id="main-add-btn">
-                <i class="fa-solid fa-plus"></i> Add Movie
-            </button>
-        </div>
-    </div>
-
-    <!-- Hidden CSRF token for global access -->
-    <div style="display:none;">{% csrf_token %}</div>
-
-    <!-- Search Mockup -->
-    <div class="search-wrapper">
-        <i class="fa-solid fa-magnifying-glass search-icon"></i>
-        <form action="" method="GET">
-            <input type="text" name="q" value="{{ query }}" class="search-input"
-                placeholder="Search movies and books by title, genre, or author...">
-        </form>
-    </div>
-
-    <!-- Tabbed Navigation -->
-    <div class="nav-tabs">
-        <button class="nav-tab active" onclick="switchTab('movies')" id="tab-btn-movies">
-            <i class="fa-solid fa-film"></i> Movies
-        </button>
-        <button class="nav-tab" onclick="switchTab('books')" id="tab-btn-books">
-            <i class="fa-solid fa-book"></i> Books
-        </button>
-    </div>
-
-    <!-- Add Movie Form -->
-    <form id="add-movie-form" class="add-form" enctype="multipart/form-data">
-        {% csrf_token %}
-        <h3>Add a New Movie</h3>
-        <div class="form-row">
-            <input type="text" name="title" class="form-input" placeholder="Movie title" required style="flex: 2;">
-            <input type="text" name="genre" class="form-input" placeholder="Genre">
-            <input type="number" name="year" class="form-input" placeholder="Year">
-        </div>
-        <div class="form-row">
-            <label style="font-size: 0.9rem; color: #666; width: 100%;">Cover Image (optional)</label>
-            <input type="file" name="cover_image" accept="image/*">
-        </div>
-        <button type="submit" class="add-review-btn" id="submit-movie-btn">Add Movie</button>
-    </form>
-
-    <!-- Add Book Form -->
-    <form id="add-book-form" class="add-form" enctype="multipart/form-data">
-        {% csrf_token %}
-        <h3>Add a New Book Review</h3>
-        <div class="form-row">
-            <input type="text" name="title" class="form-input" placeholder="Book title" required style="flex: 2;">
-            <input type="text" name="author_name" class="form-input" placeholder="Author name" style="flex: 1.5;">
-        </div>
-        <div class="form-row">
-            <input type="text" name="genre" class="form-input" placeholder="Genre">
-            <input type="number" name="year" class="form-input" placeholder="Year">
-        </div>
-        <div class="form-row">
-            <label style="font-size: 0.9rem; color: #666; width: 100%;">Cover Image (optional)</label>
-            <input type="file" name="cover_image" accept="image/*">
-        </div>
-        <button type="submit" class="add-review-btn" id="submit-book-btn">Add Book</button>
-    </form>
-
-    <!-- Tab 1: Movies -->
-    <div id="movies-tab" class="tab-content active">
-        <div class="reviews-grid" id="movies-container">
-            {% include "newapp/partials/_movie_card_list.html" %}
-        </div>
-        {% if movie_has_next %}
-        <div style="display: flex; justify-content: center; margin-top: 40px;" id="movie-load-more-container">
-            <button class="add-review-btn" id="movie-load-more" data-page="2"
-                data-paged-loader data-append-target="#movies-container" data-page-param="movie_page"
-                data-hide-selector="#movie-load-more-container" data-target="movie"
-                data-loading-text="Loading..." data-done-text="See More Movies"
-                style="background: transparent; color: #cf7c1c; border: 1px solid #cf7c1c; box-shadow: none;">
-                See More Movies
-            </button>
-        </div>
-        {% endif %}
-    </div>
-
-    <!-- Tab 2: Books -->
-    <div id="books-tab" class="tab-content">
-        <div class="reviews-grid" id="books-container">
-            {% include "newapp/partials/_book_review_card_list.html" %}
-        </div>
-        {% if book_has_next %}
-        <div style="display: flex; justify-content: center; margin-top: 40px;" id="book-load-more-container">
-            <button class="add-review-btn" id="book-load-more" data-page="2"
-                data-paged-loader data-append-target="#books-container" data-page-param="book_page"
-                data-hide-selector="#book-load-more-container" data-target="book"
-                data-loading-text="Loading..." data-done-text="See More Book Reviews"
-                style="background: transparent; color: #cf7c1c; border: 1px solid #cf7c1c; box-shadow: none;">
-                See More Book Reviews
-            </button>
-        </div>
-        {% endif %}
-    </div>
-</div>
-</div>
-<script>
-    let activeTab = 'movies';
-    let isSubmitting = false;
-
-    function showToast(msg, icon = 'fa-check-circle') {
-        const container = document.getElementById('toast-container');
-        const toast = document.createElement('div');
-        toast.className = 'toast';
-        toast.innerHTML = `<i class="fa-solid ${icon}" style="color: #cf7c1c;"></i> ${msg}`;
-        container.appendChild(toast);
-        setTimeout(() => toast.remove(), 3000);
-    }
-
-    function switchTab(tab) {
-        activeTab = tab;
-        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-        document.getElementById(`tab-btn-${tab}`).classList.add('active');
-        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-        document.getElementById(`${tab}-tab`).classList.add('active');
-
-        const headerDesc = document.getElementById('header-desc');
-        const mainAddBtn = document.getElementById('main-add-btn');
-
-        if (tab === 'movies') {
-            headerDesc.innerText = 'Rate, review, and discuss your favorite films';
-            mainAddBtn.innerHTML = '<i class="fa-solid fa-plus"></i> Add Movie';
-        } else {
-            headerDesc.innerText = 'Discover and discuss the best literature';
-            mainAddBtn.innerHTML = '<i class="fa-solid fa-plus"></i> Add Book';
+        .book-cover-title {
+            font: 600 24px/1.15 'Newsreader', serif;
+            color: #111;
+            word-break: break-word;
         }
-
-        document.getElementById('add-movie-form').style.display = 'none';
-        document.getElementById('add-book-form').style.display = 'none';
-        mainAddBtn.innerHTML = `<i class="fa-solid fa-plus"></i> Add ${tab === 'movies' ? 'Movie' : 'Book'}`;
-    }
-
-    async function toggleAddForm() {
-        {% if not user.is_authenticated %}
-        await window.requireLogin("Please log in to add reviews.");
-        return;
-        {% endif %}
-
-        const movieForm = document.getElementById('add-movie-form');
-        const bookForm = document.getElementById('add-book-form');
-        const btn = document.getElementById('main-add-btn');
-
-        const activeForm = activeTab === 'movies' ? movieForm : bookForm;
-        const otherForm = activeTab === 'movies' ? bookForm : movieForm;
-
-        otherForm.style.display = 'none';
-
-        if (activeForm.style.display === 'block') {
-            activeForm.style.display = 'none';
-            btn.innerHTML = `<i class="fa-solid fa-plus"></i> Add ${activeTab === 'movies' ? 'Movie' : 'Book'}`;
-        } else {
-            activeForm.style.display = 'block';
-            activeForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            btn.innerHTML = '<i class="fa-solid fa-xmark"></i> Cancel';
+        .book-author {
+            font-size: 14px;
+            color: #555;
         }
-    }
-
-    // --- CARD INTERACTION FUNCTIONS ---
-
-    function toggleCardComments(id, type = 'movie') {
-        const section = document.getElementById(`${type}-comments-section-${id}`);
-        if (section.style.display === 'none') {
-            section.style.display = 'block';
-        } else {
-            section.style.display = 'none';
-        }
-    }
-
-    async function rateMovieInline(id, rating) {
-        {% if not user.is_authenticated %}
-        await window.requireLogin("Please log in to rate.");
-        return;
-        {% endif %}
-
-        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-        const formData = new FormData();
-        formData.append('rating', rating);
-        formData.append('csrfmiddlewaretoken', csrfToken);
-
-        fetch(`/ajax/reviews/movie/${id}/rate/`, {
-            method: 'POST',
-            body: formData,
-            headers: { 'X-Requested-With': 'XMLHttpRequest' }
-        })
-            .then(res => res.json())
-            .then(data => {
-                if (data.success) {
-                    showToast('Rating updated!');
-                    document.getElementById(`movie-rating-text-${id}`).innerText = `${data.average_rating.toFixed(1)} / 5 (${data.rating_count})`;
-                    const stars = document.querySelectorAll(`.card-stars-${id} i`);
-                    stars.forEach((star, index) => {
-                        const r = index + 1;
-                        if (r <= data.average_rating) star.className = 'fa-solid fa-star';
-                        else if (r - 0.5 <= data.average_rating) star.className = 'fa-solid fa-star-half-stroke';
-                        else star.className = 'fa-regular fa-star';
-                    });
-                }
-            });
-    }
-
-    async function rateBookInline(id, rating) {
-        {% if not user.is_authenticated %}
-        await window.requireLogin("Please log in to rate.");
-        return;
-        {% endif %}
-
-        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-        const formData = new FormData();
-        formData.append('rating', rating);
-        formData.append('csrfmiddlewaretoken', csrfToken);
-
-        fetch(`/ajax/reviews/book/${id}/rate/`, {
-            method: 'POST',
-            body: formData,
-            headers: { 'X-Requested-With': 'XMLHttpRequest' }
-        })
-            .then(res => res.json())
-            .then(data => {
-                if (data.success) {
-                    showToast('Rating updated!');
-                    document.getElementById(`book-rating-text-${id}`).innerText = `${data.average_rating.toFixed(1)} / 5 (${data.rating_count})`;
-                    const stars = document.querySelectorAll(`.card-stars-book-${id} i`);
-                    stars.forEach((star, index) => {
-                        const r = index + 1;
-                        if (r <= data.average_rating) star.className = 'fa-solid fa-star';
-                        else if (r - 0.5 <= data.average_rating) star.className = 'fa-solid fa-star-half-stroke';
-                        else star.className = 'fa-regular fa-star';
-                    });
-                }
-            });
-    }
-
-    function updateRatingHover(id, type, rating) {
-        const stars = document.querySelectorAll(`.card-stars-${type === 'book' ? 'book-' : ''}${id} i`);
-
-        stars.forEach((star, index) => {
-            if (index < rating) {
-                star.className = 'fa-solid fa-star';
-                star.style.color = '#cf7c1c'; // Focus brown color
-            } else {
-                star.className = 'fa-regular fa-star';
-                star.style.color = '#ddd';
+        @media (max-width: 900px) {
+            .mypen-sidebar {
+                flex: 0 0 100%;
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #ECECEC;
             }
-        });
-    }
-
-    function resetRatingHover(id, type) {
-        const stars = document.querySelectorAll(`.card-stars-${type === 'book' ? 'book-' : ''}${id} i`);
-
-        const textEl = document.getElementById(`${type}-rating-text-${id}`);
-        if (textEl) {
-            const currentRating = parseFloat(textEl.innerText.split(' / ')[0]) || 0;
-            stars.forEach((star, index) => {
-                const r = index + 1;
-                star.style.color = '#cf7c1c';
-                if (r <= currentRating) star.className = 'fa-solid fa-star';
-                else if (r - 0.5 <= currentRating) star.className = 'fa-solid fa-star-half-stroke';
-                else star.className = 'fa-regular fa-star';
-            });
+            .mypen-main {
+                padding: 32px 20px;
+            }
+            .reviews-layout {
+                flex-direction: column-reverse;
+            }
+            .reviews-sidebar-book {
+                max-width: 220px;
+            }
         }
-    }
+    </style>
+</head>
+<body>
 
-    function submitMovieCommentInline(id) {
-        if (isSubmitting) return;
-        const input = document.getElementById(`movie-comment-input-${id}`);
-        const content = input.value.trim();
-        if (!content) return;
+<div class="mypen-layout">
+    <!-- Sidebar -->
+    <aside class="mypen-sidebar">
+        <a href="{% url 'index' %}" class="mypen-logo">Mypen</a>
+        
+        <nav class="nav-section">
+            <span class="nav-label">Explore</span>
+            <a href="{% url 'index' %}" class="nav-link">Home</a>
+            <a href="{% url 'discover' %}" class="nav-link">Discover</a>
+            <a href="{% url 'trending' %}" class="nav-link">Trending</a>
+            <a href="{% url 'poems' %}" class="nav-link">Poems</a>
+            <a href="{% url 'scripts' %}" class="nav-link">Scripts</a>
+            <a href="{% url 'books' %}" class="nav-link">Books</a>
+            <a href="{% url 'confessions' %}" class="nav-link">Confessions</a>
+            <a href="{% url 'movie_reviews' %}" class="nav-link active">Reviews</a>
+            <a href="{% url 'search' %}" class="nav-link">Search</a>
+            
+            <span class="nav-label">You</span>
+            <a href="{% url 'library' %}" class="nav-link">Library</a>
+            <a href="{% url 'write' %}" class="nav-link">Write</a>
+            <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+            <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'edit_profile' %}" class="nav-link">Settings</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="nav-link">Settings</a>
+            {% endif %}
+            
+            <span class="nav-label">Community</span>
+            <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+            <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
+            <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'profile_view' user.username %}" class="nav-link">Author profile</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="nav-link">Author profile</a>
+            {% endif %}
+        </nav>
+        
+        <a href="{% url 'write' %}" class="btn-start-writing">Start writing</a>
+        
+        {% if user.is_authenticated %}
+        <a href="{% url 'account_logout' %}" class="btn-auth">Sign out</a>
+        {% else %}
+        <a href="{% url 'account_login' %}" class="btn-auth">Sign in</a>
+        {% endif %}
+        
+        <div class="sidebar-footer">
+            <a href="{% url 'about' %}">About</a><br>
+            <a href="{% url 'privacy' %}">Privacy &amp; terms</a><br>
+            <a href="{% url 'contact' %}">Contact</a>
+        </div>
+    </aside>
 
-        isSubmitting = true;
-        const submitBtn = input.nextElementSibling;
-        const originalHtml = submitBtn.innerHTML;
-        submitBtn.disabled = true;
-        submitBtn.style.opacity = '0.5';
+    <!-- Main Content -->
+    <main class="mypen-main">
+        <h1 class="page-title">Reviews</h1>
+        <p class="page-sub">Readers on what they just finished</p>
+        
+        <div class="reviews-layout">
+            <!-- Left Column: Reviews Feed -->
+            <div class="reviews-feed">
+                {% for r in reviews %}
+                <div class="review-card">
+                    <b class="review-book-title">{{ r.title }}</b>
+                    <p class="review-content">{{ r.content }}</p>
+                    <span class="reviewer-name">{{ r.reviewer }}</span>
+                </div>
+                {% empty %}
+                <div style="padding: 32px 0; color: #777;">
+                    No reviews published yet.
+                </div>
+                {% endfor %}
+            </div>
 
-        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-        const formData = new FormData();
-        formData.append('content', content);
-        formData.append('csrfmiddlewaretoken', csrfToken);
+            <!-- Right Column: Featured Book Card -->
+            <div class="reviews-sidebar-book">
+                {% if featured_book %}
+                <a href="{% url 'view_book_public' featured_book.id %}" class="book-card">
+                    <div class="book-cover" style="background: #E4E2FB;{% if featured_book.cover_image %} background-image: url('{{ featured_book.cover_image.url }}'); background-size: cover; background-position: center;{% endif %}">
+                        {% if not featured_book.cover_image %}
+                        <span class="book-cover-title">{{ featured_book.title }}</span>
+                        {% endif %}
+                    </div>
+                    <span class="book-author">{{ featured_book.author.username }}</span>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </main>
+</div>
 
-        fetch(`/ajax/reviews/movie/${id}/comment/`, {
-            method: 'POST',
-            body: formData,
-            headers: { 'X-Requested-With': 'XMLHttpRequest' }
-        })
-            .then(res => res.json())
-            .then(data => {
-                if (data.success) {
-                    const list = document.getElementById(`movie-comments-list-${id}`);
-                    if (list.innerText.includes('No comments yet')) list.innerHTML = '';
-                    list.insertAdjacentHTML('afterbegin', data.html);
-                    document.getElementById(`movie-comment-count-${id}`).innerText = data.comment_count;
-                    input.value = '';
-                }
-            })
-            .finally(() => {
-                isSubmitting = false;
-                submitBtn.disabled = false;
-                submitBtn.style.opacity = '1';
-                submitBtn.innerHTML = originalHtml;
-            });
-    }
-
-    function submitBookCommentInline(id) {
-        if (isSubmitting) return;
-        const input = document.getElementById(`book-comment-input-${id}`);
-        const content = input.value.trim();
-        if (!content) return;
-
-        isSubmitting = true;
-        const submitBtn = input.nextElementSibling;
-        const originalHtml = submitBtn.innerHTML;
-        submitBtn.disabled = true;
-        submitBtn.style.opacity = '0.5';
-
-        const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
-        const formData = new FormData();
-        formData.append('content', content);
-        formData.append('csrfmiddlewaretoken', csrfToken);
-
-        fetch(`/ajax/reviews/book/${id}/comment/`, {
-            method: 'POST',
-            body: formData,
-            headers: { 'X-Requested-With': 'XMLHttpRequest' }
-        })
-            .then(res => res.json())
-            .then(data => {
-                if (data.success) {
-                    const list = document.getElementById(`book-comments-list-${id}`);
-                    if (list.innerText.includes('No comments yet')) list.innerHTML = '';
-                    list.insertAdjacentHTML('afterbegin', data.html);
-                    document.getElementById(`book-comment-count-${id}`).innerText = data.comment_count;
-                    input.value = '';
-                }
-            })
-            .finally(() => {
-                isSubmitting = false;
-                submitBtn.disabled = false;
-                submitBtn.style.opacity = '1';
-                submitBtn.innerHTML = originalHtml;
-            });
-    }
-
-    // --- FORM SUBMISSION ---
-
-    document.getElementById('add-movie-form').addEventListener('submit', function (e) {
-        e.preventDefault();
-        const formData = new FormData(this);
-        const submitBtn = document.getElementById('submit-movie-btn');
-        submitBtn.innerText = 'Adding...';
-        submitBtn.disabled = true;
-
-        fetch('{% url "ajax_add_movie" %}', {
-            method: 'POST',
-            body: formData,
-            headers: { 'X-Requested-With': 'XMLHttpRequest' }
-        })
-            .then(res => res.json())
-            .then(data => {
-                if (data.success) {
-                    const grid = document.getElementById('movies-container');
-                    if (grid.querySelector('.empty-msg')) grid.innerHTML = '';
-                    grid.insertAdjacentHTML('afterbegin', data.html);
-                    this.reset();
-                    toggleAddForm();
-                }
-            })
-            .finally(() => {
-                submitBtn.innerText = 'Add Movie';
-                submitBtn.disabled = false;
-            });
-    });
-
-    document.getElementById('add-book-form').addEventListener('submit', function (e) {
-        e.preventDefault();
-        const formData = new FormData(this);
-        const submitBtn = document.getElementById('submit-book-btn');
-        submitBtn.innerText = 'Adding...';
-        submitBtn.disabled = true;
-
-        fetch('{% url "ajax_add_book_review" %}', {
-            method: 'POST',
-            body: formData,
-            headers: { 'X-Requested-With': 'XMLHttpRequest' }
-        })
-            .then(res => res.json())
-            .then(data => {
-                if (data.success) {
-                    const grid = document.getElementById('books-container');
-                    if (grid.querySelector('.empty-msg')) grid.innerHTML = '';
-                    grid.insertAdjacentHTML('afterbegin', data.html);
-                    this.reset();
-                    toggleAddForm();
-                }
-            })
-            .finally(() => {
-                submitBtn.innerText = 'Add Book';
-                submitBtn.disabled = false;
-            });
-    });
-</script>
-{% endblock %}
+</body>
+</html>

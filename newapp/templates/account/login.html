@@ -1,32 +1,327 @@
-{% extends "account/base.html" %}
+{% load static %}
 {% load i18n %}
 {% load account socialaccount %}
-
-{% block title %}{% trans "Sign In" %}{% endblock %}
-
-{% block account_content %}
-<h1>{% trans "Welcome Back" %}</h1>
-<p>{% trans "Sign in to continue your creative journey." %}</p>
-
-<div class="socialaccount_ballot">
-    <div class="socialaccount_providers">
-        <a title="Google" class="socialaccount_provider google" href="{% provider_login_url 'google' process='login' %}"
-            style="display: flex; align-items: center; justify-content: center; gap: 12px; padding: 16px; border-radius: 16px; background: #fff; border: 1px solid rgba(0,0,0,0.08); color: #1a1a1a; text-decoration: none; font-weight: 600; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); font-family: 'Inter', system-ui, sans-serif; box-shadow: 0 4px 12px rgba(0,0,0,0.05); width: 100%; box-sizing: border-box;">
-            <i class="fa-brands fa-google" style="font-size: 22px; color: #4285F4;"></i>
-            Continue with Google
-        </a>
-    </div>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign in - Mypen</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap">
     <style>
-        .socialaccount_provider.google:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
-            border-color: rgba(0, 0, 0, 0.15);
-            background: #fafafa;
+        * {
+            box-sizing: border-box;
         }
-
-        .socialaccount_provider.google:active {
-            transform: translateY(0);
+        body {
+            margin: 0;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #fff;
+            color: #111;
+            -webkit-font-smoothing: antialiased;
+        }
+        a {
+            color: inherit;
+        }
+        .mypen-layout {
+            display: flex;
+            flex-wrap: wrap;
+            width: 100%;
+            min-height: 100vh;
+            background: #fff;
+        }
+        .mypen-sidebar {
+            flex: 0 0 240px;
+            width: 240px;
+            padding: 32px 20px;
+            border-right: 1px solid #ECECEC;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: #fff;
+        }
+        .mypen-logo {
+            font: 600 30px 'Newsreader', serif;
+            color: #111;
+            text-decoration: none;
+            padding-left: 14px;
+            display: block;
+        }
+        .nav-section {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .nav-label {
+            padding: 14px 14px 4px;
+            font-size: 12px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #6B6B6B;
+            font-weight: 600;
+        }
+        .nav-link {
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            text-decoration: none;
+            color: #555;
+            background: transparent;
+            font-weight: 400;
+            transition: all 0.15s ease;
+            display: block;
+        }
+        .nav-link:hover {
+            color: #111;
+            background: #F8F8FC;
+        }
+        .nav-link.active {
+            color: #111;
+            background: #F1F0FB;
+            font-weight: 600;
+        }
+        .btn-start-writing {
+            text-align: center;
+            background: #3B3BDB;
+            color: #fff !important;
+            padding: 13px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            display: block;
+            transition: background 0.15s ease;
+        }
+        .btn-start-writing:hover {
+            background: #2E2EC2;
+        }
+        .btn-auth {
+            text-align: center;
+            color: #111;
+            padding: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            border: 1px solid #E2E2E2;
+            border-radius: 12px;
+            display: block;
+            transition: background 0.15s ease;
+        }
+        .btn-auth:hover {
+            background: #F8F8F8;
+        }
+        .sidebar-footer {
+            font-size: 13px;
+            line-height: 2;
+            padding-left: 14px;
+        }
+        .sidebar-footer a {
+            color: #555;
+            text-decoration: none;
+        }
+        .sidebar-footer a:hover {
+            color: #111;
+            text-decoration: underline;
+        }
+        .mypen-main {
+            flex: 999 1 560px;
+            min-width: 0;
+            padding: 48px 56px;
+            background: #fff;
+        }
+        .auth-split-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 48px;
+            width: 100%;
+            align-items: flex-start;
+        }
+        .auth-form-col {
+            flex: 1 1 320px;
+            max-width: 420px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        .auth-heading {
+            margin: 0;
+            font: 600 44px 'Newsreader', serif;
+            color: #111;
+        }
+        .auth-subtitle {
+            margin: 0;
+            color: #555;
+            font-size: 15px;
+        }
+        .auth-label {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 14px;
+            color: #333;
+        }
+        .auth-input {
+            padding: 13px 14px;
+            border: 1px solid #D4D4D4;
+            border-radius: 10px;
+            font: 400 15px Inter, sans-serif;
+            color: #111;
+            outline: none;
+            width: 100%;
+            transition: border-color 0.15s ease;
+        }
+        .auth-input:focus {
+            border-color: #3B3BDB;
+        }
+        .btn-auth-submit {
+            background: #3B3BDB;
+            color: #fff;
+            padding: 14px;
+            border-radius: 12px;
+            border: 0;
+            font: 500 16px Inter, sans-serif;
+            cursor: pointer;
+            transition: background 0.15s ease;
+            width: 100%;
+        }
+        .btn-auth-submit:hover {
+            background: #2E2EC2;
+        }
+        .auth-art-col {
+            flex: 1 1 320px;
+            min-height: 480px;
+            border-radius: 24px;
+            background: #F1F0FB;
+            display: flex;
+            align-items: flex-end;
+            padding: 40px;
+            box-sizing: border-box;
+        }
+        .auth-art-quote {
+            font: italic 400 32px/1.35 'Newsreader', serif;
+            color: #111;
+        }
+        .error-message {
+            color: #D32F2F;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+        @media (max-width: 900px) {
+            .mypen-sidebar {
+                flex: 0 0 100%;
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #ECECEC;
+            }
+            .mypen-main {
+                padding: 32px 20px;
+            }
+            .auth-art-col {
+                min-height: 240px;
+            }
         }
     </style>
+</head>
+<body>
+
+<div class="mypen-layout">
+    <!-- Sidebar -->
+    <aside class="mypen-sidebar">
+        <a href="{% url 'index' %}" class="mypen-logo">Mypen</a>
+        
+        <nav class="nav-section">
+            <span class="nav-label">Explore</span>
+            <a href="{% url 'index' %}" class="nav-link">Home</a>
+            <a href="{% url 'discover' %}" class="nav-link">Discover</a>
+            <a href="{% url 'trending' %}" class="nav-link">Trending</a>
+            <a href="{% url 'poems' %}" class="nav-link">Poems</a>
+            <a href="{% url 'scripts' %}" class="nav-link">Scripts</a>
+            <a href="{% url 'books' %}" class="nav-link">Books</a>
+            <a href="{% url 'confessions' %}" class="nav-link">Confessions</a>
+            <a href="{% url 'movie_reviews' %}" class="nav-link">Reviews</a>
+            <a href="{% url 'search' %}" class="nav-link">Search</a>
+            
+            <span class="nav-label">You</span>
+            <a href="{% url 'library' %}" class="nav-link">Library</a>
+            <a href="{% url 'write' %}" class="nav-link">Write</a>
+            <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+            <a href="{% url 'dashboard' %}" class="nav-link">Notifications</a>
+            <a href="{% url 'account_login' %}" class="nav-link">Settings</a>
+            
+            <span class="nav-label">Community</span>
+            <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+            <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
+            <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
+            <a href="{% url 'account_login' %}" class="nav-link">Author profile</a>
+        </nav>
+        
+        <a href="{% url 'write' %}" class="btn-start-writing">Start writing</a>
+        <a href="{% url 'account_login' %}" class="btn-auth">Sign in</a>
+        
+        <div class="sidebar-footer">
+            <a href="{% url 'about' %}">About</a><br>
+            <a href="{% url 'privacy' %}">Privacy &amp; terms</a><br>
+            <a href="{% url 'contact' %}">Contact</a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="mypen-main">
+        <div class="auth-split-wrapper">
+            <form class="auth-form-col" method="POST" action="{% url 'account_login' %}">
+                {% csrf_token %}
+                <h1 class="auth-heading">Welcome back</h1>
+                <p class="auth-subtitle">Sign in to keep reading and writing.</p>
+
+                {% if form.non_field_errors %}
+                <div style="background: #FFF5F5; border: 1px solid #FED7D7; border-radius: 10px; padding: 12px; color: #C53030; font-size: 14px;">
+                    {% for error in form.non_field_errors %}
+                    <p style="margin: 0;">{{ error }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- Google Auth -->
+                <a href="{% provider_login_url 'google' process='login' %}" style="display: flex; align-items: center; justify-content: center; gap: 10px; padding: 12px; border-radius: 10px; border: 1px solid #D4D4D4; text-decoration: none; color: #111; font-size: 14px; font-weight: 500; background: #fff;">
+                    <span>Continue with Google</span>
+                </a>
+
+                <div style="display: flex; align-items: center; gap: 12px; color: #888; font-size: 13px;">
+                    <hr style="flex: 1; border: 0; border-top: 1px solid #ECECEC;">
+                    <span>or</span>
+                    <hr style="flex: 1; border: 0; border-top: 1px solid #ECECEC;">
+                </div>
+
+                <label for="id_login" class="auth-label">
+                    Email or username
+                    <input id="id_login" name="login" type="text" class="auth-input" value="{{ form.login.value|default:'' }}" required autofocus>
+                    {% if form.login.errors %}
+                        <span class="error-message">{{ form.login.errors.0 }}</span>
+                    {% endif %}
+                </label>
+
+                <label for="id_password" class="auth-label">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span>Password</span>
+                        <a href="{% url 'account_reset_password' %}" style="color: #666; font-size: 13px;">Forgot?</a>
+                    </div>
+                    <input id="id_password" name="password" type="password" class="auth-input" required>
+                    {% if form.password.errors %}
+                        <span class="error-message">{{ form.password.errors.0 }}</span>
+                    {% endif %}
+                </label>
+
+                <button type="submit" class="btn-auth-submit">Sign in</button>
+
+                <span style="font-size: 14px; color: #555;">
+                    New here? <a href="{% url 'account_signup' %}" style="color: #3B3BDB; text-decoration: underline;">Create an account</a>
+                </span>
+            </form>
+
+            <div class="auth-art-col">
+                <span class="auth-art-quote">Your words deserve to be heard.</span>
+            </div>
+        </div>
+    </main>
 </div>
-{% endblock %}
+
+</body>
+</html>

@@ -14,11 +14,12 @@ load_dotenv(BASE_DIR / '.env')
 
 # SECURITY
 SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-fallback-key-change-in-production')
-DEBUG = os.getenv('DEBUG', 'False').lower() in ('true', '1', 't')
+DEBUG = os.getenv('DEBUG', 'True').lower() in ('true', '1', 't')
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 ALLOWED_HOSTS = [
+    '*',
     'localhost',
     '127.0.0.1',
     '.vercel.app',
@@ -139,10 +140,8 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'static'),
 ]
-# Use hashed manifest storage only when the manifest exists (production / after collectstatic).
-# Plain storage keeps local dev working without running collectstatic first.
-_manifest_path = BASE_DIR / 'staticfiles' / 'staticfiles.json'
-_use_manifest_static = bool(os.getenv('VERCEL') or _manifest_path.exists())
+# Plain storage keeps local dev working without running collectstatic or using stale manifests.
+_use_manifest_static = bool(os.getenv('VERCEL'))
 STORAGES = {
     "staticfiles": {
         "BACKEND": (

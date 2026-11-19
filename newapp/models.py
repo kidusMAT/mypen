@@ -71,6 +71,12 @@ class Book(models.Model):
     def chapter_count(self):
         return self.chapters.filter(status='PUBLISHED').count()
 
+    @property
+    def author_display_name(self):
+        if hasattr(self.author, 'authorprofile') and self.author.authorprofile.pen_name:
+            return self.author.authorprofile.pen_name
+        return self.author.get_full_name() or self.author.username
+
     def __str__(self):
         return self.title
 
@@ -215,6 +221,12 @@ class Script(models.Model):
         return self.title
 
     @property
+    def author_display_name(self):
+        if hasattr(self.author, 'authorprofile') and self.author.authorprofile.pen_name:
+            return self.author.authorprofile.pen_name
+        return self.author.get_full_name() or self.author.username
+
+    @property
     def episode_count(self):
         return self.episodes.filter(status='PUBLISHED').count()
 
@@ -272,6 +284,12 @@ class Poem(models.Model):
     def __str__(self):
         return self.title
 
+    @property
+    def author_display_name(self):
+        if hasattr(self.author, 'authorprofile') and self.author.authorprofile.pen_name:
+            return self.author.authorprofile.pen_name
+        return self.author.get_full_name() or self.author.username
+
 class ContactMessage(models.Model):
     name = models.CharField(max_length=100)
     email = models.EmailField()
@@ -316,6 +334,12 @@ class Movie(models.Model):
 
     def __str__(self):
         return self.title
+
+    @property
+    def author_display_name(self):
+        if hasattr(self.author, 'authorprofile') and self.author.authorprofile.pen_name:
+            return self.author.authorprofile.pen_name
+        return self.author.get_full_name() or self.author.username
 
     @property
     def average_rating(self):
@@ -366,6 +390,12 @@ class BookReview(models.Model):
 
     def __str__(self):
         return self.title
+
+    @property
+    def author_display_name(self):
+        if hasattr(self.author, 'authorprofile') and self.author.authorprofile.pen_name:
+            return self.author.authorprofile.pen_name
+        return self.author.get_full_name() or self.author.username
 
     @property
     def average_rating(self):

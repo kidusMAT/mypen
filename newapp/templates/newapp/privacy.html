@@ -1,449 +1,251 @@
-{% extends "newapp/_base.html" %}
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy &amp; Terms - Mypen</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #fff;
+            color: #111;
+            -webkit-font-smoothing: antialiased;
+        }
+        a {
+            color: inherit;
+        }
+        .mypen-layout {
+            display: flex;
+            flex-wrap: wrap;
+            width: 100%;
+            min-height: 100vh;
+            background: #fff;
+        }
+        .mypen-sidebar {
+            flex: 0 0 240px;
+            width: 240px;
+            padding: 32px 20px;
+            border-right: 1px solid #ECECEC;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: #fff;
+        }
+        .mypen-logo {
+            font: 600 30px 'Newsreader', serif;
+            color: #111;
+            text-decoration: none;
+            padding-left: 14px;
+            display: block;
+        }
+        .nav-section {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .nav-label {
+            padding: 14px 14px 4px;
+            font-size: 12px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #6B6B6B;
+            font-weight: 600;
+        }
+        .nav-link {
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            text-decoration: none;
+            color: #555;
+            background: transparent;
+            font-weight: 400;
+            transition: all 0.15s ease;
+            display: block;
+        }
+        .nav-link:hover {
+            color: #111;
+            background: #F8F8FC;
+        }
+        .nav-link.active {
+            color: #111;
+            background: #F1F0FB;
+            font-weight: 600;
+        }
+        .btn-start-writing {
+            text-align: center;
+            background: #3B3BDB;
+            color: #fff !important;
+            padding: 13px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            display: block;
+            transition: background 0.15s ease;
+        }
+        .btn-start-writing:hover {
+            background: #2E2EC2;
+        }
+        .btn-auth {
+            text-align: center;
+            color: #111;
+            padding: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            border: 1px solid #E2E2E2;
+            border-radius: 12px;
+            display: block;
+            transition: background 0.15s ease;
+        }
+        .btn-auth:hover {
+            background: #F8F8F8;
+        }
+        .sidebar-footer {
+            font-size: 13px;
+            line-height: 2;
+            padding-left: 14px;
+        }
+        .sidebar-footer a {
+            color: #555;
+            text-decoration: none;
+        }
+        .sidebar-footer a:hover {
+            color: #111;
+            text-decoration: underline;
+        }
+        .mypen-main {
+            flex: 999 1 560px;
+            min-width: 0;
+            padding: 48px 56px;
+            background: #fff;
+        }
+        .page-title {
+            margin: 0 0 6px;
+            font: 600 44px 'Newsreader', serif;
+            color: #111;
+        }
+        .page-sub {
+            margin: 0 0 32px;
+            color: #555;
+            font-size: 16px;
+        }
+        .legal-body-container {
+            max-width: 680px;
+        }
+        .legal-section-h2 {
+            margin: 32px 0 8px;
+            font: 600 24px 'Newsreader', serif;
+            color: #111;
+        }
+        .legal-p {
+            color: #444;
+            line-height: 1.7;
+            font-size: 15px;
+            margin: 0 0 16px;
+        }
+        @media (max-width: 900px) {
+            .mypen-sidebar {
+                flex: 0 0 100%;
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #ECECEC;
+            }
+            .mypen-main {
+                padding: 32px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
 
-{% block title %}Privacy Policy - Mypen{% endblock %}
-
-{% block content %}
-<main class="legal-page">
-    <section class="legal-hero">
-        <div class="legal-hero-inner">
-            <div class="legal-icon"><i class="fa-solid fa-shield-halved"></i></div>
-            <h1>Privacy Policy</h1>
-            <p class="legal-subtitle">Your trust is our priority. Learn how we protect your information.</p>
-            <p class="legal-updated">Last updated: June 15, 2026</p>
+<div class="mypen-layout">
+    <!-- Sidebar -->
+    <aside class="mypen-sidebar">
+        <a href="{% url 'index' %}" class="mypen-logo">Mypen</a>
+        
+        <nav class="nav-section">
+            <span class="nav-label">Explore</span>
+            <a href="{% url 'index' %}" class="nav-link">Home</a>
+            <a href="{% url 'discover' %}" class="nav-link">Discover</a>
+            <a href="{% url 'trending' %}" class="nav-link">Trending</a>
+            <a href="{% url 'poems' %}" class="nav-link">Poems</a>
+            <a href="{% url 'scripts' %}" class="nav-link">Scripts</a>
+            <a href="{% url 'books' %}" class="nav-link">Books</a>
+            <a href="{% url 'confessions' %}" class="nav-link">Confessions</a>
+            <a href="{% url 'movie_reviews' %}" class="nav-link">Reviews</a>
+            <a href="{% url 'search' %}" class="nav-link">Search</a>
+            
+            <span class="nav-label">You</span>
+            <a href="{% url 'library' %}" class="nav-link">Library</a>
+            <a href="{% url 'write' %}" class="nav-link">Write</a>
+            <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+            <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'edit_profile' %}" class="nav-link">Settings</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="nav-link">Settings</a>
+            {% endif %}
+            
+            <span class="nav-label">Community</span>
+            <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+            <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
+            <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'profile_view' user.username %}" class="nav-link">Author profile</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="nav-link">Author profile</a>
+            {% endif %}
+        </nav>
+        
+        <a href="{% url 'write' %}" class="btn-start-writing">Start writing</a>
+        
+        {% if user.is_authenticated %}
+        <a href="{% url 'account_logout' %}" class="btn-auth">Sign out</a>
+        {% else %}
+        <a href="{% url 'account_login' %}" class="btn-auth">Sign in</a>
+        {% endif %}
+        
+        <div class="sidebar-footer">
+            <a href="{% url 'about' %}">About</a><br>
+            <a href="{% url 'privacy' %}" style="color: #111; font-weight: 600;">Privacy &amp; terms</a><br>
+            <a href="{% url 'contact' %}">Contact</a>
         </div>
-    </section>
+    </aside>
 
-    <section class="legal-body">
-        <div class="legal-container">
-            <nav class="legal-toc">
-                <p class="toc-title">Contents</p>
-                <ul>
-                    <li><a href="#info-collect">Information We Collect</a></li>
-                    <li><a href="#info-use">How We Use Information</a></li>
-                    <li><a href="#info-share">Information Sharing</a></li>
-                    <li><a href="#cookies">Cookies & Tracking</a></li>
-                    <li><a href="#data-security">Data Security</a></li>
-                    <li><a href="#your-rights">Your Rights</a></li>
-                    <li><a href="#children">Children's Privacy</a></li>
-                    <li><a href="#third-party">Third-Party Services</a></li>
-                    <li><a href="#changes">Changes to This Policy</a></li>
-                    <li><a href="#contact">Contact Us</a></li>
-                </ul>
-            </nav>
+    <!-- Main Content -->
+    <main class="mypen-main">
+        <h1 class="page-title">Privacy &amp; terms</h1>
+        <p class="page-sub">How Mypen works and how we treat your data</p>
 
-            <div class="legal-content">
-                <div class="legal-intro">
-                    <p>At <strong>Mypen</strong>, we are committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you visit our platform and use our services. Please read this policy carefully. By using Mypen, you consent to the data practices described in this statement.</p>
-                </div>
+        <div class="legal-body-container">
+            <h2 class="legal-section-h2">Your content &amp; copyright</h2>
+            <p class="legal-p">
+                You retain 100% ownership and copyright of everything you write on Mypen — whether stories, books, screenplays, poems, or contest entries. By publishing on Mypen, you grant us only the non-exclusive license needed to display, format, and distribute your work to our readers.
+            </p>
 
-                <div class="legal-section" id="info-collect">
-                    <h2><span class="section-number">01</span>Information We Collect</h2>
-                    <h3>Personal Information You Provide</h3>
-                    <p>When you register for an account, we may collect the following information:</p>
-                    <ul>
-                        <li><strong>Account Information:</strong> Username, email address, and password.</li>
-                        <li><strong>Profile Information:</strong> Bio, profile picture, and social media links you choose to add.</li>
-                        <li><strong>Content:</strong> Stories, poems, scripts, confessions, comments, and reviews you publish on the platform.</li>
-                        <li><strong>Communications:</strong> Messages you send through our contact form or support channels.</li>
-                    </ul>
+            <h2 class="legal-section-h2">Privacy policy</h2>
+            <p class="legal-p">
+                We believe your reading habits and drafts belong to you. We do not sell your personal data, your email address, or your stories to third-party advertisers. Your phone number, if provided for contest prize disbursements, is kept confidential and utilized exclusively for identity verification and prize payments.
+            </p>
 
-                    <h3>Information Collected Automatically</h3>
-                    <p>When you access Mypen, we may automatically collect:</p>
-                    <ul>
-                        <li><strong>Usage Data:</strong> Pages viewed, features used, time spent on pages, and interaction patterns.</li>
-                        <li><strong>Device Information:</strong> Browser type, operating system, device type, and screen resolution.</li>
-                        <li><strong>Log Data:</strong> IP address, access times, and referring URLs.</li>
-                    </ul>
+            <h2 class="legal-section-h2">Community guidelines</h2>
+            <p class="legal-p">
+                Mypen welcomes creative freedom across fiction, poetry, drama, and personal reflections. We prohibit plagiarism, non-consensual personal information sharing, hate speech, and harassment. Content infringing on intellectual property rights will be removed upon verified request.
+            </p>
 
-                    <h3>Information from Third Parties</h3>
-                    <p>If you sign in using a third-party service (such as Google), we may receive your name, email address, and profile picture from that service, as permitted by your account settings on that service.</p>
-                </div>
-
-                <div class="legal-section" id="info-use">
-                    <h2><span class="section-number">02</span>How We Use Information</h2>
-                    <p>We use the information we collect for the following purposes:</p>
-                    <ul>
-                        <li><strong>Provide and Improve Services:</strong> To operate, maintain, and enhance the Mypen platform and your experience.</li>
-                        <li><strong>Account Management:</strong> To create and manage your account, authenticate your identity, and provide customer support.</li>
-                        <li><strong>Personalization:</strong> To personalize your feed, recommend content, and tailor our services to your preferences.</li>
-                        <li><strong>Communication:</strong> To send you important updates about your account, notifications about your content, and responses to your inquiries.</li>
-                        <li><strong>Safety and Security:</strong> To detect, investigate, and prevent fraudulent transactions, abuse, and other harmful activities.</li>
-                        <li><strong>Analytics:</strong> To analyze usage patterns and trends in order to improve our platform and develop new features.</li>
-                        <li><strong>Legal Compliance:</strong> To comply with applicable laws, regulations, and legal processes.</li>
-                    </ul>
-                </div>
-
-                <div class="legal-section" id="info-share">
-                    <h2><span class="section-number">03</span>Information Sharing</h2>
-                    <p>We do <strong>not sell</strong> your personal information. We may share your information only in the following circumstances:</p>
-                    <ul>
-                        <li><strong>Public Content:</strong> Stories, poems, scripts, and other content you publish on Mypen are publicly visible to all users and visitors.</li>
-                        <li><strong>Service Providers:</strong> We may share information with trusted third-party service providers who assist us in operating the platform (e.g., hosting, email delivery, analytics).</li>
-                        <li><strong>Legal Requirements:</strong> We may disclose your information if required to do so by law, or in response to valid requests by public authorities.</li>
-                        <li><strong>Protection of Rights:</strong> We may share information to protect the rights, property, or safety of Mypen, our users, or the public.</li>
-                    </ul>
-                </div>
-
-                <div class="legal-section" id="cookies">
-                    <h2><span class="section-number">04</span>Cookies & Tracking Technologies</h2>
-                    <p>Mypen uses cookies and similar technologies to:</p>
-                    <ul>
-                        <li>Keep you signed in to your account.</li>
-                        <li>Remember your preferences and settings.</li>
-                        <li>Understand how you use our platform and improve our services.</li>
-                        <li>Provide security features such as CSRF protection.</li>
-                    </ul>
-                    <p>You can control cookies through your browser settings. Disabling cookies may affect the functionality of certain features on Mypen.</p>
-                </div>
-
-                <div class="legal-section" id="data-security">
-                    <h2><span class="section-number">05</span>Data Security</h2>
-                    <p>We implement appropriate technical and organizational security measures to protect your personal information against unauthorized access, alteration, disclosure, or destruction. These measures include:</p>
-                    <ul>
-                        <li>Encryption of data in transit using SSL/TLS.</li>
-                        <li>Secure password hashing.</li>
-                        <li>Regular security assessments and updates.</li>
-                        <li>Access controls limiting who can view personal data.</li>
-                    </ul>
-                    <p>While we strive to protect your information, no method of transmission over the internet or electronic storage is 100% secure. We cannot guarantee absolute security.</p>
-                </div>
-
-                <div class="legal-section" id="your-rights">
-                    <h2><span class="section-number">06</span>Your Rights</h2>
-                    <p>You have the following rights regarding your personal information:</p>
-                    <ul>
-                        <li><strong>Access:</strong> You can request a copy of the personal data we hold about you.</li>
-                        <li><strong>Correction:</strong> You can update or correct inaccurate information through your profile settings.</li>
-                        <li><strong>Deletion:</strong> You can request deletion of your account and associated data by contacting us.</li>
-                        <li><strong>Data Portability:</strong> You can request your content in a portable format.</li>
-                        <li><strong>Opt-Out:</strong> You can opt out of non-essential communications at any time.</li>
-                    </ul>
-                    <p>To exercise any of these rights, please contact us at the address provided below.</p>
-                </div>
-
-                <div class="legal-section" id="children">
-                    <h2><span class="section-number">07</span>Children's Privacy</h2>
-                    <p>Mypen is not intended for children under the age of 13. We do not knowingly collect personal information from children under 13. If we discover that a child under 13 has provided us with personal information, we will take steps to delete such information promptly. If you believe a child has provided us with their data, please <a href="{% url 'contact' %}">contact us</a> immediately.</p>
-                </div>
-
-                <div class="legal-section" id="third-party">
-                    <h2><span class="section-number">08</span>Third-Party Services</h2>
-                    <p>Our platform may contain links to third-party websites or integrate with third-party services (such as Google Sign-In). This Privacy Policy does not apply to those third-party services. We encourage you to review the privacy policies of any third-party services you interact with.</p>
-                    <p>Third-party services we currently use include:</p>
-                    <ul>
-                        <li><strong>Google OAuth:</strong> For account authentication.</li>
-                        <li><strong>Google Fonts:</strong> For typography.</li>
-                        <li><strong>Font Awesome:</strong> For icons.</li>
-                    </ul>
-                </div>
-
-                <div class="legal-section" id="changes">
-                    <h2><span class="section-number">09</span>Changes to This Policy</h2>
-                    <p>We may update this Privacy Policy from time to time to reflect changes in our practices or for other operational, legal, or regulatory reasons. When we make changes, we will update the "Last updated" date at the top of this page. We encourage you to review this policy periodically.</p>
-                    <p>Continued use of Mypen after changes to this Privacy Policy constitutes your acceptance of the revised policy.</p>
-                </div>
-
-                <div class="legal-section" id="contact">
-                    <h2><span class="section-number">10</span>Contact Us</h2>
-                    <p>If you have any questions, concerns, or requests regarding this Privacy Policy or our data practices, please contact us:</p>
-                    <div class="legal-contact-box">
-                        <p><i class="fa-solid fa-envelope"></i> <strong>Email:</strong> mypen.official@gmail.com</p>
-                        <p><i class="fa-solid fa-globe"></i> <strong>Website:</strong> <a href="{% url 'contact' %}">Contact Form</a></p>
-                    </div>
-                </div>
-            </div>
+            <h2 class="legal-section-h2">Contact our legal team</h2>
+            <p class="legal-p">
+                For questions regarding terms, copyright notices, or account privacy, please visit our <a href="{% url 'contact' %}" style="color: #3B3BDB; text-decoration: underline;">Contact page</a> or email us directly at support@mypen.net.
+            </p>
         </div>
-    </section>
-</main>
+    </main>
+</div>
 
-<style>
-    /* ─── Legal Pages Styles ─── */
-    .legal-page {
-        background: linear-gradient(180deg, #faf8f5 0%, #f0ebe4 100%);
-        min-height: 100vh;
-    }
-
-    .legal-hero {
-        background: linear-gradient(135deg, #302419 0%, #1a120d 60%, #0d0906 100%);
-        padding: 5rem 2rem 4rem;
-        text-align: center;
-        position: relative;
-        overflow: hidden;
-    }
-
-    .legal-hero::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: radial-gradient(circle at 30% 50%, rgba(212, 140, 17, 0.15) 0%, transparent 60%),
-                    radial-gradient(circle at 70% 30%, rgba(139, 92, 246, 0.1) 0%, transparent 50%);
-        pointer-events: none;
-    }
-
-    .legal-hero-inner {
-        position: relative;
-        z-index: 1;
-        max-width: 700px;
-        margin: 0 auto;
-    }
-
-    .legal-icon {
-        width: 70px;
-        height: 70px;
-        border-radius: 20px;
-        background: linear-gradient(135deg, rgba(212, 140, 17, 0.2), rgba(212, 140, 17, 0.05));
-        border: 1px solid rgba(212, 140, 17, 0.3);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin: 0 auto 1.5rem;
-        font-size: 1.8rem;
-        color: #D48C11;
-    }
-
-    .legal-hero h1 {
-        font-family: 'Playfair Display', serif;
-        font-size: 3rem;
-        font-weight: 800;
-        color: #fff;
-        margin-bottom: 0.75rem;
-        letter-spacing: -0.5px;
-    }
-
-    .legal-subtitle {
-        font-size: 1.15rem;
-        color: rgba(255, 255, 255, 0.7);
-        margin-bottom: 1rem;
-        font-weight: 400;
-    }
-
-    .legal-updated {
-        font-size: 0.85rem;
-        color: rgba(255, 255, 255, 0.4);
-        font-weight: 500;
-    }
-
-    .legal-body {
-        max-width: 1100px;
-        margin: 0 auto;
-        padding: 3rem 2rem 5rem;
-    }
-
-    .legal-container {
-        display: grid;
-        grid-template-columns: 240px 1fr;
-        gap: 3rem;
-        align-items: start;
-    }
-
-    /* ─── Table of Contents ─── */
-    .legal-toc {
-        position: sticky;
-        top: 100px;
-        background: rgba(255, 255, 255, 0.7);
-        backdrop-filter: blur(10px);
-        border-radius: 16px;
-        padding: 1.5rem;
-        border: 1px solid rgba(0, 0, 0, 0.06);
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-    }
-
-    .toc-title {
-        font-weight: 700;
-        color: #302419;
-        font-size: 0.8rem;
-        text-transform: uppercase;
-        letter-spacing: 1.5px;
-        margin-bottom: 1rem;
-        padding-bottom: 0.75rem;
-        border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-    }
-
-    .legal-toc ul {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 0.25rem;
-    }
-
-    .legal-toc li a {
-        display: block;
-        padding: 0.45rem 0.75rem;
-        color: #666;
-        text-decoration: none;
-        font-size: 0.85rem;
-        font-weight: 500;
-        border-radius: 8px;
-        transition: all 0.2s ease;
-    }
-
-    .legal-toc li a:hover {
-        background: rgba(212, 140, 17, 0.08);
-        color: #D48C11;
-        transform: translateX(3px);
-    }
-
-    /* ─── Content ─── */
-    .legal-content {
-        min-width: 0;
-    }
-
-    .legal-intro {
-        background: rgba(255, 255, 255, 0.8);
-        backdrop-filter: blur(10px);
-        border-radius: 16px;
-        padding: 2rem;
-        margin-bottom: 2rem;
-        border: 1px solid rgba(0, 0, 0, 0.06);
-        font-size: 1.05rem;
-        line-height: 1.8;
-        color: #444;
-    }
-
-    .legal-section {
-        background: rgba(255, 255, 255, 0.8);
-        backdrop-filter: blur(10px);
-        border-radius: 16px;
-        padding: 2rem;
-        margin-bottom: 1.5rem;
-        border: 1px solid rgba(0, 0, 0, 0.06);
-        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
-        transition: box-shadow 0.3s ease;
-        scroll-margin-top: 90px;
-    }
-
-    .legal-section:hover {
-        box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
-    }
-
-    .legal-section h2 {
-        font-family: 'Playfair Display', serif;
-        font-size: 1.5rem;
-        font-weight: 700;
-        color: #302419;
-        margin-bottom: 1.25rem;
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-    }
-
-    .section-number {
-        font-family: 'Outfit', sans-serif;
-        font-size: 0.8rem;
-        font-weight: 700;
-        color: #D48C11;
-        background: rgba(212, 140, 17, 0.1);
-        width: 32px;
-        height: 32px;
-        border-radius: 8px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
-    }
-
-    .legal-section h3 {
-        font-size: 1.1rem;
-        font-weight: 700;
-        color: #302419;
-        margin: 1.5rem 0 0.75rem;
-    }
-
-    .legal-section h3:first-of-type {
-        margin-top: 0.5rem;
-    }
-
-    .legal-section p {
-        color: #555;
-        line-height: 1.8;
-        margin-bottom: 1rem;
-        font-size: 0.95rem;
-    }
-
-    .legal-section ul {
-        margin: 0.75rem 0 1rem 1.25rem;
-        padding: 0;
-    }
-
-    .legal-section li {
-        color: #555;
-        line-height: 1.8;
-        margin-bottom: 0.5rem;
-        font-size: 0.95rem;
-    }
-
-    .legal-section a {
-        color: #D48C11;
-        text-decoration: none;
-        font-weight: 600;
-        transition: color 0.2s;
-    }
-
-    .legal-section a:hover {
-        color: #b87510;
-        text-decoration: underline;
-    }
-
-    .legal-contact-box {
-        background: linear-gradient(135deg, rgba(212, 140, 17, 0.06), rgba(212, 140, 17, 0.02));
-        border: 1px solid rgba(212, 140, 17, 0.15);
-        border-radius: 12px;
-        padding: 1.5rem;
-        margin-top: 1rem;
-    }
-
-    .legal-contact-box p {
-        margin-bottom: 0.5rem;
-        display: flex;
-        align-items: center;
-        gap: 0.75rem;
-    }
-
-    .legal-contact-box p:last-child {
-        margin-bottom: 0;
-    }
-
-    .legal-contact-box i {
-        color: #D48C11;
-        width: 20px;
-        text-align: center;
-    }
-
-    /* ─── Responsive ─── */
-    @media (max-width: 768px) {
-        .legal-hero {
-            padding: 3.5rem 1.5rem 3rem;
-        }
-
-        .legal-hero h1 {
-            font-size: 2rem;
-        }
-
-        .legal-container {
-            grid-template-columns: 1fr;
-            gap: 1.5rem;
-        }
-
-        .legal-toc {
-            position: static;
-        }
-
-        .legal-body {
-            padding: 2rem 1rem 3rem;
-        }
-
-        .legal-section {
-            padding: 1.5rem;
-        }
-
-        .legal-section h2 {
-            font-size: 1.25rem;
-        }
-    }
-</style>
-{% endblock %}
+</body>
+</html>

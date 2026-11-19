@@ -1,166 +1,380 @@
-{% extends "newapp/_base.html" %}
 {% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ contest.title }} - Mypen</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #fff;
+            color: #111;
+            -webkit-font-smoothing: antialiased;
+        }
+        a {
+            color: inherit;
+        }
+        .mypen-layout {
+            display: flex;
+            flex-wrap: wrap;
+            width: 100%;
+            min-height: 100vh;
+            background: #fff;
+        }
+        .mypen-sidebar {
+            flex: 0 0 240px;
+            width: 240px;
+            padding: 32px 20px;
+            border-right: 1px solid #ECECEC;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: #fff;
+        }
+        .mypen-logo {
+            font: 600 30px 'Newsreader', serif;
+            color: #111;
+            text-decoration: none;
+            padding-left: 14px;
+            display: block;
+        }
+        .nav-section {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .nav-label {
+            padding: 14px 14px 4px;
+            font-size: 12px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #6B6B6B;
+            font-weight: 600;
+        }
+        .nav-link {
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            text-decoration: none;
+            color: #555;
+            background: transparent;
+            font-weight: 400;
+            transition: all 0.15s ease;
+            display: block;
+        }
+        .nav-link:hover {
+            color: #111;
+            background: #F8F8FC;
+        }
+        .nav-link.active {
+            color: #111;
+            background: #F1F0FB;
+            font-weight: 600;
+        }
+        .btn-start-writing {
+            text-align: center;
+            background: #3B3BDB;
+            color: #fff !important;
+            padding: 13px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            display: block;
+            transition: background 0.15s ease;
+        }
+        .btn-start-writing:hover {
+            background: #2E2EC2;
+        }
+        .btn-auth {
+            text-align: center;
+            color: #111;
+            padding: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            border: 1px solid #E2E2E2;
+            border-radius: 12px;
+            display: block;
+            transition: background 0.15s ease;
+        }
+        .btn-auth:hover {
+            background: #F8F8F8;
+        }
+        .sidebar-footer {
+            font-size: 13px;
+            line-height: 2;
+            padding-left: 14px;
+        }
+        .sidebar-footer a {
+            color: #555;
+            text-decoration: none;
+        }
+        .sidebar-footer a:hover {
+            color: #111;
+            text-decoration: underline;
+        }
+        .mypen-main {
+            flex: 999 1 560px;
+            min-width: 0;
+            padding: 48px 56px;
+            background: #fff;
+        }
+        .prompt-banner {
+            padding: 40px;
+            border-radius: 24px;
+            background: #FFE7D6;
+            margin-bottom: 36px;
+        }
+        .prompt-tag {
+            font-size: 12px;
+            letter-spacing: .08em;
+            font-weight: 600;
+            color: #B04A12;
+            text-transform: uppercase;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .prompt-title {
+            margin: 0;
+            font: 600 40px/1.2 'Newsreader', serif;
+            color: #111;
+        }
+        .prompt-layout {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+        }
+        .prompt-content {
+            flex: 2 1 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        .prompt-desc {
+            font: 400 17px/1.7 'Inter', sans-serif;
+            color: #333;
+        }
+        .prompt-sidebar {
+            flex: 1 1 240px;
+            max-width: 320px;
+        }
+        .sidebar-card {
+            padding: 24px;
+            border: 1px solid #ECECEC;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background: #fff;
+        }
+        .entry-card-item {
+            padding: 20px 24px;
+            border: 1px solid #ECECEC;
+            border-radius: 16px;
+            background: #fff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            transition: border-color 0.15s ease;
+        }
+        .entry-card-item:hover {
+            border-color: #C0C0C0;
+        }
+        .entry-info-title {
+            font: 600 19px 'Newsreader', serif;
+            color: #111;
+            margin-bottom: 4px;
+            text-decoration: none;
+            display: block;
+        }
+        .entry-info-author {
+            font-size: 14px;
+            color: #666;
+        }
+        .btn-read-entry {
+            display: inline-block;
+            padding: 8px 18px;
+            border-radius: 10px;
+            background: #F1F0FB;
+            color: #3B3BDB;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+            transition: background 0.15s ease;
+        }
+        .btn-read-entry:hover {
+            background: #E4E2FB;
+        }
+        @media (max-width: 900px) {
+            .mypen-sidebar {
+                flex: 0 0 100%;
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #ECECEC;
+            }
+            .mypen-main {
+                padding: 32px 20px;
+            }
+            .prompt-sidebar {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
 
-{% block title %} {{ contest.title }} - Mypen {% endblock %}
-
-{% block content %}
-<main class="static-page">
-    <section class="static-header contest-detail-header" style="text-align: center; padding: 60px 20px 40px;">
-        <div class="static-container">
-            <div style="display: inline-block; padding: 5px 15px; border-radius: 20px; background: rgba(255,255,255,0.1); margin-bottom: 15px; font-size: 14px; font-weight: bold; text-transform: uppercase;">
-                {{ contest.get_status_display }}
-            </div>
-            <h1 style="font-size: 40px; margin-bottom: 15px;">{{ contest.title }}</h1>
-            {% if contest.contest_type == 'SCRIPT' %}
-              <div class="editor-content" style="overflow-x: auto; font-family: 'Courier Prime', 'Courier New', Courier, monospace; background: rgba(0,0,0,0.02); padding: 25px; border-radius: 12px; margin: 0 auto 30px auto; border: 1px solid rgba(0,0,0,0.05); text-align: left; font-size: 16px; max-width: 800px; line-height: 1.2;">{{ contest.description|safe }}</div>
-              {% else %}
-              <div class="subtitle editor-content" style="font-size: 18px; max-width: 800px; margin: 0 auto; line-height: 1.6;">{{ contest.description|safe }}</div>
-              {% endif %}
+<div class="mypen-layout">
+    <!-- Sidebar -->
+    <aside class="mypen-sidebar">
+        <a href="{% url 'index' %}" class="mypen-logo">Mypen</a>
+        
+        <nav class="nav-section">
+            <span class="nav-label">Explore</span>
+            <a href="{% url 'index' %}" class="nav-link">Home</a>
+            <a href="{% url 'discover' %}" class="nav-link">Discover</a>
+            <a href="{% url 'trending' %}" class="nav-link">Trending</a>
+            <a href="{% url 'poems' %}" class="nav-link">Poems</a>
+            <a href="{% url 'scripts' %}" class="nav-link">Scripts</a>
+            <a href="{% url 'books' %}" class="nav-link">Books</a>
+            <a href="{% url 'confessions' %}" class="nav-link">Confessions</a>
+            <a href="{% url 'movie_reviews' %}" class="nav-link">Reviews</a>
+            <a href="{% url 'search' %}" class="nav-link">Search</a>
             
-            <div class="contest-prizes" style="margin-top: 30px; display: flex; justify-content: center; gap: 20px; font-size: 16px;">
-                <span><i class="fa-solid fa-medal" style="color: #ffd700;"></i> {{ contest.prize }}</span>
-                <span><i class="fa-solid fa-calendar-days" style="color: #666;"></i> Ends {{ contest.end_date|date:"F d, Y" }}</span>
-                <span><i class="fa-solid fa-users" style="color: #666;"></i> {{ contest.participant_count }} Participants</span>
-            </div>
-
-            {% if contest.status == 'ACTIVE' and not user_has_joined %}
-            <div style="margin-top: 30px;">
-                <a href="{% url 'join_contest' contest.id %}" class="btn-primary" style="padding: 12px 30px; font-size: 18px; text-decoration: none;">Join Contest</a>
-            </div>
-            {% elif user_has_joined %}
-            <div style="margin-top: 30px; padding: 15px; background: rgba(40, 167, 69, 0.1); border: 1px solid #28a745; border-radius: 10px; display: inline-block;">
-                <i class="fa-solid fa-check-circle" style="color: #28a745; margin-right: 8px;"></i>
-                You have successfully joined this contest with your entry: <strong>{{ user_entry.title }}</strong>
-            </div>
+            <span class="nav-label">You</span>
+            <a href="{% url 'library' %}" class="nav-link">Library</a>
+            <a href="{% url 'write' %}" class="nav-link">Write</a>
+            <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+            <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'edit_profile' %}" class="nav-link">Settings</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="nav-link">Settings</a>
             {% endif %}
+            
+            <span class="nav-label">Community</span>
+            <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+            <a href="{% url 'contest_list' %}" class="nav-link active">Contests</a>
+            <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'profile_view' user.username %}" class="nav-link">Author profile</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="nav-link">Author profile</a>
+            {% endif %}
+        </nav>
+        
+        <a href="{% url 'write' %}" class="btn-start-writing">Start writing</a>
+        
+        {% if user.is_authenticated %}
+        <a href="{% url 'account_logout' %}" class="btn-auth">Sign out</a>
+        {% else %}
+        <a href="{% url 'account_login' %}" class="btn-auth">Sign in</a>
+        {% endif %}
+        
+        <div class="sidebar-footer">
+            <a href="{% url 'about' %}">About</a><br>
+            <a href="{% url 'privacy' %}">Privacy &amp; terms</a><br>
+            <a href="{% url 'contact' %}">Contact</a>
         </div>
-    </section>
+    </aside>
 
-    <section class="static-content" style="padding: 40px 20px;">
-        <div class="static-container">
-            <h2 style="margin-bottom: 30px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 15px;">
-                <i class="fa-solid fa-book-open"></i> Contest Entries
-            </h2>
+    <!-- Main Content -->
+    <main class="mypen-main">
+        <!-- Breadcrumb / Back -->
+        <div style="margin-bottom: 20px;">
+            <a href="{% url 'contest_list' %}" style="font-size: 14px; color: #555; text-decoration: none;">&larr; Back to Contests</a>
+        </div>
 
-            {% if participant_entries %}
-            <div class="entries-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px;">
-                {% for data in participant_entries %}
-                <div class="entry-card" style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); border-radius: 15px; padding: 20px; transition: transform 0.3s; display: flex; flex-direction: column;">
-                    <div style="display: flex; align-items: flex-start; gap: 15px; margin-bottom: 15px;">
-                        {% if data.entry_type == 'BOOK' %}
-                        <div class="entry-icon" style="width: 60px; height: 80px; flex-shrink: 0;">
-                            {% if data.entry.cover_image %}
-                            <img src="{{ data.entry.cover_image.url }}" alt="Cover" style="width: 100%; height: 100%; object-fit: cover; border-radius: 6px;">
-                            {% else %}
-                            <div style="width: 100%; height: 100%; background: #333; border-radius: 6px; display: flex; align-items: center; justify-content: center;">
-                                <i class="fa-solid fa-book" style="color: #888;"></i>
-                            </div>
-                            {% endif %}
-                        </div>
-                        {% elif data.entry_type == 'SCRIPT' %}
-                        <div class="entry-icon" style="width: 60px; height: 80px; flex-shrink: 0; background: #333; border-radius: 6px; display: flex; align-items: center; justify-content: center;">
-                            <i class="fa-solid fa-scroll" style="color: #888;"></i>
-                        </div>
-                        {% elif data.entry_type == 'POEM' %}
-                        <div class="entry-icon" style="width: 60px; height: 80px; flex-shrink: 0; background: #333; border-radius: 6px; display: flex; align-items: center; justify-content: center;">
-                            <i class="fa-solid fa-feather-pointed" style="color: #888;"></i>
-                        </div>
-                        {% endif %}
-                        
-                        <div style="flex-grow: 1;">
-                            <h3 style="font-size: 18px; margin: 0 0 5px;">{{ data.entry.title }}</h3>
-                            <div style="font-size: 13px; color: #a8a29e; display: flex; align-items: center; gap: 5px;">
-                                <i class="fa-solid fa-user-pen"></i> 
-                                <a href="{% url 'profile_view' data.participant.user.username %}" style="color: inherit; text-decoration: underline;">{{ data.participant.user.username }}</a>
-                            </div>
-                            <div style="font-size: 12px; color: #666; margin-top: 5px; text-transform: uppercase; letter-spacing: 1px;">
-                                {{ data.entry_type }}
-                            </div>
-                            {% if user.is_staff and data.participant.user.authorprofile.phone_number %}
-                            <div style="font-size: 12px; color: #D48C11; font-weight: 600; margin-top: 4px;">
-                                <i class="fa-solid fa-phone"></i> {{ data.participant.user.authorprofile.phone_number }}
-                            </div>
-                            {% endif %}
-                        </div>
+        <div class="prompt-banner">
+            <span class="prompt-tag">CONTEST PROMPT &bull; {{ contest.get_contest_type_display }}</span>
+            <h1 class="prompt-title">{{ contest.title }}</h1>
+        </div>
+
+        <div class="prompt-layout">
+            <div class="prompt-content">
+                <!-- Description -->
+                <div class="prompt-desc">
+                    {{ contest.description|safe }}
+                </div>
+
+                <!-- Join action -->
+                <div>
+                    {% if contest.status == 'ACTIVE' and not user_has_joined %}
+                    <a href="{% url 'join_contest' contest.id %}" style="display: inline-block; background: #3B3BDB; color: #fff; padding: 13px 26px; border-radius: 12px; text-decoration: none; font-size: 15px; font-weight: 500;">
+                        Enter this contest
+                    </a>
+                    {% elif user_has_joined %}
+                    <div style="padding: 16px 20px; border-radius: 12px; background: #F1F0FB; color: #3B3BDB; font-size: 15px; font-weight: 500;">
+                        ✓ You have entered this contest with <b>{{ user_entry.title }}</b>
                     </div>
-                    
-                    <p style="font-size: 14px; color: #ccc; margin-bottom: 20px; flex-grow: 1; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">
-                        {{ data.entry.description|default:"No description provided." }}
-                    </p>
-                    
-                    <div>
-                        {% if data.entry_type == 'BOOK' %}
-                        <a href="{% url 'view_book_public' data.entry.id %}" class="btn-subtle" style="display: block; text-align: center; width: 100%; text-decoration: none; padding: 10px; background: rgba(255,255,255,0.05); border-radius: 8px; color: #fff; transition: background 0.2s;">Read Entry</a>
-                        {% elif data.entry_type == 'SCRIPT' %}
-                        <a href="{% url 'read_script' data.entry.id %}" class="btn-subtle" style="display: block; text-align: center; width: 100%; text-decoration: none; padding: 10px; background: rgba(255,255,255,0.05); border-radius: 8px; color: #fff; transition: background 0.2s;">Read Entry</a>
-                        {% elif data.entry_type == 'POEM' %}
-                        <a href="{% url 'read_poem' data.entry.id %}" class="btn-subtle" style="display: block; text-align: center; width: 100%; text-decoration: none; padding: 10px; background: rgba(255,255,255,0.05); border-radius: 8px; color: #fff; transition: background 0.2s;">Read Entry</a>
-                        {% endif %}
+                    {% else %}
+                    <div style="padding: 14px 18px; border-radius: 12px; background: #F8F8F8; color: #666; font-size: 14px;">
+                        This contest has ended.
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Entries List -->
+                <div style="margin-top: 16px;">
+                    <h2 style="font: 600 24px 'Newsreader', serif; margin: 0 0 16px;">Entries ({{ participant_entries|length }})</h2>
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        {% for data in participant_entries %}
+                        <div class="entry-card-item">
+                            <div>
+                                <a href="{{ data.entry_url }}" class="entry-info-title">{{ data.entry.title }}</a>
+                                <span class="entry-info-author">by <a href="{% url 'profile_view' data.participant.user.username %}" style="color: #111; text-decoration: underline;">{{ data.participant.user.username }}</a> &bull; {{ data.entry_type|lower|capfirst }}</span>
+                            </div>
+                            <a href="{{ data.entry_url }}" class="btn-read-entry">Read</a>
+                        </div>
+                        {% empty %}
+                        <div style="padding: 32px; text-align: center; border: 1px dashed #DDD; border-radius: 14px; color: #888; font-size: 15px;">
+                            No entries yet. Be the first to submit!
+                        </div>
+                        {% endfor %}
                     </div>
                 </div>
-                {% endfor %}
             </div>
-            {% else %}
-            <div class="empty-state" style="padding: 60px 20px; text-align: center; background: rgba(255,255,255,0.02); border-radius: 20px; border: 1px dashed rgba(255,255,255,0.1);">
-                <i class="fa-solid fa-ghost" style="font-size: 48px; color: #444; margin-bottom: 20px;"></i>
-                <h3 style="font-size: 20px; margin-bottom: 10px;">No entries yet</h3>
-                <p style="color: #888;">Be the first to showcase your talent in this contest!</p>
-            </div>
-            {% endif %}
+
+            <!-- Details Sidebar -->
+            <aside class="prompt-sidebar">
+                <div class="sidebar-card">
+                    <b style="font: 600 20px 'Newsreader', serif; color: #111;">Contest Details</b>
+                    <div style="display: flex; flex-direction: column; gap: 12px; font-size: 14px; color: #555;">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Status:</span>
+                            <b style="color: #111;">{{ contest.get_status_display }}</b>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Format:</span>
+                            <b style="color: #111;">{{ contest.get_contest_type_display }}</b>
+                        </div>
+                        {% if contest.prize %}
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Prize:</span>
+                            <b style="color: #3B3BDB;">{{ contest.prize }}</b>
+                        </div>
+                        {% endif %}
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Deadline:</span>
+                            <b style="color: #111;">{{ contest.end_date|date:"F d, Y" }}</b>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Writers:</span>
+                            <b style="color: #111;">{{ contest.participant_count }}</b>
+                        </div>
+                    </div>
+                </div>
+            </aside>
         </div>
-    </section>
-</main>
+    </main>
+</div>
 
-<style>
-    .entry-card:hover {
-        transform: translateY(-5px);
-        background: rgba(255,255,255,0.05);
-        border-color: rgba(255,255,255,0.2);
-    }
-    
-    .btn-subtle:hover {
-        background: rgba(255,255,255,0.1) !important;
-    }
-
-    @media (max-width: 768px) {
-        /* Give the contest detail header more room on mobile */
-        .contest-detail-header {
-            padding: 40px 8px 30px !important;
-        }
-
-        /* Reduce editor content padding so text has max width */
-        .editor-content {
-            padding: 12px 8px !important;
-            font-size: 14px !important;
-        }
-
-        /* Script dialogue: less indent on narrow screens */
-        .editor-content .script-dialogue {
-            margin-left: 5% !important;
-            margin-right: 5% !important;
-        }
-
-        .editor-content .script-character {
-            margin-left: 5% !important;
-            margin-right: 5% !important;
-        }
-
-        /* Contest prizes row stacks vertically */
-        .contest-prizes {
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 10px;
-        }
-
-        /* Title font size */
-        h1[style*="font-size: 40px"] {
-            font-size: 26px !important;
-        }
-
-        /* Entries grid: single column */
-        .entries-grid {
-            grid-template-columns: 1fr !important;
-        }
-    }
-</style>
-{% endblock %}
+</body>
+</html>
