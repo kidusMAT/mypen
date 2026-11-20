@@ -190,6 +190,13 @@
             margin: 14px 0 0 0;
             font-weight: 600;
         }
+        .sc-line-parenthetical {
+            width: 50%;
+            margin: 2px auto 4px auto;
+            text-align: center;
+            font-style: italic;
+            color: #555;
+        }
         .sc-line-dialogue {
             width: 65%;
             margin: 0 auto 14px auto;
@@ -312,6 +319,7 @@
                         <button type="button" class="elem-type-btn" data-type="scene" onclick="pickType('scene')" style="padding:10px 14px;min-height:40px;border:1px solid #111;border-radius:10px;background:#111;color:#fff;font:400 14px Inter,sans-serif;cursor:pointer">Scene heading</button>
                         <button type="button" class="elem-type-btn" data-type="action" onclick="pickType('action')" style="padding:10px 14px;min-height:40px;border:1px solid #D4D4D4;border-radius:10px;background:#fff;color:#111;font:400 14px Inter,sans-serif;cursor:pointer">Action</button>
                         <button type="button" class="elem-type-btn" data-type="character" onclick="pickType('character')" style="padding:10px 14px;min-height:40px;border:1px solid #D4D4D4;border-radius:10px;background:#fff;color:#111;font:400 14px Inter,sans-serif;cursor:pointer">Character</button>
+                        <button type="button" class="elem-type-btn" data-type="parenthetical" onclick="pickType('parenthetical')" style="padding:10px 14px;min-height:40px;border:1px solid #D4D4D4;border-radius:10px;background:#fff;color:#111;font:400 14px Inter,sans-serif;cursor:pointer">Parenthetical</button>
                         <button type="button" class="elem-type-btn" data-type="dialogue" onclick="pickType('dialogue')" style="padding:10px 14px;min-height:40px;border:1px solid #D4D4D4;border-radius:10px;background:#fff;color:#111;font:400 14px Inter,sans-serif;cursor:pointer">Dialogue</button>
                         <button type="button" class="elem-type-btn" data-type="transition" onclick="pickType('transition')" style="padding:10px 14px;min-height:40px;border:1px solid #D4D4D4;border-radius:10px;background:#fff;color:#111;font:400 14px Inter,sans-serif;cursor:pointer">Transition</button>
                     </div>
@@ -403,6 +411,7 @@ const names = {
     scene: "Scene heading",
     action: "Action",
     character: "Character",
+    parenthetical: "Parenthetical",
     dialogue: "Dialogue",
     transition: "Transition"
 };
@@ -410,6 +419,7 @@ const nextTypeMap = {
     scene: "action",
     action: "character",
     character: "dialogue",
+    parenthetical: "dialogue",
     dialogue: "character",
     transition: "scene"
 };
