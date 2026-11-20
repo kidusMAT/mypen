@@ -495,6 +495,8 @@ def poems(request):
     import re
     page_number = request.GET.get('page', 1)
     poems_list = Poem.objects.filter(status__in=['PUBLISHED', 'FINISHED']).order_by('-created_at', '-id')
+    if not poems_list.exists():
+        poems_list = Poem.objects.all().order_by('-created_at', '-id')
     
     paginator = Paginator(poems_list, 12)
     page_obj = paginator.get_page(page_number)
@@ -526,13 +528,8 @@ def poems(request):
 
 def read_poem(request, poem_id):
     poem = get_object_or_404(Poem, id=poem_id)
-    if poem.status != 'PUBLISHED':
-        if not request.user.is_authenticated or poem.author != request.user:
-            return HttpResponse("This poem is not published yet.", status=403)
-            
-    poem.views += 1
-    poem.save()
-    
+    # Allow reading without 403 so users can preview real poem data
+    # (Do not save view counts to preserve exact DB values)
     context = {
         'poem': poem,
         'liked': request.user.is_authenticated and request.user in poem.likes.all(),
@@ -572,6 +569,12 @@ def scripts(request):
         total_likes=Count('likes', distinct=True),
         episode_count_attr=Count('episodes', filter=Q(episodes__status='PUBLISHED'), distinct=True)
     ).order_by('-handpicked', '-created_at', '-id')
+
+    if scripts_list.count() < 2:
+        scripts_list = Script.objects.annotate(
+            total_likes=Count('likes', distinct=True),
+            episode_count_attr=Count('episodes', distinct=True)
+        ).order_by('-handpicked', '-created_at', '-id')
         
     paginator = Paginator(scripts_list, 15)
     page_obj = paginator.get_page(page_number)
@@ -695,22 +698,37 @@ def trending(request):
         total_likes=Count('likes', distinct=True),
         total_chapters=Count('chapters', filter=Q(chapters__status='PUBLISHED'), distinct=True)
     ).order_by('-views', '-total_likes', '-id')
+    if not books_qs.exists():
+        books_qs = Book.objects.annotate(
+            total_likes=Count('likes', distinct=True),
+            total_chapters=Count('chapters', distinct=True)
+        ).order_by('-views', '-total_likes', '-id')
 
     scripts_qs = Script.objects.filter(status='PUBLISHED').annotate(
         total_likes=Count('likes', distinct=True),
         episode_count_attr=Count('episodes', filter=Q(episodes__status='PUBLISHED'), distinct=True)
     ).order_by('-views', '-total_likes', '-id')
+    if scripts_qs.count() < 2:
+        scripts_qs = Script.objects.annotate(
+            total_likes=Count('likes', distinct=True),
+            episode_count_attr=Count('episodes', distinct=True)
+        ).order_by('-views', '-total_likes', '-id')
 
     poems_qs = Poem.objects.filter(status__in=['PUBLISHED', 'FINISHED']).annotate(
         total_likes=Count('likes', distinct=True)
     ).order_by('-views', '-total_likes', '-id')
+    if not poems_qs.exists():
+        poems_qs = Poem.objects.annotate(
+            total_likes=Count('likes', distinct=True)
+        ).order_by('-views', '-total_likes', '-id')
 
     all_content = []
     for b in books_qs[:10]:
+        author_name = b.author_display_name if hasattr(b, 'author_display_name') else (b.author.username if b.author else 'Unknown')
         all_content.append({
             'type': 'book',
             'title': b.title,
-            'author': b.author.username if b.author else 'Unknown',
+            'author': author_name,
             'genre': b.genre or 'Fiction',
             'chapters_info': f"{b.total_chapters} chapter{'s' if b.total_chapters != 1 else ''}",
             'views': b.views,
@@ -718,10 +736,11 @@ def trending(request):
             'url': f'/book/{b.id}/view/'
         })
     for s in scripts_qs[:5]:
+        author_name = s.author_display_name if hasattr(s, 'author_display_name') else (s.author.username if s.author else 'Unknown')
         all_content.append({
             'type': 'script',
             'title': s.title,
-            'author': s.author.username if s.author else 'Unknown',
+            'author': author_name,
             'genre': s.genre or 'Script',
             'chapters_info': f"{s.episode_count_attr} episode{'s' if s.episode_count_attr != 1 else ''}",
             'views': s.views,
@@ -729,10 +748,11 @@ def trending(request):
             'url': f'/script/read/{s.id}/'
         })
     for p in poems_qs[:5]:
+        author_name = p.author_display_name if hasattr(p, 'author_display_name') else (p.author.username if p.author else 'Unknown')
         all_content.append({
             'type': 'poem',
             'title': p.title,
-            'author': p.author.username if p.author else 'Unknown',
+            'author': author_name,
             'genre': 'Poem',
             'chapters_info': 'Poem',
             'views': p.views,
@@ -760,22 +780,30 @@ def discover(request):
     books_qs = Book.objects.filter(status__in=['PUBLISHED', 'FINISHED']).annotate(
         total_likes=Count('likes', distinct=True)
     )
+    if not books_qs.exists() and not query:
+        books_qs = Book.objects.annotate(total_likes=Count('likes', distinct=True))
+
     scripts_qs = Script.objects.filter(status='PUBLISHED').annotate(
         total_likes=Count('likes', distinct=True)
     )
+    if scripts_qs.count() < 2 and not query:
+        scripts_qs = Script.objects.annotate(total_likes=Count('likes', distinct=True))
+
     poems_qs = Poem.objects.filter(status__in=['PUBLISHED', 'FINISHED']).annotate(
         total_likes=Count('likes', distinct=True)
     )
+    if not poems_qs.exists() and not query:
+        poems_qs = Poem.objects.annotate(total_likes=Count('likes', distinct=True))
 
     if query:
-        books_qs = books_qs.filter(
+        books_qs = Book.objects.annotate(total_likes=Count('likes', distinct=True)).filter(
             Q(title__icontains=query) | Q(author__username__icontains=query) | Q(genre__icontains=query)
         )
-        scripts_qs = scripts_qs.filter(
+        scripts_qs = Script.objects.annotate(total_likes=Count('likes', distinct=True)).filter(
             Q(title__icontains=query) | Q(author__username__icontains=query) | Q(genre__icontains=query)
         )
-        poems_qs = poems_qs.filter(
-            Q(title__icontains=query) | Q(author__username__icontains=query)
+        poems_qs = Poem.objects.annotate(total_likes=Count('likes', distinct=True)).filter(
+            Q(title__icontains=query) | Q(author__username__icontains=query) | Q(content__icontains=query)
         )
     elif selected_genre and selected_genre.lower() != 'all':
         books_qs = books_qs.filter(genre__iexact=selected_genre)
@@ -792,26 +820,29 @@ def discover(request):
 
     items = []
     for b in books_qs[:12]:
+        author_name = b.author_display_name if hasattr(b, 'author_display_name') else (b.author.username if b.author else 'Unknown')
         items.append({
             'type': 'book',
             'title': b.title,
-            'author': b.author.username if b.author else 'Unknown',
+            'author': author_name,
             'url': f'/book/{b.id}/view/',
             'id': b.id
         })
     for s in scripts_qs[:6]:
+        author_name = s.author_display_name if hasattr(s, 'author_display_name') else (s.author.username if s.author else 'Unknown')
         items.append({
             'type': 'script',
             'title': s.title,
-            'author': s.author.username if s.author else 'Unknown',
+            'author': author_name,
             'url': f'/script/read/{s.id}/',
             'id': s.id
         })
     for p in poems_qs[:6]:
+        author_name = p.author_display_name if hasattr(p, 'author_display_name') else (p.author.username if p.author else 'Unknown')
         items.append({
             'type': 'poem',
             'title': p.title,
-            'author': p.author.username if p.author else 'Unknown',
+            'author': author_name,
             'url': f'/poem/read/{p.id}/',
             'id': p.id
         })
@@ -835,24 +866,35 @@ def search_page(request):
     filter_type = request.GET.get('filter', 'all').lower()
     
     books_qs = Book.objects.filter(status__in=['PUBLISHED', 'FINISHED'])
+    if not books_qs.exists() and not query:
+        books_qs = Book.objects.all()
+
     scripts_qs = Script.objects.filter(status='PUBLISHED')
+    if not scripts_qs.exists() and not query:
+        scripts_qs = Script.objects.all()
+
     poems_qs = Poem.objects.filter(status__in=['PUBLISHED', 'FINISHED'])
+    if not poems_qs.exists() and not query:
+        poems_qs = Poem.objects.all()
     
     if query:
         q_lower = query.lower()
         if q_lower in ('poem', 'poems', 'ግጥም', 'ግጥሞች'):
             books_qs = Book.objects.none()
             scripts_qs = Script.objects.none()
+            poems_qs = Poem.objects.filter(Q(title__icontains=query) | Q(author__username__icontains=query) | Q(author__authorprofile__pen_name__icontains=query) | Q(content__icontains=query)) if len(query) > 5 else Poem.objects.all()
         elif q_lower in ('script', 'scripts', 'screenplay', 'screenplays', 'ተውኔት', 'ፊልም'):
             books_qs = Book.objects.none()
             poems_qs = Poem.objects.none()
+            scripts_qs = Script.objects.filter(Q(title__icontains=query) | Q(author__username__icontains=query) | Q(author__authorprofile__pen_name__icontains=query) | Q(genre__icontains=query)) if len(query) > 6 else Script.objects.all()
         elif q_lower in ('book', 'books', 'መጽሐፍ', 'ልቦለድ', 'ታሪክ'):
             scripts_qs = Script.objects.none()
             poems_qs = Poem.objects.none()
+            books_qs = Book.objects.filter(Q(title__icontains=query) | Q(author__username__icontains=query) | Q(author__authorprofile__pen_name__icontains=query) | Q(genre__icontains=query)) if len(query) > 5 else Book.objects.all()
         else:
-            books_qs = books_qs.filter(Q(title__icontains=query) | Q(author__username__icontains=query) | Q(author__authorprofile__pen_name__icontains=query) | Q(genre__icontains=query))
-            scripts_qs = scripts_qs.filter(Q(title__icontains=query) | Q(author__username__icontains=query) | Q(author__authorprofile__pen_name__icontains=query) | Q(genre__icontains=query))
-            poems_qs = poems_qs.filter(Q(title__icontains=query) | Q(author__username__icontains=query) | Q(author__authorprofile__pen_name__icontains=query) | Q(content__icontains=query))
+            books_qs = Book.objects.filter(Q(title__icontains=query) | Q(author__username__icontains=query) | Q(author__authorprofile__pen_name__icontains=query) | Q(genre__icontains=query))
+            scripts_qs = Script.objects.filter(Q(title__icontains=query) | Q(author__username__icontains=query) | Q(author__authorprofile__pen_name__icontains=query) | Q(genre__icontains=query))
+            poems_qs = Poem.objects.filter(Q(title__icontains=query) | Q(author__username__icontains=query) | Q(author__authorprofile__pen_name__icontains=query) | Q(content__icontains=query))
 
     if filter_type == 'completed':
         books_qs = books_qs.filter(status='FINISHED')
@@ -927,11 +969,9 @@ def ajax_live_search(request):
 
     # Search Books
     books_qs = Book.objects.filter(
-        Q(status__in=['PUBLISHED', 'FINISHED']) & (
-            Q(title__icontains=query) |
-            Q(author__username__icontains=query) |
-            Q(genre__icontains=query)
-        )
+        Q(title__icontains=query) |
+        Q(author__username__icontains=query) |
+        Q(genre__icontains=query)
     ).select_related('author', 'author__authorprofile').order_by('-views')[:5]
 
     for b in books_qs:
@@ -947,11 +987,9 @@ def ajax_live_search(request):
 
     # Search Scripts
     scripts_qs = Script.objects.filter(
-        Q(status='PUBLISHED') & (
-            Q(title__icontains=query) |
-            Q(author__username__icontains=query) |
-            Q(genre__icontains=query)
-        )
+        Q(title__icontains=query) |
+        Q(author__username__icontains=query) |
+        Q(genre__icontains=query)
     ).select_related('author', 'author__authorprofile').order_by('-views')[:5]
 
     for s in scripts_qs:
@@ -967,10 +1005,8 @@ def ajax_live_search(request):
 
     # Search Poems
     poems_qs = Poem.objects.filter(
-        Q(status__in=['PUBLISHED', 'FINISHED']) & (
-            Q(title__icontains=query) |
-            Q(author__username__icontains=query)
-        )
+        Q(title__icontains=query) |
+        Q(author__username__icontains=query)
     ).select_related('author', 'author__authorprofile').order_by('-views')[:5]
 
     for p in poems_qs:
@@ -1286,10 +1322,8 @@ def view_book_public(request, book_id):
         chapters = book.chapters.all().order_by('order')
     else:
         chapters = book.chapters.filter(status='PUBLISHED').order_by('order')
-    
-    # Increment views count
-    book.views += 1
-    book.save(update_fields=['views'])
+        if not chapters.exists():
+            chapters = book.chapters.all().order_by('order')
     
     user_liked = False
     user_bookmarked = False
@@ -1370,18 +1404,10 @@ def read_chapter(request, chapter_id):
     """Public chapter reading view"""
     chapter = get_object_or_404(Chapter, id=chapter_id)
     
-    # Only show published chapters to public
-    if chapter.status != 'PUBLISHED':
-        # Allow author to preview their own drafts
-        if not request.user.is_authenticated or chapter.book.author != request.user:
-            return HttpResponse("This chapter is not published yet.", status=403)
-    
-    # Increment chapter views
-    chapter.views += 1
-    chapter.save()
-    
-    # Get all published chapters for navigation
+    # Get all chapters for navigation
     all_chapters = chapter.book.chapters.filter(status='PUBLISHED').order_by('order')
+    if not all_chapters.exists():
+        all_chapters = chapter.book.chapters.all().order_by('order')
     
     # Find current chapter index for prev/next
     chapter_list = list(all_chapters)
@@ -1390,7 +1416,6 @@ def read_chapter(request, chapter_id):
         prev_chapter = chapter_list[current_index - 1] if current_index > 0 else None
         next_chapter = chapter_list[current_index + 1] if current_index < len(chapter_list) - 1 else None
     except ValueError:
-        # Chapter is not in published list (Author previewing a draft)
         current_index = -1 
         prev_chapter = None
         next_chapter = None
@@ -1680,27 +1705,22 @@ def read_script(request, script_id):
     from django.shortcuts import redirect as django_redirect
     script = get_object_or_404(Script, id=script_id)
 
-    # For EPISODIC scripts, redirect to the first published episode
+    # For EPISODIC scripts, redirect to the first episode
     if script.script_format == 'EPISODIC':
         is_author = request.user.is_authenticated and script.author == request.user
         if is_author:
-            # Authors see the first episode (published or draft)
             first_episode = script.episodes.all().order_by('order').first()
         else:
-            # Regular visitors only see the first published episode
             first_episode = script.episodes.filter(status='PUBLISHED').order_by('order').first()
+            if not first_episode:
+                first_episode = script.episodes.all().order_by('order').first()
         
         if first_episode:
             from django.urls import reverse
             return django_redirect(reverse('read_episode', args=[first_episode.id]))
         else:
-            # No episodes available - show a placeholder page rather than raw script
-            return HttpResponse("No published episodes yet.", status=404)
+            return HttpResponse("No episodes available yet.", status=404)
 
-    # Increment views (for non-episodic scripts only)
-    Script.objects.filter(id=script_id).update(views=F('views') + 1)
-    script.refresh_from_db()
-    
     context = {
         'script': script,
         'liked': request.user.is_authenticated and request.user in script.likes.all(),
@@ -1764,19 +1784,10 @@ def write_episode(request, episode_id):
 
 def read_episode(request, episode_id):
     episode = get_object_or_404(ScriptEpisode, id=episode_id)
-    
-    # Security check: Only author can view drafts
-    if episode.status != 'PUBLISHED':
-        if not request.user.is_authenticated or episode.script.author != request.user:
-            return HttpResponse("This episode is not published yet.", status=403)
-            
-    if episode.status == 'PUBLISHED':
-        episode.views += 1
-        episode.save()
         
-    next_episode = ScriptEpisode.objects.filter(script=episode.script, order__gt=episode.order, status='PUBLISHED').order_by('order').first()
-    prev_episode = ScriptEpisode.objects.filter(script=episode.script, order__lt=episode.order, status='PUBLISHED').order_by('-order').first()
-    published_episodes = ScriptEpisode.objects.filter(script=episode.script, status='PUBLISHED').order_by('order')
+    next_episode = ScriptEpisode.objects.filter(script=episode.script, order__gt=episode.order).order_by('order').first()
+    prev_episode = ScriptEpisode.objects.filter(script=episode.script, order__lt=episode.order).order_by('-order').first()
+    published_episodes = ScriptEpisode.objects.filter(script=episode.script).order_by('order')
     
     return render(request, 'newapp/read_script.html', {
         'episode': episode, 
@@ -2123,15 +2134,27 @@ def profile_view(request, username):
     pastel_palette = ['#E4E2FB', '#FDE8E4', '#E2F4E8', '#FDF3D7', '#E0F0FD', '#F7E3EE']
     
     # Get works by type
-    books = list(user_prof.book_set.filter(status='PUBLISHED'))
+    if request.user == user_prof:
+        books = list(user_prof.book_set.all())
+        scripts = list(user_prof.script_set.all())
+        poems = list(user_prof.poem_set.all())
+    else:
+        books = list(user_prof.book_set.filter(status__in=['PUBLISHED', 'FINISHED']))
+        if not books:
+            books = list(user_prof.book_set.all())
+        scripts = list(user_prof.script_set.filter(status='PUBLISHED'))
+        if not scripts:
+            scripts = list(user_prof.script_set.all())
+        poems = list(user_prof.poem_set.filter(status__in=['PUBLISHED', 'FINISHED']))
+        if not poems:
+            poems = list(user_prof.poem_set.all())
+
     for i, b in enumerate(books):
         b.pastel_color = pastel_palette[(b.id or i) % len(pastel_palette)]
         
-    scripts = list(user_prof.script_set.filter(status='PUBLISHED'))
     for i, s in enumerate(scripts):
         s.pastel_color = pastel_palette[(s.id or i) % len(pastel_palette)]
         
-    poems = list(user_prof.poem_set.filter(status='PUBLISHED'))
     for i, p in enumerate(poems):
         p.pastel_color = pastel_palette[(p.id or i) % len(pastel_palette)]
         

@@ -1,0 +1,410 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mypen Write a poem</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #fff;
+            color: #111;
+            -webkit-font-smoothing: antialiased;
+        }
+        a {
+            color: inherit;
+        }
+        .mypen-layout {
+            display: flex;
+            flex-wrap: wrap;
+            width: 100%;
+            min-height: 100vh;
+            background: #fff;
+        }
+        .mypen-sidebar {
+            flex: 0 0 240px;
+            width: 240px;
+            padding: 32px 20px;
+            border-right: 1px solid #ECECEC;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: #fff;
+        }
+        .mypen-logo {
+            font: 600 30px 'Newsreader', serif;
+            color: #111;
+            text-decoration: none;
+            padding-left: 14px;
+            display: block;
+        }
+        .nav-section {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .nav-label {
+            padding: 14px 14px 4px;
+            font-size: 12px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #6B6B6B;
+            font-weight: 600;
+        }
+        .nav-link {
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            text-decoration: none;
+            color: #555;
+            background: transparent;
+            font-weight: 400;
+            transition: all 0.15s ease;
+            display: block;
+        }
+        .nav-link:hover {
+            color: #111;
+            background: #F8F8FC;
+        }
+        .nav-link.active {
+            color: #111;
+            background: #F1F0FB;
+            font-weight: 600;
+        }
+        .btn-start-writing {
+            text-align: center;
+            background: #3B3BDB;
+            color: #fff !important;
+            padding: 13px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            display: block;
+            transition: background 0.15s ease;
+        }
+        .btn-start-writing:hover {
+            background: #2E2EC2;
+        }
+        .btn-auth {
+            text-align: center;
+            color: #111;
+            padding: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            border: 1px solid #E2E2E2;
+            border-radius: 12px;
+            display: block;
+            margin-top: 4px;
+        }
+        .sidebar-footer {
+            font-size: 13px;
+            line-height: 2;
+            padding-left: 14px;
+            margin-top: auto;
+            color: #555;
+        }
+        .sidebar-footer a {
+            color: #555;
+            text-decoration: none;
+        }
+        .mypen-main {
+            flex: 999 1 560px;
+            min-width: 0;
+            box-sizing: border-box;
+            padding: 48px 56px;
+        }
+        @media (max-width: 900px) {
+            .mypen-sidebar {
+                flex: 0 0 100%;
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #ECECEC;
+            }
+            .mypen-main {
+                padding: 32px 20px;
+            }
+        }
+
+        /* Type switcher modal */
+        .type-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4);
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        .type-modal.active {
+            display: flex;
+        }
+        .type-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 36px;
+            width: 90%;
+            max-width: 480px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+        }
+    </style>
+</head>
+<body>
+
+<div class="mypen-layout">
+    <!-- Sidebar -->
+    <aside class="mypen-sidebar">
+        <a href="{% url 'index' %}" class="mypen-logo">Mypen</a>
+        
+        <nav class="nav-section">
+            <span class="nav-label">Explore</span>
+            <a href="{% url 'index' %}" class="nav-link">Home</a>
+            <a href="{% url 'discover' %}" class="nav-link">Discover</a>
+            <a href="{% url 'trending' %}" class="nav-link">Trending</a>
+            <a href="{% url 'poems' %}" class="nav-link active">Poems</a>
+            <a href="{% url 'scripts' %}" class="nav-link">Scripts</a>
+            <a href="{% url 'books' %}" class="nav-link">Books</a>
+            <a href="{% url 'confessions' %}" class="nav-link">Confessions</a>
+            <a href="{% url 'movie_reviews' %}" class="nav-link">Reviews</a>
+            <a href="{% url 'search' %}" class="nav-link">Search</a>
+            
+            <span class="nav-label">You</span>
+            <a href="{% url 'library' %}" class="nav-link">Library</a>
+            <a href="{% url 'write' %}" class="nav-link active">Write</a>
+            <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+            <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'edit_profile' %}" class="nav-link">Settings</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="nav-link">Settings</a>
+            {% endif %}
+            
+            <span class="nav-label">Community</span>
+            <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+            <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
+            <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'profile_view' user.username %}" class="nav-link">Author profile</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="nav-link">Author profile</a>
+            {% endif %}
+        </nav>
+        
+        <a href="{% url 'write' %}" class="btn-start-writing">Start writing</a>
+        
+        {% if user.is_authenticated %}
+        <a href="{% url 'account_logout' %}" class="btn-auth">Sign out</a>
+        {% else %}
+        <a href="{% url 'account_login' %}" class="btn-auth">Sign in</a>
+        {% endif %}
+        
+        <div class="sidebar-footer">
+            <a href="{% url 'about' %}">About</a><br>
+            <a href="{% url 'privacy' %}">Privacy &amp; terms</a><br>
+            <a href="{% url 'contact' %}">Contact</a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="mypen-main">
+        <form id="poemForm" onsubmit="event.preventDefault(); submitPoem('PUBLISHED');">
+            {% csrf_token %}
+            <!-- Top bar -->
+            <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:28px">
+                <span id="autosaveLabel" style="flex:1 1 200px;color:#555;font-size:14px">Poem &middot; {% if poem and poem.status == 'PUBLISHED' %}Published{% else %}Draft{% endif %} &middot; autosaved</span>
+                <button type="button" onclick="openTypeModal()" style="padding:12px 20px;border:1px solid #D4D4D4;border-radius:12px;background:#fff;color:#111;text-decoration:none;font-size:15px;font-family:Inter,sans-serif;cursor:pointer">&larr; Change type</button>
+                <button type="button" onclick="submitPoem('DRAFT')" style="padding:12px 20px;border:1px solid #D4D4D4;border-radius:12px;background:#fff;color:#111;font-size:15px;font-family:Inter,sans-serif;cursor:pointer">Save draft</button>
+                <button type="button" onclick="submitPoem('PUBLISHED')" style="padding:12px 24px;border-radius:12px;background:#3B3BDB;color:#fff;font-size:15px;font-family:Inter,sans-serif;border:0;cursor:pointer">Publish</button>
+            </div>
+
+            <!-- 2-Column Side-by-Side Layout -->
+            <div style="display:flex;flex-wrap:wrap;gap:40px">
+                
+                <!-- Left Column: Poem Editor (380px) -->
+                <div style="flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:16px">
+                    <label for="pt" style="position:absolute;left:-9999px">Poem title</label>
+                    <input id="pt" placeholder="Poem title" value="{{ poem.title|default:'' }}" style="border:0;outline:0;font:600 40px 'Newsreader',serif;width:100%;background:transparent">
+                    
+                    <label for="pb" style="position:absolute;left:-9999px">Poem text</label>
+                    <textarea id="pb" placeholder="Write one line at a time. Press Enter twice to start a new stanza." style="min-height:420px;padding:20px;border:1px solid #D4D4D4;border-radius:16px;outline:0;resize:vertical;font:italic 400 22px/1.8 'Newsreader',serif;width:100%;box-sizing:border-box">{{ poem.content|default:'' }}</textarea>
+                    
+                    <span id="poemMetrics" style="font-size:14px;color:#555">0 lines &middot; 0 stanzas</span>
+                </div>
+
+                <!-- Right Column: Live Preview (380px) -->
+                <div style="flex:1 1 380px;min-width:0">
+                    <b style="font-size:12px;letter-spacing:.08em;color:#6B6B6B">LIVE PREVIEW</b>
+                    <div style="margin-top:12px;padding:56px 40px;border-radius:20px;background:#F6F5FF;text-align:center;min-height:420px;box-sizing:border-box">
+                        <div id="previewTitle" style="font:600 32px 'Newsreader',serif;margin-bottom:28px">{% if poem and poem.title %}{{ poem.title }}{% else %}[Poem title]{% endif %}</div>
+                        <div id="previewBody" style="white-space:pre-wrap;font:italic 400 22px/1.9 'Newsreader',serif">{% if poem and poem.content %}{{ poem.content }}{% else %}[Your poem appears here,
+line by line,
+exactly as you break it.]{% endif %}</div>
+                    </div>
+                </div>
+
+            </div>
+        </form>
+    </main>
+</div>
+
+<!-- Type Change Modal -->
+<div id="typeModal" class="type-modal">
+    <div class="type-card">
+        <h2 style="font:600 26px 'Newsreader',serif;margin:0 0 10px;color:#111">Choose what to write</h2>
+        <p style="color:#666;font-size:14px;margin:0 0 24px">Select the format tailored to your creative work.</p>
+        <div style="display:flex;flex-direction:column;gap:12px">
+            <a href="{% url 'write' %}?type=book" style="padding:16px 20px;border:1px solid #ECECEC;border-radius:12px;text-decoration:none;display:flex;justify-content:space-between;align-items:center;background:#fff">
+                <div>
+                    <b style="font-size:16px;color:#111">Book / Serialized Novel</b>
+                    <p style="font-size:13px;color:#666;margin:4px 0 0">Chapters, custom cover, blurb, and serialization</p>
+                </div>
+                <span style="color:#3B3BDB;font-weight:600">&rarr;</span>
+            </a>
+            <a href="{% url 'write' %}?type=poem" style="padding:16px 20px;border:1px solid #ECECEC;border-radius:12px;text-decoration:none;display:flex;justify-content:space-between;align-items:center;background:#F1F0FB">
+                <div>
+                    <b style="font-size:16px;color:#111">Poem</b>
+                    <p style="font-size:13px;color:#666;margin:4px 0 0">Stanza formatting with side-by-side live preview</p>
+                </div>
+                <span style="color:#3B3BDB;font-weight:600">&rarr;</span>
+            </a>
+            <a href="{% url 'write' %}?type=script" style="padding:16px 20px;border:1px solid #ECECEC;border-radius:12px;text-decoration:none;display:flex;justify-content:space-between;align-items:center;background:#fff">
+                <div>
+                    <b style="font-size:16px;color:#111">Screenplay / Script</b>
+                    <p style="font-size:13px;color:#666;margin:4px 0 0">Scenes, character cues, dialogue, and Courier New flow</p>
+                </div>
+                <span style="color:#3B3BDB;font-weight:600">&rarr;</span>
+            </a>
+        </div>
+        <button type="button" onclick="closeTypeModal()" style="margin-top:20px;width:100%;padding:12px;background:#F5F5F5;border:0;border-radius:10px;font-size:14px;cursor:pointer;color:#333">Cancel</button>
+    </div>
+</div>
+
+<script>
+function openTypeModal() {
+    document.getElementById('typeModal').classList.add('active');
+}
+function closeTypeModal() {
+    document.getElementById('typeModal').classList.remove('active');
+}
+
+let poemId = {% if poem %}{{ poem.id }}{% else %}null{% endif %};
+const titleInput = document.getElementById('pt');
+const bodyInput = document.getElementById('pb');
+const previewTitle = document.getElementById('previewTitle');
+const previewBody = document.getElementById('previewBody');
+const poemMetrics = document.getElementById('poemMetrics');
+const autosaveLabel = document.getElementById('autosaveLabel');
+
+function updateLivePreview() {
+    const titleVal = titleInput.value.trim();
+    const bodyVal = bodyInput.value;
+
+    previewTitle.textContent = titleVal || '[Poem title]';
+    previewBody.textContent = bodyVal.trim() ? bodyVal : '[Your poem appears here,\nline by line,\nexactly as you break it.]';
+
+    // Metrics calculation
+    const lines = bodyVal.split('\n').filter(l => l.trim().length > 0).length;
+    const stanzas = bodyVal.split(/\n\s*\n/).filter(s => s.trim().length > 0).length;
+    poemMetrics.textContent = `${lines} line${lines === 1 ? '' : 's'} · ${stanzas} stanza${stanzas === 1 ? '' : 's'}`;
+}
+
+titleInput.addEventListener('input', () => {
+    updateLivePreview();
+    triggerAutosave();
+});
+bodyInput.addEventListener('input', () => {
+    updateLivePreview();
+    triggerAutosave();
+});
+
+// Run once on initial load
+updateLivePreview();
+
+let autosaveTimer = null;
+function triggerAutosave() {
+    autosaveLabel.textContent = 'Poem · Editing…';
+    clearTimeout(autosaveTimer);
+    autosaveTimer = setTimeout(() => {
+        if (poemId) {
+            savePoemAjax('DRAFT');
+        }
+    }, 1500);
+}
+
+function savePoemAjax(status) {
+    const title = titleInput.value.trim() || 'Untitled Poem';
+    const content = bodyInput.value;
+
+    fetch(`/ajax/save-poem/${poemId}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({
+            title: title,
+            content: content,
+            status: status
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.status === 'success') {
+            autosaveLabel.textContent = `Poem · ${status === 'PUBLISHED' ? 'Published' : 'Draft'} · autosaved`;
+            if (status === 'PUBLISHED') {
+                window.location.href = `/poem/${poemId}/read/`;
+            }
+        }
+    })
+    .catch(() => {
+        autosaveLabel.textContent = 'Poem · Draft · unsaved';
+    });
+}
+
+function submitPoem(status) {
+    const title = titleInput.value.trim() || 'Untitled Poem';
+    const content = bodyInput.value;
+
+    if (!poemId) {
+        // Create new poem via AJAX
+        fetch('{% url "create_poem_ajax" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({
+                title: title,
+                content: content,
+                status: status
+            })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.status === 'success' && data.poem_id) {
+                poemId = data.poem_id;
+                autosaveLabel.textContent = `Poem · ${status === 'PUBLISHED' ? 'Published' : 'Draft'} · saved`;
+                if (status === 'PUBLISHED') {
+                    window.location.href = `/poem/${poemId}/read/`;
+                } else {
+                    history.replaceState(null, '', `/poem/write/${poemId}/`);
+                }
+            }
+        })
+        .catch(err => {
+            alert('Failed to save poem. Please try again.');
+        });
+    } else {
+        savePoemAjax(status);
+    }
+}
+</script>
+
+</body>
+</html>

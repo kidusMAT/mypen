@@ -1,0 +1,641 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mypen Write a script</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #fff;
+            color: #111;
+            -webkit-font-smoothing: antialiased;
+        }
+        a {
+            color: inherit;
+        }
+        .mypen-layout {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+            background: #fff;
+        }
+        .mypen-sidebar {
+            flex: 0 0 240px;
+            width: 240px;
+            min-width: 240px;
+            padding: 32px 20px;
+            border-right: 1px solid #ECECEC;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: #fff;
+        }
+        .mypen-logo {
+            font: 600 30px 'Newsreader', serif;
+            color: #111;
+            text-decoration: none;
+            padding-left: 14px;
+            display: block;
+        }
+        .nav-section {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .nav-label {
+            padding: 14px 14px 4px;
+            font-size: 12px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #6B6B6B;
+            font-weight: 600;
+        }
+        .nav-link {
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            text-decoration: none;
+            color: #555;
+            background: transparent;
+            font-weight: 400;
+            transition: all 0.15s ease;
+            display: block;
+        }
+        .nav-link:hover {
+            color: #111;
+            background: #F8F8FC;
+        }
+        .nav-link.active {
+            color: #111;
+            background: #F1F0FB;
+            font-weight: 600;
+        }
+        .btn-start-writing {
+            text-align: center;
+            background: #3B3BDB;
+            color: #fff !important;
+            padding: 13px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            display: block;
+            transition: background 0.15s ease;
+        }
+        .btn-start-writing:hover {
+            background: #2E2EC2;
+        }
+        .btn-auth {
+            text-align: center;
+            color: #111;
+            padding: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            border: 1px solid #E2E2E2;
+            border-radius: 12px;
+            display: block;
+            margin-top: 4px;
+        }
+        .sidebar-footer {
+            font-size: 13px;
+            line-height: 2;
+            padding-left: 14px;
+            margin-top: auto;
+            color: #555;
+        }
+        .sidebar-footer a {
+            color: #555;
+            text-decoration: none;
+        }
+        .mypen-main {
+            flex: 1 1 auto;
+            min-width: 0;
+            box-sizing: border-box;
+            padding: 36px 40px;
+        }
+        .editor-columns {
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+            gap: 24px !important;
+            align-items: flex-start !important;
+            width: 100% !important;
+        }
+        .scenes-col {
+            flex: 0 0 150px !important;
+            width: 150px !important;
+            min-width: 130px !important;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .script-editor-col {
+            flex: 1 1 auto !important;
+            min-width: 320px !important;
+        }
+        .script-details-col {
+            flex: 0 0 260px !important;
+            width: 260px !important;
+            min-width: 240px !important;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 24px;
+            border: 1px solid #ECECEC;
+            border-radius: 16px;
+            background: #fff;
+            box-sizing: border-box;
+        }
+        @media (max-width: 768px) {
+            .mypen-layout {
+                flex-direction: column;
+            }
+            .mypen-sidebar {
+                flex: 0 0 100%;
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #ECECEC;
+            }
+            .mypen-main {
+                padding: 24px 16px;
+            }
+            .editor-columns {
+                flex-direction: column !important;
+            }
+            .scenes-col, .script-editor-col, .script-details-col {
+                width: 100% !important;
+                flex: 0 0 100% !important;
+            }
+        }
+
+        /* Screenplay Typography Classes */
+        .sc-line-scene {
+            font-weight: 700;
+            text-transform: uppercase;
+            margin: 0 0 14px 0;
+        }
+        .sc-line-action {
+            margin: 0 0 14px 0;
+        }
+        .sc-line-character {
+            text-align: center;
+            text-transform: uppercase;
+            margin: 14px 0 0 0;
+            font-weight: 600;
+        }
+        .sc-line-dialogue {
+            width: 65%;
+            margin: 0 auto 14px auto;
+            text-align: center;
+        }
+        .sc-line-transition {
+            text-align: right;
+            text-transform: uppercase;
+            margin: 0 0 14px 0;
+            font-weight: 600;
+        }
+
+        /* Type switcher modal */
+        .type-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.4);
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        .type-modal.active {
+            display: flex;
+        }
+        .type-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 36px;
+            width: 90%;
+            max-width: 480px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+        }
+    </style>
+</head>
+<body>
+
+<div class="mypen-layout">
+    <!-- Sidebar -->
+    <aside class="mypen-sidebar">
+        <a href="{% url 'index' %}" class="mypen-logo">Mypen</a>
+        
+        <nav class="nav-section">
+            <span class="nav-label">Explore</span>
+            <a href="{% url 'index' %}" class="nav-link">Home</a>
+            <a href="{% url 'discover' %}" class="nav-link">Discover</a>
+            <a href="{% url 'trending' %}" class="nav-link">Trending</a>
+            <a href="{% url 'poems' %}" class="nav-link">Poems</a>
+            <a href="{% url 'scripts' %}" class="nav-link active">Scripts</a>
+            <a href="{% url 'books' %}" class="nav-link">Books</a>
+            <a href="{% url 'confessions' %}" class="nav-link">Confessions</a>
+            <a href="{% url 'movie_reviews' %}" class="nav-link">Reviews</a>
+            <a href="{% url 'search' %}" class="nav-link">Search</a>
+            
+            <span class="nav-label">You</span>
+            <a href="{% url 'library' %}" class="nav-link">Library</a>
+            <a href="{% url 'write' %}" class="nav-link active">Write</a>
+            <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+            <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'edit_profile' %}" class="nav-link">Settings</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="nav-link">Settings</a>
+            {% endif %}
+            
+            <span class="nav-label">Community</span>
+            <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+            <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
+            <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'profile_view' user.username %}" class="nav-link">Author profile</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="nav-link">Author profile</a>
+            {% endif %}
+        </nav>
+        
+        <a href="{% url 'write' %}" class="btn-start-writing">Start writing</a>
+        
+        {% if user.is_authenticated %}
+        <a href="{% url 'account_logout' %}" class="btn-auth">Sign out</a>
+        {% else %}
+        <a href="{% url 'account_login' %}" class="btn-auth">Sign in</a>
+        {% endif %}
+        
+        <div class="sidebar-footer">
+            <a href="{% url 'about' %}">About</a><br>
+            <a href="{% url 'privacy' %}">Privacy &amp; terms</a><br>
+            <a href="{% url 'contact' %}">Contact</a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="mypen-main">
+        <form id="scriptForm" onsubmit="event.preventDefault(); submitScript('PUBLISHED');">
+            {% csrf_token %}
+            <!-- Top bar -->
+            <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:28px">
+                <span id="autosaveLabel" style="flex:1 1 200px;color:#555;font-size:14px">Script &middot; {% if script and script.status == 'PUBLISHED' %}Published{% else %}Draft{% endif %} &middot; autosaved</span>
+                <button type="button" onclick="openTypeModal()" style="padding:12px 20px;border:1px solid #D4D4D4;border-radius:12px;background:#fff;color:#111;text-decoration:none;font-size:15px;font-family:Inter,sans-serif;cursor:pointer">&larr; Change type</button>
+                <button type="button" onclick="submitScript('DRAFT')" style="padding:12px 20px;border:1px solid #D4D4D4;border-radius:12px;background:#fff;color:#111;font-size:15px;font-family:Inter,sans-serif;cursor:pointer">Save draft</button>
+                <button type="button" onclick="submitScript('PUBLISHED')" style="padding:12px 24px;border-radius:12px;background:#3B3BDB;color:#fff;font-size:15px;font-family:Inter,sans-serif;border:0;cursor:pointer">Publish</button>
+            </div>
+
+            <!-- 3-Column Screenplay Layout -->
+            <div class="editor-columns">
+                
+                <!-- Left Column: Scenes (150px) -->
+                <div class="scenes-col">
+                    <b style="font-size:12px;letter-spacing:.08em;color:#6B6B6B;margin-bottom:6px">SCENES</b>
+                    <div id="scenesList" style="display:flex;flex-direction:column;gap:6px">
+                        <div class="scene-tab active" style="padding:12px 14px;border-radius:10px;font-size:14px;background:#F1F0FB;color:#3B3BDB;font-weight:600;cursor:pointer">Scene 1</div>
+                    </div>
+                    <button type="button" onclick="addNewScene()" style="padding:12px 14px;color:#3B3BDB;background:transparent;border:0;text-align:left;font-size:14px;cursor:pointer;font-weight:500">+ Add scene</button>
+                </div>
+
+                <!-- Middle Column: Script Editor -->
+                <div class="script-editor-col">
+                    <!-- Element type buttons -->
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px" id="typeButtonsContainer">
+                        <button type="button" class="elem-type-btn" data-type="scene" onclick="pickType('scene')" style="padding:10px 14px;min-height:40px;border:1px solid #111;border-radius:10px;background:#111;color:#fff;font:400 14px Inter,sans-serif;cursor:pointer">Scene heading</button>
+                        <button type="button" class="elem-type-btn" data-type="action" onclick="pickType('action')" style="padding:10px 14px;min-height:40px;border:1px solid #D4D4D4;border-radius:10px;background:#fff;color:#111;font:400 14px Inter,sans-serif;cursor:pointer">Action</button>
+                        <button type="button" class="elem-type-btn" data-type="character" onclick="pickType('character')" style="padding:10px 14px;min-height:40px;border:1px solid #D4D4D4;border-radius:10px;background:#fff;color:#111;font:400 14px Inter,sans-serif;cursor:pointer">Character</button>
+                        <button type="button" class="elem-type-btn" data-type="dialogue" onclick="pickType('dialogue')" style="padding:10px 14px;min-height:40px;border:1px solid #D4D4D4;border-radius:10px;background:#fff;color:#111;font:400 14px Inter,sans-serif;cursor:pointer">Dialogue</button>
+                        <button type="button" class="elem-type-btn" data-type="transition" onclick="pickType('transition')" style="padding:10px 14px;min-height:40px;border:1px solid #D4D4D4;border-radius:10px;background:#fff;color:#111;font:400 14px Inter,sans-serif;cursor:pointer">Transition</button>
+                    </div>
+
+                    <!-- Screenplay Page Canvas -->
+                    <div id="screenplayCanvas" style="padding:48px 56px;border:1px solid #ECECEC;border-radius:8px;font:400 16px/1.6 'Courier New',monospace;color:#111;min-height:560px;background:#fff;box-sizing:border-box">
+                    </div>
+
+                    <!-- Line input -->
+                    <label for="nl" style="position:absolute;left:-9999px">New line</label>
+                    <div style="display:flex;gap:12px;margin-top:16px;align-items:flex-start">
+                        <textarea id="nl" placeholder="Type a scene heading line…" style="flex:1;min-height:70px;padding:12px;border:1px solid #D4D4D4;border-radius:10px;font:400 15px 'Courier New',monospace;outline:0;box-sizing:border-box"></textarea>
+                        <button type="button" onclick="addLine()" style="background:#3B3BDB;color:#fff;padding:14px 22px;border-radius:10px;border:0;font:400 15px Inter,sans-serif;cursor:pointer;white-space:nowrap">Add line</button>
+                    </div>
+                    <p style="margin:12px 0 0;font-size:14px;color:#555">Next line type: <b id="nextTypeNote">Action</b>. It switches on its own after you add a line, like real screenwriting software.</p>
+                </div>
+
+                <!-- Right Column: Script Details (260px) -->
+                <div class="script-details-col">
+                    <b style="font:600 20px 'Newsreader',serif;color:#111">Script details</b>
+                    <label for="st" style="display:flex;flex-direction:column;gap:6px;font-size:14px;color:#333">
+                        Title
+                        <input id="st" style="padding:12px;border:1px solid #D4D4D4;border-radius:10px;font:400 15px Inter,sans-serif" value="{{ script.title|default:'' }}">
+                    </label>
+                    <label for="lg" style="display:flex;flex-direction:column;gap:6px;font-size:14px;color:#333">
+                        Logline
+                        <textarea id="lg" placeholder="One sentence about your story" style="min-height:90px;padding:12px;border:1px solid #D4D4D4;border-radius:10px;font:400 15px Inter,sans-serif;resize:vertical">{{ script.description|default:'' }}</textarea>
+                    </label>
+                    <span id="lineCountLabel" style="font-size:14px;color:#555">0 lines so far</span>
+                </div>
+
+            </div>
+        </form>
+    </main>
+</div>
+
+<!-- Type Change Modal -->
+<div id="typeModal" class="type-modal">
+    <div class="type-card">
+        <h2 style="font:600 26px 'Newsreader',serif;margin:0 0 10px;color:#111">Choose what to write</h2>
+        <p style="color:#666;font-size:14px;margin:0 0 24px">Select the format tailored to your creative work.</p>
+        <div style="display:flex;flex-direction:column;gap:12px">
+            <a href="{% url 'write' %}?type=book" style="padding:16px 20px;border:1px solid #ECECEC;border-radius:12px;text-decoration:none;display:flex;justify-content:space-between;align-items:center;background:#fff">
+                <div>
+                    <b style="font-size:16px;color:#111">Book / Serialized Novel</b>
+                    <p style="font-size:13px;color:#666;margin:4px 0 0">Chapters, custom cover, blurb, and serialization</p>
+                </div>
+                <span style="color:#3B3BDB;font-weight:600">&rarr;</span>
+            </a>
+            <a href="{% url 'write' %}?type=poem" style="padding:16px 20px;border:1px solid #ECECEC;border-radius:12px;text-decoration:none;display:flex;justify-content:space-between;align-items:center;background:#fff">
+                <div>
+                    <b style="font-size:16px;color:#111">Poem</b>
+                    <p style="font-size:13px;color:#666;margin:4px 0 0">Stanza formatting with side-by-side live preview</p>
+                </div>
+                <span style="color:#3B3BDB;font-weight:600">&rarr;</span>
+            </a>
+            <a href="{% url 'write' %}?type=script" style="padding:16px 20px;border:1px solid #ECECEC;border-radius:12px;text-decoration:none;display:flex;justify-content:space-between;align-items:center;background:#F1F0FB">
+                <div>
+                    <b style="font-size:16px;color:#111">Screenplay / Script</b>
+                    <p style="font-size:13px;color:#666;margin:4px 0 0">Scenes, character cues, dialogue, and Courier New flow</p>
+                </div>
+                <span style="color:#3B3BDB;font-weight:600">&rarr;</span>
+            </a>
+        </div>
+        <button type="button" onclick="closeTypeModal()" style="margin-top:20px;width:100%;padding:12px;background:#F5F5F5;border:0;border-radius:10px;font-size:14px;cursor:pointer;color:#333">Cancel</button>
+    </div>
+</div>
+
+<script>
+function openTypeModal() {
+    document.getElementById('typeModal').classList.add('active');
+}
+function closeTypeModal() {
+    document.getElementById('typeModal').classList.remove('active');
+}
+
+let scriptId = {% if script %}{{ script.id }}{% else %}null{% endif %};
+let episodeId = {% if episode %}{{ episode.id }}{% else %}null{% endif %};
+const titleInput = document.getElementById('st');
+const loglineInput = document.getElementById('lg');
+const nlTextarea = document.getElementById('nl');
+const screenplayCanvas = document.getElementById('screenplayCanvas');
+const lineCountLabel = document.getElementById('lineCountLabel');
+const nextTypeNote = document.getElementById('nextTypeNote');
+const autosaveLabel = document.getElementById('autosaveLabel');
+
+let curType = "scene";
+const names = {
+    scene: "Scene heading",
+    action: "Action",
+    character: "Character",
+    dialogue: "Dialogue",
+    transition: "Transition"
+};
+const nextTypeMap = {
+    scene: "action",
+    action: "character",
+    character: "dialogue",
+    dialogue: "character",
+    transition: "scene"
+};
+
+let lines = [
+    { type: "scene", text: "INT. [LOCATION] – DAY" },
+    { type: "action", text: "[Action line describing the scene.]" },
+    { type: "character", text: "[CHARACTER]" },
+    { type: "dialogue", text: "[Dialogue goes here.]" }
+];
+{% if episode and episode.content %}
+try {
+    const rawVal = `{{ episode.content|escapejs }}`;
+    const parsed = JSON.parse(rawVal);
+    if (Array.isArray(parsed) && parsed.length > 0) lines = parsed;
+} catch(e) {
+    const div = document.createElement('div');
+    div.innerHTML = `{{ episode.content|escapejs }}`;
+    const cleanText = (div.textContent || div.innerText || '').trim();
+    if (cleanText) {
+        lines = [
+            { type: "scene", text: "INT. [LOCATION] – DAY" },
+            { type: "action", text: cleanText }
+        ];
+    }
+}
+{% elif script and script.content %}
+try {
+    const rawVal = `{{ script.content|escapejs }}`;
+    const parsed = JSON.parse(rawVal);
+    if (Array.isArray(parsed) && parsed.length > 0) lines = parsed;
+} catch(e) {
+    const div = document.createElement('div');
+    div.innerHTML = `{{ script.content|escapejs }}`;
+    const cleanText = (div.textContent || div.innerText || '').trim();
+    if (cleanText) {
+        lines = [
+            { type: "scene", text: "INT. [LOCATION] – DAY" },
+            { type: "action", text: cleanText }
+        ];
+    }
+}
+{% endif %}
+
+function renderScreenplay() {
+    screenplayCanvas.innerHTML = '';
+    lines.forEach((l, idx) => {
+        const p = document.createElement('p');
+        p.className = `sc-line-${l.type}`;
+        p.textContent = l.text;
+        screenplayCanvas.appendChild(p);
+    });
+    lineCountLabel.textContent = `${lines.length} lines so far`;
+}
+
+function pickType(typeKey) {
+    curType = typeKey;
+    document.querySelectorAll('.elem-type-btn').forEach(btn => {
+        if (btn.getAttribute('data-type') === typeKey) {
+            btn.style.background = '#111';
+            btn.style.color = '#fff';
+            btn.style.borderColor = '#111';
+        } else {
+            btn.style.background = '#fff';
+            btn.style.color = '#111';
+            btn.style.borderColor = '#D4D4D4';
+        }
+    });
+    nlTextarea.placeholder = `Type a ${names[typeKey].toLowerCase()} line…`;
+    const nextT = nextTypeMap[typeKey];
+    nextTypeNote.textContent = names[nextT];
+}
+
+function addLine() {
+    const text = nlTextarea.value.trim();
+    if (!text) return;
+    lines.push({ type: curType, text: text });
+    nlTextarea.value = '';
+    
+    // Switch to next natural type
+    const nextT = nextTypeMap[curType];
+    pickType(nextT);
+    renderScreenplay();
+    triggerAutosave();
+}
+
+nlTextarea.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        addLine();
+    }
+});
+
+let sceneCount = 1;
+function addNewScene() {
+    sceneCount++;
+    const scenesList = document.getElementById('scenesList');
+    const div = document.createElement('div');
+    div.className = 'scene-tab';
+    div.style.cssText = 'padding:12px 14px;border-radius:10px;font-size:14px;color:#111;cursor:pointer;';
+    div.textContent = `Scene ${sceneCount}`;
+    scenesList.appendChild(div);
+
+    lines.push({ type: 'scene', text: `INT. SCENE ${sceneCount} – DAY` });
+    renderScreenplay();
+    pickType('action');
+    triggerAutosave();
+}
+
+renderScreenplay();
+pickType('scene');
+
+let autosaveTimer = null;
+function triggerAutosave() {
+    autosaveLabel.textContent = 'Script · Editing…';
+    clearTimeout(autosaveTimer);
+    autosaveTimer = setTimeout(() => {
+        if (scriptId) {
+            saveScriptAjax('DRAFT');
+        }
+    }, 1500);
+}
+
+titleInput.addEventListener('input', triggerAutosave);
+loglineInput.addEventListener('input', triggerAutosave);
+
+function saveScriptAjax(status) {
+    const title = titleInput.value.trim() || (episodeId ? 'Untitled Episode' : 'Untitled Script');
+    const logline = loglineInput.value.trim();
+    const content = JSON.stringify(lines);
+
+    if (episodeId) {
+        fetch(`/ajax/save-episode/${episodeId}/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({
+                title: title,
+                content: content,
+                status: status
+            })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.status === 'success') {
+                autosaveLabel.textContent = `Episode · ${status === 'PUBLISHED' ? 'Published' : 'Draft'} · autosaved`;
+                if (status === 'PUBLISHED') {
+                    window.location.href = `/episode/read/${episodeId}/`;
+                }
+            }
+        })
+        .catch(() => {
+            autosaveLabel.textContent = 'Episode · Draft · unsaved';
+        });
+        return;
+    }
+
+    fetch(`/ajax/save-script/${scriptId}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({
+            title: title,
+            description: logline,
+            content: content,
+            status: status
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.status === 'success') {
+            autosaveLabel.textContent = `Script · ${status === 'PUBLISHED' ? 'Published' : 'Draft'} · autosaved`;
+            if (status === 'PUBLISHED') {
+                window.location.href = `/script/${scriptId}/read/`;
+            }
+        }
+    })
+    .catch(() => {
+        autosaveLabel.textContent = 'Script · Draft · unsaved';
+    });
+}
+
+function submitScript(status) {
+    const title = titleInput.value.trim() || 'Untitled Script';
+    const logline = loglineInput.value.trim();
+    const content = JSON.stringify(lines);
+
+    if (!scriptId) {
+        fetch('{% url "create_script_ajax" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({
+                title: title,
+                description: logline,
+                content: content,
+                status: status,
+                script_format: 'FEATURE_FILM'
+            })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.status === 'success' && data.script_id) {
+                scriptId = data.script_id;
+                autosaveLabel.textContent = `Script · ${status === 'PUBLISHED' ? 'Published' : 'Draft'} · saved`;
+                if (status === 'PUBLISHED') {
+                    window.location.href = `/script/${scriptId}/read/`;
+                } else {
+                    history.replaceState(null, '', `/script/write/${scriptId}/`);
+                }
+            }
+        })
+        .catch(err => {
+            alert('Failed to save script. Please try again.');
+        });
+    } else {
+        saveScriptAjax(status);
+    }
+}
+</script>
+
+</body>
+</html>

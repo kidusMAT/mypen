@@ -1,0 +1,296 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mypen Write</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #fff;
+            color: #111;
+            -webkit-font-smoothing: antialiased;
+        }
+        a {
+            color: inherit;
+        }
+        .mypen-layout {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+            background: #fff;
+        }
+        .mypen-sidebar {
+            flex: 0 0 240px;
+            width: 240px;
+            min-width: 240px;
+            padding: 32px 20px;
+            border-right: 1px solid #ECECEC;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: #fff;
+        }
+        .mypen-logo {
+            font: 600 30px 'Newsreader', serif;
+            color: #111;
+            text-decoration: none;
+            padding-left: 14px;
+            display: block;
+        }
+        .nav-section {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .nav-label {
+            padding: 14px 14px 4px;
+            font-size: 12px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #6B6B6B;
+            font-weight: 600;
+        }
+        .nav-link {
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            text-decoration: none;
+            color: #555;
+            background: transparent;
+            font-weight: 400;
+            transition: all 0.15s ease;
+            display: block;
+        }
+        .nav-link:hover {
+            color: #111;
+            background: #F8F8FC;
+        }
+        .nav-link.active {
+            color: #111;
+            background: #F1F0FB;
+            font-weight: 600;
+        }
+        .btn-start-writing {
+            text-align: center;
+            background: #3B3BDB;
+            color: #fff !important;
+            padding: 13px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            display: block;
+            transition: background 0.15s ease;
+        }
+        .btn-start-writing:hover {
+            background: #2E2EC2;
+        }
+        .btn-auth {
+            text-align: center;
+            color: #111;
+            padding: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            border: 1px solid #E2E2E2;
+            border-radius: 12px;
+            display: block;
+            margin-top: 4px;
+        }
+        .sidebar-footer {
+            font-size: 13px;
+            line-height: 2;
+            padding-left: 14px;
+            margin-top: auto;
+            color: #555;
+        }
+        .sidebar-footer a {
+            color: #555;
+            text-decoration: none;
+        }
+        .mypen-main {
+            flex: 1 1 auto;
+            min-width: 0;
+            box-sizing: border-box;
+            padding: 48px 56px;
+        }
+        .type-cards-grid {
+            display: grid !important;
+            grid-template-columns: repeat(2, 1fr) !important;
+            gap: 24px !important;
+            width: 100% !important;
+        }
+        .type-card {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 14px !important;
+            padding: 28px !important;
+            border-radius: 20px !important;
+            text-decoration: none !important;
+            color: #111 !important;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-sizing: border-box !important;
+            min-width: 0 !important;
+        }
+        .type-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.06);
+        }
+        .type-card-full {
+            grid-column: 1 / -1 !important;
+        }
+        @media (max-width: 768px) {
+            .type-cards-grid {
+                grid-template-columns: 1fr !important;
+            }
+            .type-card-full {
+                grid-column: 1 !important;
+            }
+        }
+        .draft-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 24px;
+            padding: 18px 0;
+            border-bottom: 1px solid #ECECEC;
+            text-decoration: none;
+            color: #111;
+            transition: background 0.15s ease;
+        }
+        .draft-row:hover {
+            opacity: 0.85;
+        }
+    </style>
+</head>
+<body>
+
+<div class="mypen-layout">
+    <!-- Sidebar -->
+    <aside class="mypen-sidebar">
+        <a href="{% url 'index' %}" class="mypen-logo">Mypen</a>
+        
+        <nav class="nav-section">
+            <span class="nav-label">Explore</span>
+            <a href="{% url 'index' %}" class="nav-link">Home</a>
+            <a href="{% url 'discover' %}" class="nav-link">Discover</a>
+            <a href="{% url 'trending' %}" class="nav-link">Trending</a>
+            <a href="{% url 'poems' %}" class="nav-link">Poems</a>
+            <a href="{% url 'scripts' %}" class="nav-link">Scripts</a>
+            <a href="{% url 'books' %}" class="nav-link">Books</a>
+            <a href="{% url 'confessions' %}" class="nav-link">Confessions</a>
+            <a href="{% url 'movie_reviews' %}" class="nav-link">Reviews</a>
+            <a href="{% url 'search' %}" class="nav-link">Search</a>
+            
+            <span class="nav-label">You</span>
+            <a href="{% url 'library' %}" class="nav-link">Library</a>
+            <a href="{% url 'write' %}" class="nav-link active">Write</a>
+            <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+            <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'edit_profile' %}" class="nav-link">Settings</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="nav-link">Settings</a>
+            {% endif %}
+            
+            <span class="nav-label">Community</span>
+            <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+            <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
+            <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'profile_view' user.username %}" class="nav-link">Author profile</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="nav-link">Author profile</a>
+            {% endif %}
+        </nav>
+        
+        <a href="{% url 'write' %}" class="btn-start-writing">Start writing</a>
+        
+        {% if user.is_authenticated %}
+        <a href="{% url 'account_logout' %}" class="btn-auth">Sign out</a>
+        {% else %}
+        <a href="{% url 'account_login' %}" class="btn-auth">Sign in</a>
+        {% endif %}
+        
+        <div class="sidebar-footer">
+            <a href="{% url 'about' %}">About</a><br>
+            <a href="{% url 'privacy' %}">Privacy &amp; terms</a><br>
+            <a href="{% url 'contact' %}">Contact</a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="mypen-main">
+        <h1 style="margin:0 0 6px;font:600 44px 'Newsreader',serif;color:#111">What are you writing?</h1>
+        <p style="margin:0 0 32px;color:#555;font-size:16px">Pick a type. Each one opens an editor made for it.</p>
+        
+        <!-- Choice Cards: 2 in row 1, 3rd in row 2 -->
+        <div class="type-cards-grid">
+            <!-- Book Card (Row 1, Left) -->
+            <a href="{% url 'write' %}?type=book" class="type-card" style="background:#E4E2FB">
+                <div style="height:170px;display:flex;align-items:center;justify-content:center">
+                    <div style="width:110px;height:165px;box-sizing:border-box;padding:12px;border-radius:4px 10px 10px 4px;background:#FFFFFF;display:flex;align-items:flex-end;font:600 20px/1.15 'Newsreader',serif;color:#111;box-shadow:0 4px 12px rgba(0,0,0,0.06)">
+                        [Title]
+                    </div>
+                </div>
+                <b style="font:600 28px 'Newsreader',serif;color:#111">Book or story</b>
+                <span style="font-size:15px;line-height:1.5;color:#333">Chapters, a cover and a short blurb. Best for novels and serials.</span>
+                <span style="font-size:14px;font-weight:600;color:#3B3BDB">Start writing &rarr;</span>
+            </a>
+
+            <!-- Poem Card (Row 1, Right) -->
+            <a href="{% url 'write' %}?type=poem" class="type-card" style="background:#FFE7D6">
+                <div style="height:170px;display:flex;align-items:center;justify-content:center">
+                    <div style="text-align:center;font:italic 400 20px/1.7 'Newsreader',serif;color:#111">
+                        [Short line one]<br>[Short line two]<br><br>[New stanza]
+                    </div>
+                </div>
+                <b style="font:600 28px 'Newsreader',serif;color:#111">Poem</b>
+                <span style="font-size:15px;line-height:1.5;color:#333">Short lines and stanzas, shown exactly the way you break them.</span>
+                <span style="font-size:14px;font-weight:600;color:#3B3BDB">Start writing &rarr;</span>
+            </a>
+
+            <!-- Script Card (Row 2, Full Width) -->
+            <a href="{% url 'write' %}?type=script" class="type-card type-card-full" style="background:#DDF1E8">
+                <div style="height:170px;display:flex;align-items:center;justify-content:center">
+                    <div style="font:400 13px/1.5 'Courier New',monospace;text-align:center;background:#fff;padding:16px 20px;border-radius:4px;color:#111;box-shadow:0 4px 12px rgba(0,0,0,0.06)">
+                        INT. [PLACE] – DAY<br><br>[CHARACTER]<br>[Dialogue here]
+                    </div>
+                </div>
+                <b style="font:600 28px 'Newsreader',serif;color:#111">Script</b>
+                <span style="font-size:15px;line-height:1.5;color:#333">Screenplay format: scene headings, action, characters and dialogue.</span>
+                <span style="font-size:14px;font-weight:600;color:#3B3BDB">Start writing &rarr;</span>
+            </a>
+        </div>
+
+        <!-- Continue a Draft Section -->
+        <h2 style="margin:40px 0 4px;font:600 24px 'Newsreader',serif;color:#111">Continue a draft</h2>
+        
+        {% for d in drafts %}
+        <a href="{{ d.url }}" class="draft-row">
+            <span style="flex:1 1 220px">
+                <b style="font:600 20px 'Newsreader',serif;color:#111">{{ d.title }}</b><br>
+                <span style="font-size:14px;color:#555">{{ d.sub }}</span>
+            </span>
+            <span style="font-size:14px;font-weight:600;color:#3B3BDB">Continue &rarr;</span>
+        </a>
+        {% empty %}
+        <div style="padding:24px 0;border-bottom:1px solid #ECECEC;color:#777;font-size:14px">
+            No drafts in progress yet. Pick a type above to start your first story!
+        </div>
+        {% endfor %}
+
+        <p style="margin:28px 0 0;color:#555;font-size:14px;line-height:1.6">
+            You can still switch type while the page is empty. Once you have written something, the type is locked so your formatting isn’t lost.
+        </p>
+    </main>
+</div>
+
+</body>
+</html>
