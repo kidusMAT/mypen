@@ -1,0 +1,503 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mypen Write a book</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Newsreader:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+Ethiopic:wght@100..900&family=Noto+Sans+Ethiopic:wght@300;400;600&family=Courier+Prime:wght@400;700&display=swap">
+    <style>
+        body {
+            margin: 0;
+            font-family: Inter, sans-serif;
+            background: #fff;
+            color: #111;
+            font-synthesis: none;
+            -webkit-font-smoothing: antialiased;
+        }
+        * { box-sizing: border-box; }
+        .mp-mob {
+            display: none;
+            flex: 1 1 100%;
+            box-sizing: border-box;
+            padding: 10px 16px;
+            border-bottom: 1px solid #ECECEC;
+            background: #fff;
+        }
+        .mp-mob summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            list-style: none;
+            cursor: pointer;
+            min-height: 44px;
+        }
+        .mp-mob summary::marker, .mp-mob summary::-webkit-details-marker { display: none; content: ""; }
+        .mp-mob .mp-btn {
+            padding: 10px 18px;
+            border: 1px solid #D4D4D4;
+            border-radius: 10px;
+            font: 600 14px Inter, sans-serif;
+            color: #111;
+        }
+        .mp-mob nav {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding: 12px 0;
+        }
+        @media (max-width: 900px) {
+            .mp-side { display: none !important; }
+            .mp-mob { display: block; }
+            .mp-main { padding: 28px 20px !important; }
+            .mp-main h1 { font-size: 34px !important; line-height: 1.1 !important; letter-spacing: 0 !important; }
+            .mp-main h2 { font-size: 24px !important; }
+            .mp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 16px !important; }
+            .mp-bleed { margin: -28px -20px !important; }
+            .mp-rpad1 { padding: 12px 16px !important; }
+            .mp-rpad2 { padding: 32px 16px !important; gap: 24px !important; }
+            .mp-paper { padding: 24px 16px !important; }
+        }
+        @media (max-width: 520px) {
+            .mp-grid { grid-template-columns: minmax(0, 1fr) !important; }
+            .mp-covers { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+        }
+        
+        .type-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .type-modal.active { display: flex; }
+        .type-card {
+            background: #fff;
+            width: 100%;
+            max-width: 480px;
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+
+<div style="display:flex;flex-wrap:wrap;width:100%;min-height:100vh;background:#fff">
+
+    <!-- Mobile Header -->
+    <header class="mp-mob">
+        <details>
+            <summary>
+                <span style="font:600 28px Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif;color:#111">Mypen</span>
+                <span class="mp-btn">Menu</span>
+            </summary>
+            <nav style="display:flex;flex-direction:column;gap:2px">
+                <span style="padding:14px 14px 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6B6B6B">Explore</span>
+                <a href="{% url 'index' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Home</a>
+                <a href="{% url 'discover' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Discover</a>
+                <a href="{% url 'trending' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Trending</a>
+                <a href="{% url 'poems' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Poems</a>
+                <a href="{% url 'scripts' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Scripts</a>
+                <a href="{% url 'books' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Books</a>
+                <a href="{% url 'confessions' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Confessions</a>
+                <a href="{% url 'movie_reviews' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Reviews</a>
+                <a href="{% url 'search' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Search</a>
+
+                <span style="padding:14px 14px 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6B6B6B">You</span>
+                <a href="{% url 'library' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Library</a>
+                <a href="{% url 'write' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#111;background:#F1F0FB;font-weight:600">Write</a>
+                <a href="{% url 'dashboard' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Dashboard</a>
+                <a href="{% url 'notifications' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Notifications</a>
+                <a href="{% url 'edit_profile' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Settings</a>
+
+                <span style="padding:14px 14px 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6B6B6B">Community</span>
+                <a href="{% url 'daily_prompt' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Daily prompt</a>
+                <a href="{% url 'contest_list' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Contests</a>
+                <a href="{% url 'writing_tips' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Writing tips</a>
+                <a href="{% if user.is_authenticated %}{% url 'profile_view' user.username %}{% else %}{% url 'account_login' %}{% endif %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Author profile</a>
+            </nav>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;padding-bottom:12px">
+                <a href="{% url 'write' %}" style="padding:12px 20px;border-radius:12px;background:#3B3BDB;color:#fff;text-decoration:none;font-size:15px">Start writing</a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'account_logout' %}" style="padding:12px 20px;border-radius:12px;border:1px solid #D4D4D4;color:#111;text-decoration:none;font-size:15px">Sign out</a>
+                {% else %}
+                <a href="{% url 'account_login' %}" style="padding:12px 20px;border-radius:12px;border:1px solid #D4D4D4;color:#111;text-decoration:none;font-size:15px">Sign in</a>
+                {% endif %}
+            </div>
+        </details>
+    </header>
+
+    <!-- Desktop Sidebar -->
+    <aside class="mp-side" style="flex:0 0 240px;box-sizing:border-box;padding:32px 20px;border-right:1px solid #ECECEC;display:flex;flex-direction:column;gap:20px">
+        <a href="{% url 'index' %}" style="font:600 30px Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif;color:#111;text-decoration:none;padding-left:14px">Mypen</a>
+        <nav style="display:flex;flex-direction:column;gap:2px">
+            <span style="padding:14px 14px 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6B6B6B">Explore</span>
+            <a href="{% url 'index' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Home</a>
+            <a href="{% url 'discover' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Discover</a>
+            <a href="{% url 'trending' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Trending</a>
+            <a href="{% url 'poems' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Poems</a>
+            <a href="{% url 'scripts' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Scripts</a>
+            <a href="{% url 'books' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#111;background:#F1F0FB;font-weight:600">Books</a>
+            <a href="{% url 'confessions' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Confessions</a>
+            <a href="{% url 'movie_reviews' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Reviews</a>
+            <a href="{% url 'search' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Search</a>
+
+            <span style="padding:14px 14px 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6B6B6B">You</span>
+            <a href="{% url 'library' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Library</a>
+            <a href="javascript:void(0)" onclick="openTypeModal()" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#111;background:#F1F0FB;font-weight:600;display:flex;justify-content:space-between;align-items:center">
+                <span>Write</span>
+                <span style="font-size:11px;background:#3B3BDB;color:#fff;padding:2px 6px;border-radius:6px;font-weight:500">Book</span>
+            </a>
+            <a href="{% url 'dashboard' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Dashboard</a>
+            <a href="{% url 'notifications' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Notifications</a>
+            <a href="{% url 'edit_profile' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Settings</a>
+
+            <span style="padding:14px 14px 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6B6B6B">Community</span>
+            <a href="{% url 'daily_prompt' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Daily prompt</a>
+            <a href="{% url 'contest_list' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Contests</a>
+            <a href="{% url 'writing_tips' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Writing tips</a>
+            <a href="{% if user.is_authenticated %}{% url 'profile_view' user.username %}{% else %}{% url 'account_login' %}{% endif %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Author profile</a>
+        </nav>
+        <a href="javascript:void(0)" onclick="openTypeModal()" style="text-align:center;background:#3B3BDB;color:#fff;padding:13px;border-radius:12px;text-decoration:none;font-size:15px;font-weight:500">Change format</a>
+        {% if user.is_authenticated %}
+        <a href="{% url 'account_logout' %}" style="text-align:center;color:#111;padding:10px;text-decoration:none;font-size:14px;border:1px solid #E2E2E2;border-radius:12px">Sign out</a>
+        {% else %}
+        <a href="{% url 'account_login' %}" style="text-align:center;color:#111;padding:10px;text-decoration:none;font-size:14px;border:1px solid #E2E2E2;border-radius:12px">Sign in</a>
+        {% endif %}
+        <div style="font-size:13px;line-height:2;padding-left:14px">
+            <a href="{% url 'about' %}" style="color:#555;text-decoration:none">About</a><br>
+            <a href="{% url 'privacy' %}" style="color:#555;text-decoration:none">Privacy &amp; terms</a><br>
+            <a href="{% url 'contact' %}" style="color:#555;text-decoration:none">Contact</a>
+        </div>
+    </aside>
+
+    <!-- Main Book Editor -->
+    <main class="mp-main" style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:48px 56px">
+        <div style="max-width:860px;display:flex;flex-direction:column;gap:20px">
+            
+            <!-- Top Controls -->
+            <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+                <span id="autosaveLabel" style="flex:1 1 200px;color:#555;font-size:15px">Story · {% if chapter and chapter.status == 'PUBLISHED' %}Published{% elif chapter %}Saved{% else %}Draft{% endif %}</span>
+                <button type="button" onclick="saveChapterAjax('DRAFT')" style="padding:10px 20px;border:1px solid #D4D4D4;border-radius:10px;background:#fff;color:#111;font:400 15px Inter,sans-serif;cursor:pointer">Save draft</button>
+                <button type="button" onclick="openPublishModal()" style="padding:10px 22px;border-radius:10px;background:#3B3BDB;color:#fff;border:0;font:400 15px Inter,sans-serif;cursor:pointer">Publish</button>
+            </div>
+
+            <!-- Book Title -->
+            <label for="bookTitle" style="position:absolute;left:-9999px">Book Title</label>
+            <input id="bookTitle" placeholder="Story Title" value="{{ chapter.book.title|default:'' }}" style="width:100%;box-sizing:border-box;border:0;outline:0;padding:0;margin-top:12px;font:500 56px/1.1 Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif;color:#111">
+
+            <!-- Chapter Navigation and Title -->
+            <div style="display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;font-size:14px;color:#555;border-bottom:1px solid #F0F0F0;padding-bottom:14px">
+                {% if chapter and chapter.book %}
+                    {% for ch in chapter.book.chapters.all|dictsort:"order" %}
+                        {% if ch.id == chapter.id %}
+                            <b style="color:#111;border-bottom:2px solid #111;padding-bottom:4px">{{ ch.title|default:"Chapter" }}</b>
+                        {% else %}
+                            <a href="{% url 'write_chapter' ch.id %}" style="color:#555;text-decoration:none">{{ ch.title|default:"Chapter" }}</a>
+                        {% endif %}
+                    {% endfor %}
+                    <a href="{% url 'add_chapter' chapter.book.id %}" style="color:#3B3BDB;text-decoration:none;font-weight:600">+ Add chapter</a>
+                {% else %}
+                    <b style="color:#111">Chapter 1</b>
+                {% endif %}
+            </div>
+
+            <!-- Chapter Subtitle / Name -->
+            <div style="display:flex;align-items:center;gap:10px">
+                <input id="chapterTitle" placeholder="Chapter title (e.g. Chapter 1)" value="{{ chapter.title|default:'' }}" style="width:100%;box-sizing:border-box;border:0;outline:0;padding:4px 0;font:600 22px Newsreader,'Noto Serif Ethiopic',serif;color:#333">
+            </div>
+
+            <!-- Chapter Body Textarea -->
+            <label for="chapterBody" style="position:absolute;left:-9999px">Chapter text</label>
+            <textarea id="chapterBody" placeholder="Start writing…" style="width:100%;box-sizing:border-box;min-height:540px;border:0;outline:0;resize:none;overflow:hidden;padding:0;font:350 22px/1.8 Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif;font-size-adjust:from-font;color:#111">{{ chapter.content|default:'' }}</textarea>
+
+            <!-- Word Counter -->
+            <span id="wordCountLabel" style="font-size:14px;color:#555">0 words</span>
+
+        </div>
+    </main>
+
+</div>
+
+<!-- Publish Dialog Modal -->
+<div id="publishModal" style="display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(17,17,17,.45);align-items:center;justify-content:center;padding:20px;z-index:50">
+    <div role="dialog" aria-label="Publish" style="width:100%;max-width:520px;max-height:90vh;overflow:auto;box-sizing:border-box;padding:32px;border-radius:20px;background:#fff;display:flex;flex-direction:column;gap:18px">
+        
+        <div id="publishFormSection" style="display:flex;flex-direction:column;gap:18px">
+            <b style="font:600 28px Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif">Publish your story</b>
+            <span style="color:#555;font-size:14px">A few details so readers can find it. You can change them later.</span>
+            
+            <!-- Cover Upload -->
+            <div style="display:flex;gap:16px;align-items:center">
+                <div id="coverBox" onclick="document.getElementById('coverInput').click()" style="cursor:pointer;flex:none;width:90px;height:135px;border:2px dashed #BDBDBD;border-radius:4px 10px 10px 4px;display:flex;align-items:center;justify-content:center;text-align:center;color:#555;font-size:13px;background-size:cover;background-position:center;{% if chapter.book.cover_image %}background-image:url('{{ chapter.book.cover_image.url }}');{% endif %}">
+                    <span id="coverBoxText">{% if chapter.book.cover_image %}Change cover{% else %}Add cover{% endif %}</span>
+                </div>
+                <input type="file" id="coverInput" accept="image/*" style="display:none" onchange="previewCoverImage(this)">
+                <span style="font-size:14px;color:#555">A cover is optional. You can add or replace it anytime.</span>
+            </div>
+
+            <!-- Genre -->
+            <label for="bookGenre" style="display:flex;flex-direction:column;gap:6px;font-size:14px;color:#333">
+                Genre
+                <select id="bookGenre" style="padding:12px;border:1px solid #D4D4D4;border-radius:10px;font:400 15px Inter,sans-serif;background:#fff">
+                    <option value="Mystery" {% if chapter.book.genre == 'Mystery' %}selected{% endif %}>Mystery</option>
+                    <option value="Fiction" {% if chapter.book.genre == 'Fiction' or not chapter.book.genre %}selected{% endif %}>Fiction</option>
+                    <option value="Fantasy" {% if chapter.book.genre == 'Fantasy' %}selected{% endif %}>Fantasy</option>
+                    <option value="Romance" {% if chapter.book.genre == 'Romance' %}selected{% endif %}>Romance</option>
+                    <option value="Adventure" {% if chapter.book.genre == 'Adventure' %}selected{% endif %}>Adventure</option>
+                </select>
+            </label>
+
+            <!-- Blurb -->
+            <label for="bookBlurb" style="display:flex;flex-direction:column;gap:6px;font-size:14px;color:#333">
+                Blurb
+                <textarea id="bookBlurb" placeholder="A short teaser readers see before they open it" style="min-height:90px;padding:12px;border:1px solid #D4D4D4;border-radius:10px;font:400 15px Inter,sans-serif;resize:vertical">{{ chapter.book.description|default:'' }}</textarea>
+            </label>
+
+            <!-- Status -->
+            <label for="bookStatus" style="display:flex;flex-direction:column;gap:6px;font-size:14px;color:#333">
+                Status
+                <select id="bookStatus" style="padding:12px;border:1px solid #D4D4D4;border-radius:10px;font:400 15px Inter,sans-serif;background:#fff">
+                    <option value="Ongoing" selected>Ongoing</option>
+                    <option value="Completed">Completed</option>
+                </select>
+            </label>
+
+            <div style="display:flex;gap:12px;justify-content:flex-end">
+                <button type="button" onclick="closePublishModal()" style="padding:10px 20px;border:1px solid #D4D4D4;border-radius:10px;background:#fff;color:#111;font:400 15px Inter,sans-serif;cursor:pointer">Cancel</button>
+                <button type="button" id="publishNowBtn" onclick="publishBookNow()" style="padding:10px 22px;border-radius:10px;background:#3B3BDB;color:#fff;border:0;font:400 15px Inter,sans-serif;cursor:pointer">Publish now</button>
+            </div>
+        </div>
+
+        <div id="publishSuccessSection" style="display:none;text-align:center;flex-direction:column;gap:14px">
+            <b style="font:600 30px Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif">Your story is live</b>
+            <span style="color:#555">Readers can now find it on Mypen.</span>
+            <div style="display:flex;gap:12px;justify-content:center;margin-top:12px">
+                <button type="button" onclick="closePublishModal()" style="padding:10px 20px;border:1px solid #D4D4D4;border-radius:10px;background:#fff;color:#111;font:400 15px Inter,sans-serif;cursor:pointer">Keep writing</button>
+                <a id="viewBookLink" href="{% if chapter.book %}/book/{{ chapter.book.id }}/view/{% else %}#{% endif %}" style="padding:10px 22px;border-radius:10px;background:#3B3BDB;color:#fff;border:0;font:400 15px Inter,sans-serif;cursor:pointer;text-decoration:none">View it</a>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Format Change Modal -->
+<div id="typeModal" class="type-modal">
+    <div class="type-card">
+        <h2 style="font:600 26px Newsreader,'Noto Serif Ethiopic',serif;margin:0 0 10px;color:#111">Choose what to write</h2>
+        <p style="color:#666;font-size:14px;margin:0 0 24px">Select the format tailored to your creative work.</p>
+        <div style="display:flex;flex-direction:column;gap:12px">
+            <a href="{% url 'write' %}?type=book" style="padding:16px 20px;border:1px solid #ECECEC;border-radius:12px;text-decoration:none;display:flex;justify-content:space-between;align-items:center;background:#F1F0FB">
+                <div>
+                    <b style="font-size:16px;color:#111">Book / Serialized Novel</b>
+                    <p style="font-size:13px;color:#666;margin:4px 0 0">Chapters, custom cover, blurb, and serialization</p>
+                </div>
+                <span style="color:#3B3BDB;font-weight:600">&rarr;</span>
+            </a>
+            <a href="{% url 'write' %}?type=poem" style="padding:16px 20px;border:1px solid #ECECEC;border-radius:12px;text-decoration:none;display:flex;justify-content:space-between;align-items:center;background:#fff">
+                <div>
+                    <b style="font-size:16px;color:#111">Poem</b>
+                    <p style="font-size:13px;color:#666;margin:4px 0 0">Stanza formatting with Ethiopic serif styling</p>
+                </div>
+                <span style="color:#3B3BDB;font-weight:600">&rarr;</span>
+            </a>
+            <a href="{% url 'write' %}?type=script" style="padding:16px 20px;border:1px solid #ECECEC;border-radius:12px;text-decoration:none;display:flex;justify-content:space-between;align-items:center;background:#fff">
+                <div>
+                    <b style="font-size:16px;color:#111">Screenplay / Script</b>
+                    <p style="font-size:13px;color:#666;margin:4px 0 0">Scenes, character cues, dialogue, and Courier New flow</p>
+                </div>
+                <span style="color:#3B3BDB;font-weight:600">&rarr;</span>
+            </a>
+        </div>
+        <button type="button" onclick="closeTypeModal()" style="margin-top:20px;width:100%;padding:12px;background:#F5F5F5;border:0;border-radius:10px;font-size:14px;cursor:pointer;color:#333">Cancel</button>
+    </div>
+</div>
+
+<script>
+let chapterId = {% if chapter %}{{ chapter.id }}{% else %}null{% endif %};
+let bookId = {% if chapter and chapter.book %}{{ chapter.book.id }}{% else %}null{% endif %};
+
+const bookTitleInput = document.getElementById('bookTitle');
+const chapterTitleInput = document.getElementById('chapterTitle');
+const chapterBody = document.getElementById('chapterBody');
+const wordCountLabel = document.getElementById('wordCountLabel');
+const autosaveLabel = document.getElementById('autosaveLabel');
+const publishModal = document.getElementById('publishModal');
+const publishFormSection = document.getElementById('publishFormSection');
+const publishSuccessSection = document.getElementById('publishSuccessSection');
+const viewBookLink = document.getElementById('viewBookLink');
+
+function openTypeModal() {
+    document.getElementById('typeModal').classList.add('active');
+}
+function closeTypeModal() {
+    document.getElementById('typeModal').classList.remove('active');
+}
+
+function openPublishModal() {
+    publishFormSection.style.display = 'flex';
+    publishSuccessSection.style.display = 'none';
+    publishModal.style.display = 'flex';
+}
+
+function closePublishModal() {
+    publishModal.style.display = 'none';
+}
+
+function previewCoverImage(input) {
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const box = document.getElementById('coverBox');
+            box.style.backgroundImage = `url('${e.target.result}')`;
+            document.getElementById('coverBoxText').style.display = 'none';
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+function updateWordCount() {
+    const text = chapterBody.value.trim();
+    const words = text ? text.split(/\s+/).length : 0;
+    wordCountLabel.textContent = `${words} word${words === 1 ? '' : 's'}`;
+
+    chapterBody.style.height = 'auto';
+    chapterBody.style.height = (chapterBody.scrollHeight) + 'px';
+}
+
+chapterBody.addEventListener('input', () => {
+    updateWordCount();
+    triggerAutosave();
+});
+chapterTitleInput.addEventListener('input', triggerAutosave);
+bookTitleInput.addEventListener('input', triggerAutosave);
+
+// Initial measurement
+updateWordCount();
+
+let autosaveTimer = null;
+function triggerAutosave() {
+    autosaveLabel.textContent = 'Story · Editing…';
+    clearTimeout(autosaveTimer);
+    autosaveTimer = setTimeout(() => {
+        saveChapterAjax('DRAFT');
+    }, 1500);
+}
+
+function saveChapterAjax(status) {
+    if (!chapterId) return;
+    const cTitle = chapterTitleInput.value.trim() || 'Untitled Chapter';
+    const content = chapterBody.value;
+    const bTitle = bookTitleInput.value.trim();
+
+    fetch(`/ajax/save-chapter/${chapterId}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({
+            title: cTitle,
+            content: content,
+            status: status
+        })
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.status === 'success') {
+            autosaveLabel.textContent = `Story · ${status === 'PUBLISHED' ? 'Published' : 'Saved'}`;
+            // If book title changed, update book metadata
+            if (bookId && bTitle) {
+                const fd = new FormData();
+                fd.append('title', bTitle);
+                fetch(`/ajax/update-book-metadata/${bookId}/`, {
+                    method: 'POST',
+                    headers: { 'X-CSRFToken': '{{ csrf_token }}' },
+                    body: fd
+                });
+            }
+        }
+    })
+    .catch(() => {
+        autosaveLabel.textContent = 'Story · Draft · unsaved';
+    });
+}
+
+function publishBookNow() {
+    const btn = document.getElementById('publishNowBtn');
+    btn.disabled = true;
+    btn.textContent = 'Publishing…';
+
+    const cTitle = chapterTitleInput.value.trim() || 'Untitled Chapter';
+    const content = chapterBody.value;
+    const bTitle = bookTitleInput.value.trim() || 'Untitled Book';
+    const genre = document.getElementById('bookGenre').value;
+    const blurb = document.getElementById('bookBlurb').value;
+    const statusVal = document.getElementById('bookStatus').value;
+    const coverFile = document.getElementById('coverInput').files[0];
+
+    // 1. Update book details via multipart
+    const fd = new FormData();
+    fd.append('title', bTitle);
+    fd.append('genre', genre);
+    fd.append('description', blurb);
+    fd.append('status', 'PUBLISHED');
+    if (coverFile) {
+        fd.append('cover_image', coverFile);
+    }
+
+    const bookPromise = bookId ? 
+        fetch(`/ajax/update-book-metadata/${bookId}/`, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': '{{ csrf_token }}' },
+            body: fd
+        }) : Promise.resolve();
+
+    bookPromise.then(() => {
+        // 2. Publish current chapter
+        if (chapterId) {
+            return fetch(`/ajax/save-chapter/${chapterId}/`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({
+                    title: cTitle,
+                    content: content,
+                    status: 'PUBLISHED'
+                })
+            });
+        }
+    })
+    .then(r => r ? r.json() : { status: 'success' })
+    .then(data => {
+        btn.disabled = false;
+        btn.textContent = 'Publish now';
+        if (data.status === 'success') {
+            autosaveLabel.textContent = 'Story · Published';
+            if (bookId) {
+                viewBookLink.href = `/book/${bookId}/view/`;
+            }
+            publishFormSection.style.display = 'none';
+            publishSuccessSection.style.display = 'flex';
+        } else {
+            alert(data.message || 'Error publishing story');
+        }
+    })
+    .catch(err => {
+        btn.disabled = false;
+        btn.textContent = 'Publish now';
+        alert('Network error while publishing story');
+    });
+}
+</script>
+
+</body>
+</html>

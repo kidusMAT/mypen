@@ -1,786 +1,393 @@
-<!DOCTYPE html>
+{% load static %}
+<!doctype html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
+    <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    {% load static %}
-    <link rel="stylesheet" href="{% static 'newapp/css/style.css' %}">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
-    <link
-        href="https://fonts.googleapis.com/css2?family=Noto+Serif+Ethiopic:wght@100..900&family=Noto+Sans+Ethiopic:wght@100..900&display=swap"
-        rel="stylesheet">
-    <title>{% block title %} Document {% endblock %}</title>
-    <script src="{% static 'newapp/js/common.js' %}"></script>
-    <script src="{% static 'newapp/js/script.js' %}?v=1.0.3"></script>
-</head>
-
-<body>
-    {% block header %}
-    <div class="headeded">
-        <ul>
-            <li>
-                {% if chapter %}
-                <a href="{% url 'manage_book' chapter.book.id %}" class="back"><i class="fa-solid fa-arrow-left"></i>
-                    Back</a>
-                {% elif episode %}
-                <a href="{% url 'manage_script' episode.script.id %}" class="back"><i
-                        class="fa-solid fa-arrow-left"></i>
-                    Back</a>
-                {% else %}
-                <a href="/" class="back"><i class="fa-solid fa-arrow-left"></i> Back</a>
-                {% endif %}
-            </li>
-        </ul>
-        <div class="mode-tabs-container desktop-tabs">
-            <a href="javascript:void(0)" class="mode-tab active btn-mode-story" onclick="switchMode('story')">
-                <i class="fa-solid fa-book-open"></i> Story
-            </a>
-            <a href="javascript:void(0)" class="mode-tab btn-mode-poem" onclick="switchMode('poem')">
-                <i class="fa-solid fa-feather-pointed"></i> Poem
-            </a>
-            <a href="javascript:void(0)" class="mode-tab btn-mode-script" onclick="switchMode('script')">
-                <i class="fa-solid fa-clapperboard"></i> Script
-            </a>
-        </div>
-        <ul>
-
-            <li><a href="javascript:void(0)" onclick="submitActiveForm('save_draft')" class="save"><i
-                        class="fa-regular fa-floppy-disk"></i> Save</a></li>
-            <li><a href="javascript:void(0)" onclick="submitActiveForm('publish')" class="publish">Publish</a></li>
-        </ul>
-    </div>
-    {% endblock%}
-
-    {% block content %}
-    <section class="writeing-section">
-
-        <div class="mobile-toolbar-toggle">
-            <button type="button" onclick="document.getElementById('editor-toolbar').classList.toggle('active')">
-                <i class="fa-solid fa-sliders"></i> Formatting &amp; Modes
-            </button>
-        </div>
-
-        <div class="editor-toolbar" id="editor-toolbar">
-            <div class="mode-tabs-container mobile-tabs">
-                <a href="javascript:void(0)" class="mode-tab active btn-mode-story" onclick="switchMode('story')">
-                    <i class="fa-solid fa-book-open"></i> Story
-                </a>
-                <a href="javascript:void(0)" class="mode-tab btn-mode-poem" onclick="switchMode('poem')">
-                    <i class="fa-solid fa-feather-pointed"></i> Poem
-                </a>
-                <a href="javascript:void(0)" class="mode-tab btn-mode-script" onclick="switchMode('script')">
-                    <i class="fa-solid fa-clapperboard"></i> Script
-                </a>
-            </div>
-
-            <div class="customize">
-                <div class="texts">
-                    <input type="checkbox" id="check-bold-m" class="tool-btn-input">
-                    <label for="check-bold-m" onclick="formatText('bold')"><i class="fa-solid fa-bold"></i></label>
-
-                    <input type="checkbox" id="check-italic-m" class="tool-btn-input">
-                    <label for="check-italic-m" onclick="formatText('italic')"><i
-                            class="fa-solid fa-italic"></i></label>
-
-                    <input type="checkbox" id="check-underline-m" class="tool-btn-input">
-                    <label for="check-underline-m" onclick="formatText('underline')"><i
-                            class="fa-solid fa-underline"></i></label>
-
-                    <input type="checkbox" id="check-strike-m" class="tool-btn-input">
-                    <label for="check-strike-m" onclick="formatText('strikeThrough')"><i
-                            class="fa-solid fa-strikethrough"></i></label>
-                </div>
-                <div class="aligns">
-                    <input type="radio" name="align-m" id="align-left-m" class="tool-btn-input" checked>
-                    <label for="align-left-m" onclick="alignText('left')"><i class="fa-solid fa-align-left"></i></label>
-
-                    <input type="radio" name="align-m" id="align-center-m" class="tool-btn-input">
-                    <label for="align-center-m" onclick="alignText('center')"><i
-                            class="fa-solid fa-align-center"></i></label>
-
-                    <input type="radio" name="align-m" id="align-right-m" class="tool-btn-input">
-                    <label for="align-right-m" onclick="alignText('right')"><i
-                            class="fa-solid fa-align-right"></i></label>
-                </div>
-                <div class="chapterc">
-                    <button type="button" onclick="submitActiveForm('next_chapter')"><i
-                            class="fa-solid fa-arrow-right"></i> Next Ch.</button>
-                    <button type="button" onclick="submitActiveForm('end_chapter')"><i class="fa-solid fa-flag"></i> End
-                        Ch.</button>
-                </div>
-                <div class="chapterc episodec" style="display: none;">
-                    <button type="button" onclick="submitActiveForm('next_episode')"><i
-                            class="fa-solid fa-arrow-right"></i> Next Ep.</button>
-                    <button type="button" onclick="submitActiveForm('end_episode')"><i class="fa-solid fa-flag"></i> End
-                        Ep.</button>
-                </div>
-            </div>
-        </div>
-
-        <div class="customize desktop-customize">
-            <div class="texts">
-                <input type="checkbox" id="check-bold" class="tool-btn-input">
-                <label for="check-bold" onclick="formatText('bold')"><i class="fa-solid fa-bold"></i></label>
-
-                <input type="checkbox" id="check-italic" class="tool-btn-input">
-                <label for="check-italic" onclick="formatText('italic')"><i class="fa-solid fa-italic"></i></label>
-
-                <input type="checkbox" id="check-underline" class="tool-btn-input">
-                <label for="check-underline" onclick="formatText('underline')"><i
-                        class="fa-solid fa-underline"></i></label>
-
-                <input type="checkbox" id="check-strike" class="tool-btn-input">
-                <label for="check-strike" onclick="formatText('strikeThrough')"><i
-                        class="fa-solid fa-strikethrough"></i></label>
-            </div>
-            <div class="aligns">
-                <input type="radio" name="align" id="align-left" class="tool-btn-input" checked>
-                <label for="align-left" onclick="alignText('left')"><i class="fa-solid fa-align-left"></i></label>
-
-                <input type="radio" name="align" id="align-center" class="tool-btn-input">
-                <label for="align-center" onclick="alignText('center')"><i class="fa-solid fa-align-center"></i></label>
-
-                <input type="radio" name="align" id="align-right" class="tool-btn-input">
-                <label for="align-right" onclick="alignText('right')"><i class="fa-solid fa-align-right"></i></label>
-            </div>
-            <div class="chapterc">
-                <button type="button" onclick="submitActiveForm('next_chapter')"><i class="fa-solid fa-arrow-right"></i>
-                    Next Ch.</button>
-                <button type="button" onclick="submitActiveForm('end_chapter')"><i class="fa-solid fa-flag"></i> End
-                    Ch.</button>
-            </div>
-            <div class="chapterc episodec" style="display: none;">
-                <button type="button" onclick="submitActiveForm('next_episode')"><i class="fa-solid fa-arrow-right"></i>
-                    Next Ep.</button>
-                <button type="button" onclick="submitActiveForm('end_episode')"><i class="fa-solid fa-flag"></i> End
-                    Ep.</button>
-            </div>
-        </div>
-        <div class="formcont">
-            <form method="post" class="Story active" id="Form-story">
-                {% csrf_token %}
-                <input type="hidden" name="chapter_id" value="{{ chapter.id|default:'' }}">
-                <input type="hidden" name="book_id" value="{% if chapter and chapter.book %}{{ chapter.book.id }}{% endif %}">
-                <input type="hidden" name="type" value="story">
-                <input type="hidden" id="book-has-metadata"
-                    value="{% if chapter and chapter.book and chapter.book.description %}true{% else %}false{% endif %}">
-
-                <input type="text" class="titlee" placeholder="Title" name="Booktitle"
-                    value="{{ chapter.book.title|default:'' }}">
-                <input type="text" class="cn" placeholder="Chapter Name..." name="chaptername"
-                    value="{{ chapter.title|default:'' }}">
-                <input type="hidden" name="thestory" id="hidden-story-{{ chapter.id|default:'new' }}"
-                    value="{{ chapter.content|default:'' }}">
-                <div contenteditable="true" class="editor-content" id="editor-story-{{ chapter.id|default:'new' }}"
-                    oninput="syncEditor(this.id, 'hidden-story-{{ chapter.id|default:'new' }}')"
-                    placeholder="Tell your story...">{{ chapter.content|default:''|safe }}</div>
-            </form>
-            <form method="post" class="Poem" id="Form-poem">
-                {% csrf_token %}
-                <input type="hidden" name="poem_id" value="{{ poem.id|default:'' }}">
-                <input type="hidden" name="type" value="poem">
-                <input type="hidden" id="poem-has-metadata"
-                    value="{% if poem and poem.description %}true{% else %}false{% endif %}">
-
-                <input type="text" class="titlee" name="title" placeholder="Poem Title"
-                    value="{{ poem.title|default:'' }}">
-                <input type="text" class="cn" name="description" placeholder="Subtitle"
-                    value="{{ poem.description|default:'' }}">
-
-                <input type="hidden" name="content" id="hidden-poem" value="{{ poem.content|default:'' }}">
-                <div contenteditable="true" class="editor-content poem-editor" id="editor-poem"
-                    oninput="syncEditor('editor-poem', 'hidden-poem')" placeholder="Pour your soul into this poem...">
-                    {{ poem.content|default:''|safe }}</div>
-            </form>
-            <form method="post" class="Script" id="Form-script">
-                {% csrf_token %}
-                <input type="hidden" name="script_id" value="{{ script.id|default:'' }}">
-                <input type="hidden" name="episode_id" value="{{ episode.id|default:'' }}">
-                <input type="hidden" name="type" value="script">
-                <input type="hidden" id="script-has-metadata"
-                    value="{% if script and script.description %}true{% else %}false{% endif %}">
-
-                <input type="text" class="titlee" name="title"
-                    placeholder="{% if episode %}Episode Title{% else %}Script Title{% endif %}"
-                    value="{% if episode %}{{ episode.title|default:'' }}{% else %}{{ script.title|default:'' }}{% endif %}">
-
-                <select name="script_format" class="cn"
-                    style="margin-bottom: 10px; padding: 10px; width: 100%; border: 1px solid #ddd; border-radius: 5px; font-family: inherit; font-size: 16px;"
-                    {% if script.id %}disabled{% endif %}>
-                    <option value="FEATURE_FILM" {% if script.script_format == 'FEATURE_FILM' %}selected{% endif %}>
-                        Feature Film (Single Page)</option>
-                    <option value="EPISODIC" {% if script.script_format == 'EPISODIC' %}selected{% endif %}>Series
-                        (Episodic)</option>
-                </select>
-                <input type="hidden" name="content" id="hidden-script"
-                    value="{% if episode %}{{ episode.content|default:'' }}{% else %}{{ script.content|default:'' }}{% endif %}">
-                <div contenteditable="true" class="editor-content" id="editor-script"
-                    oninput="syncEditor('editor-script', 'hidden-script')" placeholder="Start your script here...">
-                    {% if episode %}{{ episode.content|default:''|safe }}{% else %}{{ script.content|default:''|safe }}{% endif %}</div>
-            </form>
-        </div>
-
-        <div class="writing-area">
-            <!-- <textarea name="story" id="story" cols="30" rows="20" placeholder="Start writing your story here..."></textarea> -->
-        </div>
-
-        <!-- Floating Tab button for mobile script mode -->
-        <div id="mobile-tab-btn" class="mobile-tab-btn" onclick="insertTab()">
-            &#8677; Tab
-        </div>
-    </section>
-
-    <script>
-        function decodeScriptContentIfJSON() {
-            const editor = document.getElementById('editor-script');
-            if (!editor || editor.dataset.decoded === '1') return;
-
-            const raw = (editor.innerHTML || '').trim();
-            if (!raw) return;
-
-            const buildScriptHtml = (items) => {
-                let html = '';
-                items.forEach(item => {
-                    const type = (item.type || 'action').toLowerCase();
-                    const text = (item.text || '').trim();
-                    if (!text) return;
-                    const escDiv = document.createElement('div');
-                    escDiv.textContent = text;
-                    const escText = escDiv.innerHTML;
-                    if (type === 'scene') html += `<div class="script-scene">${escText}</div>`;
-                    else if (type === 'character') html += `<div class="script-character">${escText}</div>`;
-                    else if (type === 'dialogue') html += `<div class="script-dialogue">${escText}</div>`;
-                    else if (type === 'parenthetical') html += `<div class="script-parenthetical">${escText}</div>`;
-                    else if (type === 'transition') html += `<div class="script-transition">${escText}</div>`;
-                    else html += `<div class="script-left">${escText}</div>`;
-                });
-                return html;
-            };
-
-            const applyHtml = (html) => {
-                if (!html) return;
-                editor.innerHTML = html;
-                editor.dataset.decoded = '1';
-                const hidden = document.getElementById('hidden-script');
-                if (hidden) hidden.value = html;
-            };
-
-            const decoder = document.createElement('textarea');
-            decoder.innerHTML = raw;
-            const decoded = decoder.value.trim();
-
-            // 1. JSON format
-            let textToParse = '';
-            if ((decoded.startsWith('[') && decoded.endsWith(']')) || (decoded.startsWith('{') && decoded.endsWith('}'))) {
-                textToParse = decoded;
-            } else {
-                const textContent = (editor.textContent || '').trim();
-                if ((textContent.startsWith('[') && textContent.endsWith(']')) || (textContent.startsWith('{') && textContent.endsWith('}'))) {
-                    textToParse = textContent;
-                }
-            }
-
-            if (textToParse) {
-                try {
-                    let parsed = JSON.parse(textToParse);
-                    if (!Array.isArray(parsed) && parsed.content) parsed = parsed.content;
-                    if (Array.isArray(parsed) && parsed.length > 0) {
-                        applyHtml(buildScriptHtml(parsed));
-                        return;
-                    }
-                } catch (e) {
-                    console.warn("Could not parse screenplay JSON in editor:", e);
-                }
-            }
-
-            // 2. HTML with .sc-line-* classes -> normalize to .script-*
-            if (editor.querySelector('.sc-line-scene, .sc-line-action, .sc-line-character, .sc-line-dialogue, .sc-line-parenthetical, .sc-line-transition')) {
-                editor.querySelectorAll('.sc-line-scene').forEach(el => { el.classList.remove('sc-line-scene'); el.classList.add('script-scene'); });
-                editor.querySelectorAll('.sc-line-action').forEach(el => { el.classList.remove('sc-line-action'); el.classList.add('script-left'); });
-                editor.querySelectorAll('.sc-line-character').forEach(el => { el.classList.remove('sc-line-character'); el.classList.add('script-character'); });
-                editor.querySelectorAll('.sc-line-dialogue').forEach(el => { el.classList.remove('sc-line-dialogue'); el.classList.add('script-dialogue'); });
-                editor.querySelectorAll('.sc-line-parenthetical').forEach(el => { el.classList.remove('sc-line-parenthetical'); el.classList.add('script-parenthetical'); });
-                editor.querySelectorAll('.sc-line-transition').forEach(el => { el.classList.remove('sc-line-transition'); el.classList.add('script-transition'); });
-                editor.dataset.decoded = '1';
-                const hidden = document.getElementById('hidden-script');
-                if (hidden) hidden.value = editor.innerHTML;
-                return;
-            }
-
-            // Already formatted with .script-* classes
-            if (editor.querySelector('.script-scene, .script-left, .script-character, .script-dialogue, .script-parenthetical, .script-transition')) {
-                editor.dataset.decoded = '1';
-                return;
-            }
-
-            // 3. Plain text / tabbed screenplay lines / generic <p>/<br>
-            const plainSource = raw
-                .replace(/<\/(?:div|p|li|h[1-6])>/gi, '\n')
-                .replace(/<br\s*\/?>/gi, '\n')
-                .replace(/<[^>]+>/g, '');
-            decoder.innerHTML = plainSource;
-            const lines = decoder.value.split('\n');
-            const sceneRe = /^(?:(?:EXT|INT|EXT\/INT|INT\/EXT|I\/E)\b|መቼት|ክፍል\s*\d+)/i;
-            const transRe = /(?:TO:|FADE IN:|FADE OUT\.|CUT TO:)$/i;
-            let prevType = null;
-            const items = [];
-            lines.forEach(line => {
-                const trimmed = line.trim();
-                if (!trimmed) { prevType = null; return; }
-                let type = 'action';
-                if (line.startsWith('\t\t\t')) type = 'transition';
-                else if (line.startsWith('\t\t')) type = (trimmed.startsWith('(') && trimmed.endsWith(')')) ? 'parenthetical' : 'character';
-                else if (line.startsWith('\t')) type = 'dialogue';
-                else if (sceneRe.test(trimmed)) type = 'scene';
-                else if (transRe.test(trimmed)) type = 'transition';
-                else if (trimmed.startsWith('(') && trimmed.endsWith(')')) type = 'parenthetical';
-                else if (prevType === 'character' || prevType === 'parenthetical') type = 'dialogue';
-                items.push({ type, text: trimmed });
-                prevType = type;
-            });
-            if (items.length > 0) {
-                applyHtml(buildScriptHtml(items));
-            }
-        }
-        // Run immediately since #editor-script is already in the DOM above
-        decodeScriptContentIfJSON();
-        document.addEventListener('DOMContentLoaded', decodeScriptContentIfJSON);
-
-        function insertTab() {
-            const editor = document.getElementById('editor-script');
-            if (editor && typeof handleScriptTab === 'function') {
-                editor.focus();
-                handleScriptTab(editor);
-            }
-        }
-    </script>
-
+    <title>Mypen Write</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap">
     <style>
-        /* Dynamic Writing Progress Bar Styles */
-        /* High-End Glassmorphism Container */
-    .writing-progress-container {
-        position: fixed;
-        right: 40px;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 10px; /* Slightly wider for liquid look */
-        height: 280px;
-        background: rgba(255, 255, 255, 0.12);
-        backdrop-filter: blur(4px); /* Reduced for performance */
-        -webkit-backdrop-filter: blur(4px);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 50px;
-        z-index: 1000;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
-        overflow: hidden;
-        will-change: transform; /* Hint for GPU acceleration */
-    }
-
-    /* Precision Measurement Notches */
-    .writing-progress-container::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background-image: linear-gradient(to bottom, 
-            transparent 0%, 
-            transparent calc(25% - 0.5px), 
-            rgba(255, 255, 255, 0.2) 25%, 
-            transparent calc(25% + 0.5px),
-            transparent calc(50% - 0.5px), 
-            rgba(255, 255, 255, 0.2) 50%, 
-            transparent calc(50% + 0.5px),
-            transparent calc(75% - 0.5px), 
-            rgba(255, 255, 255, 0.2) 75%, 
-            transparent calc(75% + 0.5px)
-        );
-        pointer-events: none;
-        z-index: 3;
-    }
-
-    /* Glowing Liquid Filler with Bounce Physics */
-    .writing-progress-fill {
-        width: 100%;
-        height: 0%;
-        background: linear-gradient(to top, #D48C11, #ef4444, #ff8c00);
-        border-radius: 50px;
-        /* Dynamic Physics: Ease-Out Cubic-Bezier for 'Bounce' effect */
-        transition: height 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        position: relative;
-        z-index: 1;
-        will-change: height; /* GPU acceleration */
-        /* Inner & Outer Glow (Bloom) */
-        box-shadow: 
-            inset 0 0 8px rgba(255, 255, 255, 0.3),
-            0 0 15px rgba(239, 68, 68, 0.2);
-    }
-
-    /* Liquid Bubble Particles */
-    .liquid-bubble {
-        position: absolute;
-        background: rgba(255, 255, 255, 0.6);
-        border-radius: 50%;
-        pointer-events: none;
-        z-index: 2;
-        animation: bubbleRise 2s ease-out forwards;
-    }
-
-    @keyframes bubbleRise {
-        0% { transform: translateY(0) scale(0.5); opacity: 0.8; }
-        100% { transform: translateY(-40px) scale(1.2); opacity: 0; }
-    }
-
-        /* Dimmer, Theme-Matched Sparkles */
-        .progress-particle {
-            position: absolute;
-            width: 5px;
-            height: 5px;
-            background: #d4c8b8; /* Matches the page's tan/earthy tone */
-            border-radius: 50%;
-            pointer-events: none;
-            z-index: 999;
-            opacity: 0;
-            filter: blur(0.5px);
-            animation: sparkleGlow 1.8s forwards ease-out;
+        * {
+            box-sizing: border-box;
         }
-
-        @keyframes sparkleGlow {
-            0% { 
-                transform: translate(0, 0) scale(0); 
-                opacity: 0;
+        body {
+            margin: 0;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #fff;
+            color: #111;
+            -webkit-font-smoothing: antialiased;
+        }
+        a {
+            color: inherit;
+        }
+        .mypen-layout {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+            background: #fff;
+        }
+        .mypen-sidebar {
+            flex: 0 0 240px;
+            width: 240px;
+            min-width: 240px;
+            padding: 32px 20px;
+            border-right: 1px solid #ECECEC;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: #fff;
+        }
+        .mypen-logo {
+            font: 600 30px 'Newsreader', serif;
+            color: #111;
+            text-decoration: none;
+            padding-left: 14px;
+            display: block;
+        }
+        .nav-section {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .nav-label {
+            padding: 14px 14px 4px;
+            font-size: 12px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #6B6B6B;
+            font-weight: 600;
+        }
+        .nav-link {
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            text-decoration: none;
+            color: #555;
+            background: transparent;
+            font-weight: 400;
+            transition: all 0.15s ease;
+            display: block;
+        }
+        .nav-link:hover {
+            color: #111;
+            background: #F8F8FC;
+        }
+        .nav-link.active {
+            color: #111;
+            background: #F1F0FB;
+            font-weight: 600;
+        }
+        .btn-start-writing {
+            text-align: center;
+            background: #3B3BDB;
+            color: #fff !important;
+            padding: 13px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            display: block;
+            transition: background 0.15s ease;
+        }
+        .btn-start-writing:hover {
+            background: #2E2EC2;
+        }
+        .btn-auth {
+            text-align: center;
+            color: #111;
+            padding: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            border: 1px solid #E2E2E2;
+            border-radius: 12px;
+            display: block;
+            margin-top: 4px;
+        }
+        .sidebar-footer {
+            font-size: 13px;
+            line-height: 2;
+            padding-left: 14px;
+            margin-top: auto;
+            color: #555;
+        }
+        .sidebar-footer a {
+            color: #555;
+            text-decoration: none;
+        }
+        .mypen-main {
+            flex: 1 1 auto;
+            min-width: 0;
+            box-sizing: border-box;
+            padding: 48px 56px;
+        }
+        .type-cards-grid {
+            display: grid !important;
+            grid-template-columns: repeat(2, 1fr) !important;
+            gap: 24px !important;
+            width: 100% !important;
+        }
+        .type-card {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 14px !important;
+            padding: 28px !important;
+            border-radius: 20px !important;
+            text-decoration: none !important;
+            color: #111 !important;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-sizing: border-box !important;
+            min-width: 0 !important;
+        }
+        .type-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.06);
+        }
+        .type-card-full {
+            grid-column: 1 / -1 !important;
+        }
+        @media (max-width: 768px) {
+            .type-cards-grid {
+                grid-template-columns: 1fr !important;
             }
-            20% { 
-                opacity: 0.6; 
-                transform: translate(calc(var(--dx) * 0.2), calc(var(--dy) * 0.2)) scale(1.2);
-                box-shadow: 0 0 10px 2px rgba(48, 36, 25, 0.15); /* Subtle dark brown glow */
-            }
-            100% { 
-                transform: translate(var(--dx), var(--dy)) scale(0.3); 
-                opacity: 0;
+            .type-card-full {
+                grid-column: 1 !important;
             }
         }
-
-        /* Restore Scroll Freedom - Essential for Sticky to work */
-        html, body {
-            overflow: visible !important;
-            overflow-x: clip !important; /* Prevents horizontal scroll without blocking sticky */
+        .draft-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 24px;
+            padding: 18px 0;
+            border-bottom: 1px solid #ECECEC;
+            text-decoration: none;
+            color: #111;
+            transition: background 0.15s ease;
+        }
+        .draft-row:hover {
+            opacity: 0.85;
+        }
+    
+        .mp-mob {
+            display: none;
+            flex: 1 1 100%;
+            box-sizing: border-box;
+            padding: 10px 16px;
+            border-bottom: 1px solid #ECECEC;
+            background: #fff;
+        }
+        .mp-mob summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            list-style: none;
+            cursor: pointer;
+            min-height: 44px;
+        }
+        .mp-mob summary::marker,
+        .mp-mob summary::-webkit-details-marker {
+            display: none;
+            content: "";
+        }
+        .mp-mob .mp-btn {
+            padding: 10px 18px;
+            border: 1px solid #D4D4D4;
+            border-radius: 10px;
+            font: 600 14px Inter, sans-serif;
+            color: #111;
+        }
+        .mp-mob nav {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding: 12px 0;
+        }
+        .mp-mob .nav-label {
+            padding: 12px 14px 4px;
+            font-size: 12px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #6B6B6B;
+            font-weight: 600;
+        }
+        .mp-mob .nav-link {
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            text-decoration: none;
+            color: #555;
+            display: block;
+        }
+        @media (max-width: 900px) {
+            .mypen-layout { display: flex !important; flex-direction: column !important; flex-wrap: nowrap !important; }
+            .mypen-sidebar { display: none !important; }
+            .mp-mob { display: block !important; flex: 0 0 auto !important; width: 100% !important; }
+            .mypen-main, main { flex: 1 1 auto !important; width: 100% !important; padding: 28px 20px !important; min-width: 0 !important; max-width: 100% !important; }
+            .mypen-main h1, main h1 { font-size: 34px !important; line-height: 1.1 !important; letter-spacing: 0 !important; }
+            .mypen-main h2, main h2 { font-size: 24px !important; }
         }
 
-        /* Natural Layout with Sticky Reveal */
-        .headeded, .editor-toolbar, .desktop-customize {
-            position: sticky !important;
-            z-index: 1000 !important;
-            top: 0 !important;
-            background-color: var(--bg-main, #fbf9f6);
-            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease !important;
-        }
-
-        .editor-toolbar, .desktop-customize {
-            top: var(--header-height, 60px) !important;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
-        }
-
-        /* Safe reveal that doesn't break the layout */
-        .headeded.hidden-nav, 
-        .editor-toolbar.hidden-nav, 
-        .desktop-customize.hidden-nav {
-            transform: translateY(-110%) !important;
-            opacity: 0;
-            pointer-events: none;
-        }
-
-        /* Visual Page Break Dividers */
-        .editor-content {
-            line-height: 27px !important;
-            /* Create a subtle line every 55 lines (Standard Page) */
-            background-image: linear-gradient(to bottom, 
-                transparent calc(100% - 1px), 
-                rgba(0, 0, 0, 0.04) 100%
-            ) !important;
-            background-size: 100% 1485px; /* 55 lines * 27px */
-            background-attachment: local;
-            background-repeat: repeat-y;
-        }
-
-        /* Mode-specific page breaks */
-        body.script-mode .editor-content {
-            background-size: 100% 1485px; /* 55 lines */
-        }
-        body.poem-mode .editor-content {
-            background-size: 100% 1080px; /* 40 lines */
-        }
-        body:not(.script-mode):not(.poem-mode) .editor-content {
-            background-size: 100% 1350px; /* ~50 lines for story */
-        }
     </style>
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            // Safety check: only run if we are in the editor
-            if (!document.querySelector('.editor-content')) return;
+</head>
+<body>
 
-            const urlParams = new URLSearchParams(window.location.search);
-            const typeParam = urlParams.get('type');
-            const genre = "{% if chapter and chapter.book %}{{ chapter.book.genre }}{% endif %}".toLowerCase();
-            const isEditingScript = "{{ script|yesno:'true,false' }}" === "true" || "{{ episode|yesno:'true,false' }}" === "true";
-            const isEditingPoem = "{{ poem|yesno:'true,false' }}" === "true";
-
-            if (typeParam === 'poem' || typeParam === 'script') {
-                switchMode(typeParam);
-            } else if (genre === 'poem' || genre === 'script') {
-                switchMode(genre);
-            } else if (isEditingScript) {
-                switchMode('script');
-            } else if (isEditingPoem) {
-                switchMode('poem');
-            }
-            updatePageIndicators();
-
-            // Dynamic Writing Progress Bar Logic
-
-            const progressContainer = document.getElementById('writing-progress-container');
-            const progressFill = document.getElementById('writing-progress-fill');
-            const pageValDisplay = document.getElementById('floating-page-val');
-
-            const spawnParticle = (progressPercentage) => {
-                if (!progressContainer) return;
-                const particle = document.createElement('div');
-                particle.className = 'progress-particle';
-                
-                // Position at the tip of the fill line
-                particle.style.bottom = `${progressPercentage}%`;
-                
-                // Random drift direction
-                const dx = (Math.random() - 0.5) * 60 + 'px';
-                const dy = -(Math.random() * 60 + 20) + 'px'; // Float upwards
-                particle.style.setProperty('--dx', dx);
-                particle.style.setProperty('--dy', dy);
-                
-                progressContainer.appendChild(particle);
-                setTimeout(() => { if(particle.parentNode) particle.remove(); }, 1200);
-            };
-
-            const updateProgressBar = (editor) => {
-                if (!editor) return;
-                
-                const text = (editor.innerText || "").trim();
-                const mode = typeof currentMode !== 'undefined' ? currentMode : 'story';
-                
-                // 1. Accurate Page Count (Content-aware)
-                const lines = text.split('\n').length;
-                const words = text.split(/\s+/).filter(w => w.length > 0).length;
-                
-                let pageCount = 1;
-                let WORDS_PER_PAGE = 250;
-                let LINES_PER_PAGE = 55;
-
-                if (mode === 'script') {
-                    pageCount = Math.max(1, Math.ceil(lines / 55));
-                } else if (mode === 'poem') {
-                    pageCount = Math.max(1, Math.ceil(lines / 40));
-                } else {
-                    pageCount = Math.max(1, Math.ceil(words / 250));
-                }
-
-                // 2. Smooth Liquid Fill (Pixel-aware)
-                // We use the pixel height of the current 'page' to make it move smoothly
-                const pixelsPerLine = 27;
-                const pixelsPerPage = (mode === 'script' ? 55 : mode === 'poem' ? 40 : 25) * pixelsPerLine;
-                
-                let currentProgress = (editor.scrollHeight % pixelsPerPage) / pixelsPerPage * 100;
-                if (currentProgress === 0 && editor.scrollHeight > 0) currentProgress = 100;
-
-                currentProgress = Math.min(100, Math.max(0, currentProgress));
-
-                if (progressFill) progressFill.style.height = `${currentProgress}%`;
-                if (pageValDisplay) pageValDisplay.innerText = `Page ${pageCount}`;
-
-                // Spawn "Glowing and Dying" particles (sparkles)
-                if (currentProgress > 0 && Math.random() > 0.65) {
-                    spawnParticle(currentProgress);
-                    spawnBubble(currentProgress); // Add liquid bubbles
-                }
-            };
-
-            const spawnBubble = (progress) => {
-                if (!progressContainer) return;
-                const bubble = document.createElement('div');
-                bubble.className = 'liquid-bubble';
-                const size = Math.random() * 2 + 1.5;
-                bubble.style.width = size + 'px';
-                bubble.style.height = size + 'px';
-                bubble.style.left = Math.random() * 60 + 20 + '%';
-                // Position at the current surface of the liquid
-                bubble.style.bottom = `${progress - 2}%`; 
-                
-                progressContainer.appendChild(bubble);
-                setTimeout(() => bubble.remove(), 1500);
-            };
-
-            const editors = document.querySelectorAll('.editor-content');
-            editors.forEach(editor => {
-                editor.addEventListener('input', () => updateProgressBar(editor));
-            });
+<div class="mypen-layout">
+    <!-- Sidebar -->
+    <header class="mp-mob">
+        <details>
+            <summary>
+                <span style="font:600 28px Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif;color:#111">Mypen</span>
+                <span class="mp-btn">Menu</span>
+            </summary>
+            <nav>
+                <span class="nav-label">Explore</span>
+                <a href="{% url 'index' %}" class="nav-link">Home</a>
+                <a href="{% url 'discover' %}" class="nav-link">Discover</a>
+                <a href="{% url 'trending' %}" class="nav-link">Trending</a>
+                <a href="{% url 'poems' %}" class="nav-link">Poems</a>
+                <a href="{% url 'scripts' %}" class="nav-link">Scripts</a>
+                <a href="{% url 'books' %}" class="nav-link">Books</a>
+                <a href="{% url 'confessions' %}" class="nav-link">Confessions</a>
+                <a href="{% url 'movie_reviews' %}" class="nav-link">Reviews</a>
+                <a href="{% url 'search' %}" class="nav-link">Search</a>
+                <span class="nav-label">You</span>
+                <a href="{% url 'library' %}" class="nav-link">Library</a>
+                <a href="{% url 'write' %}" class="nav-link">Write</a>
+                <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+                <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
+                <span class="nav-label">Community</span>
+                <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+                <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
+                <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
+            </nav>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;padding-bottom:12px">
+                <a href="{% url 'write' %}" style="flex:1;text-align:center;background:#3B3BDB;color:#fff;padding:12px 16px;border-radius:12px;text-decoration:none;font-size:15px;font-weight:500">Start writing</a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'account_logout' %}" style="flex:1;text-align:center;color:#111;padding:10px 16px;border:1px solid #E2E2E2;border-radius:12px;text-decoration:none;font-size:14px">Sign out</a>
+                {% else %}
+                <a href="{% url 'account_login' %}" style="flex:1;text-align:center;color:#111;padding:10px 16px;border:1px solid #E2E2E2;border-radius:12px;text-decoration:none;font-size:14px">Sign in</a>
+                {% endif %}
+            </div>
+        </details>
+    </header>
+    <aside class="mypen-sidebar">
+        <a href="{% url 'index' %}" class="mypen-logo">Mypen</a>
+        
+        <nav class="nav-section">
+            <span class="nav-label">Explore</span>
+            <a href="{% url 'index' %}" class="nav-link">Home</a>
+            <a href="{% url 'discover' %}" class="nav-link">Discover</a>
+            <a href="{% url 'trending' %}" class="nav-link">Trending</a>
+            <a href="{% url 'poems' %}" class="nav-link">Poems</a>
+            <a href="{% url 'scripts' %}" class="nav-link">Scripts</a>
+            <a href="{% url 'books' %}" class="nav-link">Books</a>
+            <a href="{% url 'confessions' %}" class="nav-link">Confessions</a>
+            <a href="{% url 'movie_reviews' %}" class="nav-link">Reviews</a>
+            <a href="{% url 'search' %}" class="nav-link">Search</a>
             
-            // Set initial state for the visible editor
-            setTimeout(() => {
-                const activeEditor = Array.from(editors).find(ed => ed.offsetParent !== null);
-                if (activeEditor) updateProgressBar(activeEditor);
-            }, 300);
-
-            // Native CSS sticky scroll behavior
-            let lastScrollTop = 0;
-            const header = document.querySelector('.headeded');
+            <span class="nav-label">You</span>
+            <a href="{% url 'library' %}" class="nav-link">Library</a>
+            <a href="{% url 'write' %}" class="nav-link active">Write</a>
+            <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+            <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'edit_profile' %}" class="nav-link">Settings</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="nav-link">Settings</a>
+            {% endif %}
             
-            const adjustToolbarTop = () => {
-                if (header) {
-                    document.documentElement.style.setProperty('--header-height', header.offsetHeight + 'px');
-                }
-            };
-            
-            // Native CSS sticky scroll behavior is now handled by NavEngine in script.js
-            window.addEventListener('resize', adjustToolbarTop);
-            setTimeout(adjustToolbarTop, 100);
-        });
-    </script>
-    {% endblock %}
+            <span class="nav-label">Community</span>
+            <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+            <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
+            <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'profile_view' user.username %}" class="nav-link">Author profile</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="nav-link">Author profile</a>
+            {% endif %}
+        </nav>
+        
+        <a href="{% url 'write' %}" class="btn-start-writing">Start writing</a>
+        
+        {% if user.is_authenticated %}
+        <a href="{% url 'account_logout' %}" class="btn-auth">Sign out</a>
+        {% else %}
+        <a href="{% url 'account_login' %}" class="btn-auth">Sign in</a>
+        {% endif %}
+        
+        <div class="sidebar-footer">
+            <a href="{% url 'about' %}">About</a><br>
+            <a href="{% url 'privacy' %}">Privacy &amp; terms</a><br>
+            <a href="{% url 'contact' %}">Contact</a>
+        </div>
+    </aside>
 
-    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
-    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
-
-    <!-- Publish Metadata Modal -->
-    <div id="publish-modal" class="modal-overlay" style="display: none;">
-        <div class="modal-content">
-            <h2>Publish Your Story</h2>
-            <form id="publish-metadata-form" method="POST" action="{% url 'create_content' %}"
-                enctype="multipart/form-data">
-                {% csrf_token %}
-                <input type="hidden" name="type" id="publish-type" value="story">
-                <input type="hidden" name="thestory" id="publish-content">
-                <input type="hidden" name="publish" value="true">
-                <input type="hidden" name="contest_id" id="contest-id-input">
-
-                <div class="modal-field">
-                    <label>Title</label>
-                    <input type="text" name="Booktitle" id="publish-title" required placeholder="Story Title">
-                </div>
-
-                <div class="modal-field">
-                    <label>Description</label>
-                    <textarea name="description" id="publish-description" rows="4"
-                        placeholder="What is your story about?"></textarea>
-                </div>
-
-                <div class="modal-field" id="genre-group">
-                    <label>Genre</label>
-                    <select name="genre" id="publish-genre">
-                        <option value="Fantasy">Fantasy</option>
-                        <option value="Sci-Fi">Sci-Fi</option>
-                        <option value="Romance">Romance</option>
-                        <option value="Mystery">Mystery</option>
-                        <option value="Horror">Horror</option>
-                        <option value="Adventure">Adventure</option>
-                        <option value="Historical">Historical</option>
-                        <option value="Literary">Literary</option>
-                    </select>
-                </div>
-
-                <div class="modal-field">
-                    <label>Cover Image</label>
-                    <div class="file-upload-wrapper">
-                        <input type="file" name="cover_image" id="publish-cover" accept="image/*">
-                        <div class="upload-placeholder">
-                            <i class="fa-solid fa-cloud-arrow-up"></i>
-                            <span>Click to upload cover</span>
-                        </div>
+    <!-- Main Content -->
+    <main class="mypen-main">
+        <h1 style="margin:0 0 6px;font:600 44px 'Newsreader',serif;color:#111">What are you writing?</h1>
+        <p style="margin:0 0 32px;color:#555;font-size:16px">Pick a type. Each one opens an editor made for it.</p>
+        
+        <!-- Choice Cards: 2 in row 1, 3rd in row 2 -->
+        <div class="type-cards-grid">
+            <!-- Book Card (Row 1, Left) -->
+            <a href="{% url 'write' %}?type=book" class="type-card" style="background:#E4E2FB">
+                <div style="height:170px;display:flex;align-items:center;justify-content:center">
+                    <div style="width:110px;height:165px;box-sizing:border-box;padding:12px;border-radius:4px 10px 10px 4px;background:#FFFFFF;display:flex;align-items:flex-end;font:600 20px/1.15 'Newsreader',serif;color:#111;box-shadow:0 4px 12px rgba(0,0,0,0.06)">
+                        [Title]
                     </div>
                 </div>
+                <b style="font:600 28px 'Newsreader',serif;color:#111">Book or story</b>
+                <span style="font-size:15px;line-height:1.5;color:#333">Chapters, a cover and a short blurb. Best for novels and serials.</span>
+                <span style="font-size:14px;font-weight:600;color:#3B3BDB">Start writing &rarr;</span>
+            </a>
 
-                <div class="modal-btns">
-                    <button type="button" class="modal-btn cancel" onclick="closePublishModal()">Cancel</button>
-                    <button type="submit" class="modal-btn confirm">Confirm & Publish</button>
+            <!-- Poem Card (Row 1, Right) -->
+            <a href="{% url 'write' %}?type=poem" class="type-card" style="background:#FFE7D6">
+                <div style="height:170px;display:flex;align-items:center;justify-content:center">
+                    <div style="text-align:center;font:italic 400 20px/1.7 'Newsreader',serif;color:#111">
+                        [Short line one]<br>[Short line two]<br><br>[New stanza]
+                    </div>
                 </div>
-            </form>
+                <b style="font:600 28px 'Newsreader',serif;color:#111">Poem</b>
+                <span style="font-size:15px;line-height:1.5;color:#333">Short lines and stanzas, shown exactly the way you break them.</span>
+                <span style="font-size:14px;font-weight:600;color:#3B3BDB">Start writing &rarr;</span>
+            </a>
+
+            <!-- Script Card (Row 2, Full Width) -->
+            <a href="{% url 'write' %}?type=script" class="type-card type-card-full" style="background:#DDF1E8">
+                <div style="height:170px;display:flex;align-items:center;justify-content:center">
+                    <div style="font:400 13px/1.5 'Courier New',monospace;text-align:center;background:#fff;padding:16px 20px;border-radius:4px;color:#111;box-shadow:0 4px 12px rgba(0,0,0,0.06)">
+                        INT. [PLACE] – DAY<br><br>[CHARACTER]<br>[Dialogue here]
+                    </div>
+                </div>
+                <b style="font:600 28px 'Newsreader',serif;color:#111">Script</b>
+                <span style="font-size:15px;line-height:1.5;color:#333">Screenplay format: scene headings, action, characters and dialogue.</span>
+                <span style="font-size:14px;font-weight:600;color:#3B3BDB">Start writing &rarr;</span>
+            </a>
         </div>
-    </div>
 
-    <script>
-        // Check for contest_id in URL and set it to hidden input
-        document.addEventListener('DOMContentLoaded', () => {
-            const urlParams = new URLSearchParams(window.location.search);
-            const contestId = urlParams.get('contest_id');
-            const type = urlParams.get('type');
-
-            if (contestId) {
-                const contestInput = document.getElementById('contest-id-input');
-                if (contestInput) {
-                    contestInput.value = contestId;
-                }
-
-                // If type is present, switch mode immediately (handled partly by logic but good to reinforce)
-                if (type && typeof switchMode === 'function') {
-                    // switchMode(type); // Might be too early or conflict with other logic
-                }
-            }
-        });
-    </script>
-
-    <!-- Name Your Project Modal -->
-    <div id="name-modal" class="modal-overlay" style="display: none; z-index: 1001;">
-        <div class="modal-content">
-            <h2 id="name-modal-title">Name Your Script</h2>
-            <p style="color: #7a736d; font-size: 14px; margin-bottom: 20px;">Every masterpiece needs a title.</p>
-            <div class="modal-field">
-                <label for="project-name-input">Project Name</label>
-                <input type="text" id="project-name-input" placeholder="Enter title..."
-                    style="width:100%; padding:10px; border:1px solid #ddd; border-radius:5px;">
-            </div>
-            <div class="modal-btns">
-                <button type="button" class="modal-btn cancel" onclick="closeNameModal()">Later</button>
-                <button type="button" class="modal-btn confirm" onclick="confirmProjectName()">Save Name</button>
-            </div>
+        <!-- Continue a Draft Section -->
+        <h2 style="margin:40px 0 4px;font:600 24px 'Newsreader',serif;color:#111">Continue a draft</h2>
+        
+        {% for d in drafts %}
+        <a href="{{ d.url }}" class="draft-row">
+            <span style="flex:1 1 220px">
+                <b style="font:600 20px 'Newsreader',serif;color:#111">{{ d.title }}</b><br>
+                <span style="font-size:14px;color:#555">{{ d.sub }}</span>
+            </span>
+            <span style="font-size:14px;font-weight:600;color:#3B3BDB">Continue &rarr;</span>
+        </a>
+        {% empty %}
+        <div style="padding:24px 0;border-bottom:1px solid #ECECEC;color:#777;font-size:14px">
+            No drafts in progress yet. Pick a type above to start your first story!
         </div>
-    </div>
+        {% endfor %}
 
-    <!-- Toast Notification Container -->
-    <div id="toast-container"></div>
-
-    <!-- Dynamic Writing Progress Bar -->
-    <div id="writing-progress-container" class="writing-progress-container">
-        <div id="writing-progress-fill" class="writing-progress-fill"></div>
-    </div>
-
-    <!-- Floating Page Indicator -->
-    <div id="floating-page-indicator" class="page-indicator-floating">
-        <i class="fa-solid fa-file-lines"></i>
-        <span id="floating-page-val">Page 1</span>
-    </div>
-
-    <!-- Custom Alert/Confirm Modal -->
-    <div id="custom-alert-overlay"
-        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); backdrop-filter: blur(8px); z-index: 20000; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s ease;">
-        <div id="custom-alert-modal"
-            style="background: rgba(255, 255, 255, 0.95); width: 90%; max-width: 400px; padding: 30px; border-radius: 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.15); border: 1px solid rgba(255, 255, 255, 0.3); transform: scale(0.9); transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); text-align: center;">
-            <div id="custom-alert-icon"
-                style="width: 60px; height: 60px; border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem;">
-                <i class="fa-solid fa-circle-question"></i>
-            </div>
-            <h3 id="custom-alert-title"
-                style="margin: 0 0 10px; font-family: 'Inter', sans-serif; font-weight: 800; color: #111; font-size: 1.4rem;">
-                Are you sure?</h3>
-            <p id="custom-alert-message" style="margin: 0 0 25px; color: #666; font-size: 1rem; line-height: 1.5;">This
-                action cannot be undone.</p>
-            <div style="display: flex; gap: 12px; justify-content: center;">
-                <button id="custom-alert-cancel"
-                    style="padding: 12px 24px; border: none; background: #f0f0f0; color: #666; border-radius: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s; font-size: 0.95rem;">Cancel</button>
-                <button id="custom-alert-confirm"
-                    style="padding: 12px 24px; border: none; background: #111; color: white; border-radius: 14px; font-weight: 700; cursor: pointer; transition: all 0.2s; font-size: 0.95rem;">Confirm</button>
-            </div>
-        </div>
-    </div>
+        <p style="margin:28px 0 0;color:#555;font-size:14px;line-height:1.6">
+            You can still switch type while the page is empty. Once you have written something, the type is locked so your formatting isn’t lost.
+        </p>
+    </main>
+</div>
 
 </body>
-
 </html>

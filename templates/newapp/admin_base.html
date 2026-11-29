@@ -1,0 +1,270 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Mypen Admin{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'newapp/images/favicon.svg' %}">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Newsreader:ital,wght@0,400;0,500;0,600;1,400&amp;family=Noto+Serif+Ethiopic:wght@100..900&amp;display=swap">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #fff;
+      color: #111;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { text-decoration: none; color: inherit; }
+    .mp-mob {
+      display: none;
+      flex: 1 1 100%;
+      padding: 12px 18px;
+      border-bottom: 1px solid #ECECEC;
+      background: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .mp-mob summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      list-style: none;
+      cursor: pointer;
+      min-height: 44px;
+    }
+    .mp-mob summary::-webkit-details-marker { display: none; }
+    .mp-mob .mp-btn {
+      padding: 8px 16px;
+      border: 1px solid #D4D4D4;
+      border-radius: 10px;
+      font: 600 14px Inter, sans-serif;
+      color: #111;
+      background: #fff;
+    }
+    .mp-mob nav {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 14px 0 8px;
+    }
+    .mp-side {
+      flex: 0 0 250px;
+      padding: 32px 20px;
+      border-right: 1px solid #ECECEC;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-height: 100vh;
+      background: #fff;
+      position: sticky;
+      top: 0;
+      align-self: flex-start;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .nav-sec-title {
+      padding: 14px 14px 4px;
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: #71717A;
+      font-weight: 600;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      color: #555;
+      background: transparent;
+      font-weight: 400;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .nav-item:hover {
+      background: #F8F8FC;
+      color: #111;
+    }
+    .nav-item.active {
+      color: #111;
+      background: #F1F0FB;
+      font-weight: 600;
+    }
+    .nav-item.active .badge-count {
+      background: #3B3BDB;
+      color: #fff;
+    }
+    .badge-count {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #ECECEC;
+      color: #555;
+    }
+    .mp-main {
+      flex: 999 1 560px;
+      min-width: 0;
+      padding: 48px 56px;
+      background: #fff;
+    }
+    .page-title {
+      margin: 0 0 6px;
+      font: 600 38px/1.15 Newsreader, 'Noto Serif Ethiopic', 'Nyala', 'Abyssinica SIL', serif;
+      color: #111;
+      letter-spacing: -0.01em;
+    }
+    .page-sub {
+      margin: 0 0 32px;
+      color: #666;
+      font-size: 15px;
+    }
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 18px;
+      min-height: 42px;
+      border-radius: 10px;
+      font: 500 14px Inter, sans-serif;
+      cursor: pointer;
+      border: 1px solid #D4D4D4;
+      background: #fff;
+      color: #111;
+      transition: all 0.15s ease;
+    }
+    .btn-action:hover {
+      background: #F8F8FC;
+      border-color: #BEBEBE;
+    }
+    .btn-primary {
+      background: #3B3BDB;
+      color: #fff;
+      border-color: #3B3BDB;
+      font-weight: 600;
+    }
+    .btn-primary:hover {
+      background: #2E2EB8;
+      border-color: #2E2EB8;
+    }
+    .btn-danger {
+      color: #8A1C1C;
+      border-color: #F87171;
+    }
+    .btn-danger:hover {
+      background: #FEF2F2;
+      border-color: #EF4444;
+    }
+    .chip {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    .chip-success { background: #DDF1E8; color: #1E5A3A; }
+    .chip-warning { background: #FFE7D6; color: #7A2E00; }
+    .chip-danger { background: #FDE2E2; color: #8A1C1C; }
+    .chip-neutral { background: #ECECEC; color: #444; }
+    .chip-accent { background: #F1F0FB; color: #3B3BDB; }
+
+    @media (max-width: 900px) {
+      .mp-side { display: none !important; }
+      .mp-mob { display: block; }
+      .mp-main { padding: 28px 20px !important; }
+      .page-title { font-size: 32px !important; }
+    }
+    @media (max-width: 520px) {
+      .mp-grid { grid-template-columns: 1fr !important; }
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+<div style="display: flex; flex-wrap: wrap; width: 100%; min-height: 100vh; background: #fff;">
+  <!-- Mobile Header -->
+  <header class="mp-mob">
+    <details>
+      <summary>
+        <span style="font: 600 26px Newsreader, 'Noto Serif Ethiopic', 'Nyala', 'Abyssinica SIL', serif; color: #111;">
+          Mypen <span style="font: 600 11px Inter, sans-serif; color: #3B3BDB; letter-spacing: 1px; padding: 2px 7px; background: #F1F0FB; border-radius: 999px;">ADMIN</span>
+        </span>
+        <span class="mp-btn">Menu</span>
+      </summary>
+      <nav>
+        <span class="nav-sec-title">Overview</span>
+        <a href="{% url 'admin_home' %}" class="nav-item {% if active_tab == 'overview' %}active{% endif %}">Overview</a>
+
+        <span class="nav-sec-title">Moderation</span>
+        <a href="{% url 'admin_reports' %}" class="nav-item {% if active_tab == 'reports' %}active{% endif %}">
+          <span>Reports</span>
+          {% if pending_reports_count %}<span class="badge-count">{{ pending_reports_count }}</span>{% endif %}
+        </a>
+        <a href="{% url 'admin_content' %}" class="nav-item {% if active_tab == 'content' %}active{% endif %}">Content</a>
+        <a href="{% url 'admin_users' %}" class="nav-item {% if active_tab == 'users' %}active{% endif %}">Users</a>
+
+        <span class="nav-sec-title">Money</span>
+
+        <span class="nav-sec-title">Community</span>
+        <a href="{% url 'admin_contests' %}" class="nav-item {% if active_tab == 'contests' %}active{% endif %}">Contests</a>
+        <a href="{% url 'admin_featured' %}" class="nav-item {% if active_tab == 'featured' %}active{% endif %}">Featured</a>
+
+        <span class="nav-sec-title">System</span>
+        <a href="{% url 'admin_settings' %}" class="nav-item {% if active_tab == 'settings' %}active{% endif %}">Settings</a>
+      </nav>
+      <div style="padding: 12px 0 8px; border-top: 1px solid #ECECEC; margin-top: 8px;">
+        <a href="{% url 'index' %}" style="display: block; text-align: center; color: #111; padding: 10px; font-size: 14px; border: 1px solid #E2E2E2; border-radius: 12px;">← Back to site</a>
+      </div>
+    </details>
+  </header>
+
+  <!-- Desktop Sidebar -->
+  <aside class="mp-side">
+    <div>
+      <a href="{% url 'admin_home' %}" style="font: 600 30px Newsreader, 'Noto Serif Ethiopic', 'Nyala', 'Abyssinica SIL', serif; color: #111; text-decoration: none; padding-left: 14px; display: inline-block;">Mypen</a><br>
+      <span style="display: inline-block; margin: 6px 0 0 14px; padding: 3px 9px; border-radius: 999px; background: #3B3BDB; color: #fff; font-size: 11px; font-weight: 600; letter-spacing: 1px;">ADMIN</span>
+    </div>
+
+    <nav style="display: flex; flex-direction: column; gap: 2px;">
+      <span class="nav-sec-title">Overview</span>
+      <a href="{% url 'admin_home' %}" class="nav-item {% if active_tab == 'overview' %}active{% endif %}">Overview</a>
+
+      <span class="nav-sec-title">Moderation</span>
+      <a href="{% url 'admin_reports' %}" class="nav-item {% if active_tab == 'reports' %}active{% endif %}">
+        <span>Reports</span>
+        {% if pending_reports_count %}<span class="badge-count">{{ pending_reports_count }}</span>{% endif %}
+      </a>
+      <a href="{% url 'admin_content' %}" class="nav-item {% if active_tab == 'content' %}active{% endif %}">Content</a>
+      <a href="{% url 'admin_users' %}" class="nav-item {% if active_tab == 'users' %}active{% endif %}">Users</a>
+
+      <span class="nav-sec-title">Money</span>
+
+      <span class="nav-sec-title">Community</span>
+      <a href="{% url 'admin_contests' %}" class="nav-item {% if active_tab == 'contests' %}active{% endif %}">Contests</a>
+      <a href="{% url 'admin_featured' %}" class="nav-item {% if active_tab == 'featured' %}active{% endif %}">Featured</a>
+
+      <span class="nav-sec-title">System</span>
+      <a href="{% url 'admin_settings' %}" class="nav-item {% if active_tab == 'settings' %}active{% endif %}">Settings</a>
+    </nav>
+
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 14px; padding-top: 16px; border-top: 1px solid #ECECEC;">
+      <a href="{% url 'index' %}" style="text-align: center; color: #111; padding: 10px; font-size: 14px; border: 1px solid #E2E2E2; border-radius: 12px; transition: all 0.15s ease;">← Back to site</a>
+      <div style="font-size: 13px; color: #666; padding-left: 14px;">
+        Signed in as <b style="color: #111;">{% if request.user.is_authenticated %}{{ request.user.username }}{% else %}Admin{% endif %}</b>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Block -->
+  <main class="mp-main">
+    {% block admin_content %}{% endblock %}
+  </main>
+</div>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

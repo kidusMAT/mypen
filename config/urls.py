@@ -16,19 +16,51 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-from newapp.views import index, scripts , books , poems, write, write_chapter , create_content, discover, feed, dashboard, manage_book, add_chapter, save_chapter_ajax, add_chapter_ajax, update_book_metadata_ajax, view_book_public, delete_book, delete_script, delete_poem, read_chapter, about, contact, privacy, terms, toggle_like_chapter, toggle_bookmark_book, toggle_like_book, writing_tips, contests, contest_list, contest_detail, join_contest, write_script, save_script_ajax, create_script_ajax, read_script, read_poem, coming_soon, write_poem, create_poem_ajax, save_poem_ajax, toggle_like_script, toggle_bookmark_script, toggle_like_poem, toggle_bookmark_poem, delete_book_ajax, submit_contest_entry, update_phone_number, reviews_page, movie_detail_page, ajax_add_movie, ajax_add_movie_comment, ajax_rate_movie, ajax_delete_movie_comment, book_review_detail_page, ajax_add_book_review, ajax_add_book_comment, ajax_rate_book_review, ajax_delete_book_comment, ajax_delete_profile_comment, profile_view, edit_profile, add_profile_comment, get_profile_comments_ajax, authors_list, confessions_page, get_confessions_ajax, get_confession_comments_ajax, add_confession_ajax, toggle_like_confession, add_confession_comment_ajax, ajax_delete_confession, ajax_delete_confession_comment, ajax_delete_movie, ajax_delete_book_review, ajax_delete_contest, ajax_upload_cover, ajax_remove_cover, ajax_update_status, write_episode, read_episode, save_episode_ajax, add_episode_ajax, manage_script, ajax_live_search, create_contest, manage_contests, edit_contest
+from newapp.views import (
+    index, trending, scripts , books , poems, write, write_chapter , create_content, discover, feed, dashboard, earnings, support_writer, payout_view, paid_chapter_view, membership_view, commissions_view, manage_book, add_chapter, save_chapter_ajax, add_chapter_ajax, update_book_metadata_ajax, view_book_public, delete_book, delete_script, delete_poem, read_chapter, about, contact, privacy, terms, toggle_like_chapter, toggle_bookmark_book, toggle_like_book, writing_tips, contests, contest_list, contest_detail, join_contest, write_script, save_script_ajax, create_script_ajax, read_script, read_poem, coming_soon, write_poem, create_poem_ajax, save_poem_ajax, toggle_like_script, toggle_bookmark_script, toggle_like_poem, toggle_bookmark_poem, delete_book_ajax, submit_contest_entry, update_phone_number, reviews_page, movie_detail_page, ajax_add_movie, ajax_add_movie_comment, ajax_rate_movie, ajax_delete_movie_comment, book_review_detail_page, ajax_add_book_review, ajax_add_book_comment, ajax_rate_book_review, ajax_delete_book_comment, ajax_delete_profile_comment, profile_view, edit_profile, add_profile_comment, get_profile_comments_ajax, authors_list, confessions_page, get_confessions_ajax, get_confession_comments_ajax, add_confession_ajax, toggle_like_confession, add_confession_comment_ajax, ajax_delete_confession, ajax_delete_confession_comment, ajax_delete_movie, ajax_delete_book_review, ajax_delete_contest, ajax_upload_cover, ajax_remove_cover, ajax_update_status, write_episode, read_episode, save_episode_ajax, add_episode_ajax, manage_script, ajax_live_search, create_contest, manage_contests, edit_contest, library_view, search_page, notifications_page, daily_prompt,
+    admin_home, admin_reports, admin_reports_resolve, admin_content, admin_content_toggle_feature, admin_content_toggle_hide, admin_users, admin_users_toggle_status, admin_payouts, admin_payouts_action, admin_contests, admin_featured, admin_settings
+)
 from django.views.generic.base import RedirectView
 
 
 urlpatterns = [
     path('coming-soon/', coming_soon, name='coming_soon'),
+    # Admin Portal Suite (under /only_for_me/ before Django admin catch-all)
+    path('only_for_me/portal/', admin_home, name='admin_home'),
+    path('only_for_me/reports/', admin_reports, name='admin_reports'),
+    path('only_for_me/reports/resolve/', admin_reports_resolve, name='admin_reports_resolve'),
+    path('only_for_me/content/', admin_content, name='admin_content'),
+    path('only_for_me/content/toggle-feature/', admin_content_toggle_feature, name='admin_content_toggle_feature'),
+    path('only_for_me/content/toggle-hide/', admin_content_toggle_hide, name='admin_content_toggle_hide'),
+    path('only_for_me/users/', admin_users, name='admin_users'),
+    path('only_for_me/users/toggle-status/', admin_users_toggle_status, name='admin_users_toggle_status'),
+    # path('only_for_me/payouts/', admin_payouts, name='admin_payouts'),
+    # path('only_for_me/payouts/action/', admin_payouts_action, name='admin_payouts_action'),
+    path('only_for_me/contests/', admin_contests, name='admin_contests'),
+    path('only_for_me/featured/', admin_featured, name='admin_featured'),
+    path('only_for_me/settings/', admin_settings, name='admin_settings'),
     path('only_for_me/', admin.site.urls),
     path('', index, name='index'),
     path('favicon.ico', RedirectView.as_view(url='/static/newapp/images/favicon.svg', permanent=True)),
     path('discover/', discover, name='discover'),
+    path('trending/', trending, name='trending'),
+    path('library/', library_view, name='library'),
+    path('search/', search_page, name='search'),
+    path('notifications/', notifications_page, name='notifications'),
+    path('prompt/', daily_prompt, name='daily_prompt'),
     path('ajax/live-search/', ajax_live_search, name='ajax_live_search'),
     path('feed/', feed, name='feed'),
     path('dashboard/', dashboard, name='dashboard'),
+    # FUTURE MONETIZATION (archived in future_monetization/ until licensed)
+    # path('earnings/', earnings, name='earnings'),
+    # path('payout/', payout_view, name='payout'),
+    # path('tip/', support_writer, name='support_writer'),
+    # path('tip/<str:username>/', support_writer, name='support_writer_user'),
+    # path('paid-chapter/', paid_chapter_view, name='paid_chapter'),
+    # path('chapter/<int:chapter_id>/unlock/', paid_chapter_view, name='unlock_chapter'),
+    # path('membership/', membership_view, name='membership'),
+    # path('membership/<str:username>/', membership_view, name='membership_user'),
+    # path('commissions/', commissions_view, name='commissions'),
     path('book/<int:book_id>/manage/', manage_book, name='manage_book'),
     path('script/<int:script_id>/manage/', manage_script, name='manage_script'),
     path('book/<int:book_id>/add-chapter/', add_chapter, name='add_chapter'),

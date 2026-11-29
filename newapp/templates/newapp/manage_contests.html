@@ -4,60 +4,81 @@
 {% block title %} Manage Contests - Mypen {% endblock %}
 
 {% block content %}
-<main class="static-page">
-    <section class="static-header">
+<main class="static-page manage-contests-page">
+    <section class="static-header manage-header">
         <div class="static-container">
-            <h1><i class="fa-solid fa-gear"></i> Manage Contests</h1>
+            <h1 class="manage-title"><i class="fa-solid fa-gear"></i> Manage Contests</h1>
             <p class="subtitle">Update statuses, choose winners, and oversee all writing contests.</p>
-            <div style="margin-top: 20px;">
-                <a href="{% url 'contest_list' %}" class="btn-subtle" style="text-decoration: none; display: inline-block; padding: 10px 20px; background: rgba(255,255,255,0.1); color: white; border-radius: 8px;">Back to Contests</a>
-                <a href="{% url 'create_contest' %}" class="btn-primary" style="background-color: #28a745; text-decoration: none; display: inline-block; padding: 10px 20px; border-radius: 8px; margin-left: 10px;"><i class="fa-solid fa-plus"></i> New Contest</a>
+            <div class="manage-header-buttons">
+                <a href="{% url 'contest_list' %}" class="manage-btn manage-btn-back">
+                    <i class="fa-solid fa-arrow-left"></i> Back to Contests
+                </a>
+                <a href="{% url 'create_contest' %}" class="manage-btn manage-btn-create">
+                    <i class="fa-solid fa-plus"></i> New Contest
+                </a>
             </div>
         </div>
     </section>
 
-    <section class="static-content" style="padding: 40px 20px;">
+    <section class="static-content manage-content">
         <div class="static-container">
-            <div class="table-responsive" style="background: white; border-radius: 15px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
-                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+
+            <!-- Desktop Table View (screens > 768px) -->
+            <div class="manage-table-wrapper table-wrap">
+                <table class="manage-table">
                     <thead>
-                        <tr style="background: #f9fafb; border-bottom: 2px solid #eee;">
-                            <th style="padding: 15px 20px; color: #666; font-weight: 600;">Title</th>
-                            <th style="padding: 15px 20px; color: #666; font-weight: 600;">Status</th>
-                            <th style="padding: 15px 20px; color: #666; font-weight: 600;">Type</th>
-                            <th style="padding: 15px 20px; color: #666; font-weight: 600;">Start Date</th>
-                            <th style="padding: 15px 20px; color: #666; font-weight: 600;">End Date</th>
-                            <th style="padding: 15px 20px; color: #666; font-weight: 600;">Actions</th>
+                        <tr>
+                            <th>Title</th>
+                            <th>Status</th>
+                            <th>Type</th>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th style="text-align: right;">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for contest in contests %}
-                        <tr style="border-bottom: 1px solid #eee; transition: background 0.2s;">
-                            <td style="padding: 15px 20px; color: #111; font-weight: 500;">
-                                <a href="{% url 'contest_detail' contest.id %}" style="color: inherit; text-decoration: none;">{{ contest.title }}</a>
-                            </td>
-                            <td style="padding: 15px 20px;">
-                                {% if contest.status == 'ACTIVE' %}
-                                <span style="background: #e6f4ea; color: #1e8e3e; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: bold;">Active</span>
-                                {% elif contest.status == 'COMPLETED' %}
-                                <span style="background: #fce8e6; color: #d93025; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: bold;">Completed</span>
-                                {% else %}
-                                <span style="background: #f1f3f4; color: #5f6368; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: bold;">Draft</span>
+                        <tr>
+                            <td class="col-title">
+                                <a href="{% url 'contest_detail' contest.id %}" class="table-contest-link">{{ contest.title }}</a>
+                                {% if contest.winner %}
+                                <div class="table-winner-info">
+                                    <i class="fa-solid fa-crown" style="color: #eab308;"></i> Winner: {{ contest.winner.username }}
+                                    {% if contest.winner.authorprofile.phone_number %}
+                                    <a href="tel:{{ contest.winner.authorprofile.phone_number }}" class="winner-phone" title="Call/Send prize">
+                                        📞 {{ contest.winner.authorprofile.phone_number }}
+                                    </a>
+                                    {% endif %}
+                                </div>
                                 {% endif %}
                             </td>
-                            <td style="padding: 15px 20px; color: #444;">{{ contest.get_contest_type_display }}</td>
-                            <td style="padding: 15px 20px; color: #666; font-size: 14px;">{{ contest.start_date|date:"M d, Y" }}</td>
-                            <td style="padding: 15px 20px; color: #666; font-size: 14px;">{{ contest.end_date|date:"M d, Y" }}</td>
-                            <td style="padding: 15px 20px;">
-                                <div style="display: flex; gap: 8px; align-items: center;">
-                                    <a href="{% url 'edit_contest' contest.id %}" class="btn-primary" style="font-size: 12px; padding: 5px 10px; text-decoration: none; border-radius: 4px; background-color: #111; color: white; white-space: nowrap;">Edit</a>
-                                    <button onclick="deleteContest({{ contest.id }}, '{{ contest.title }}')" class="btn-delete" style="font-size: 12px; padding: 5px 10px; border-radius: 4px; background-color: #dc3545; color: white; border: none; cursor: pointer; white-space: nowrap; transition: background-color 0.2s;">Delete</button>
+                            <td>
+                                {% if contest.status == 'ACTIVE' %}
+                                <span class="badge-status badge-active">Active</span>
+                                {% elif contest.status == 'COMPLETED' %}
+                                <span class="badge-status badge-completed">Completed</span>
+                                {% else %}
+                                <span class="badge-status badge-draft">Draft</span>
+                                {% endif %}
+                            </td>
+                            <td class="col-type">{{ contest.get_contest_type_display }}</td>
+                            <td class="col-date">{{ contest.start_date|date:"M d, Y" }}</td>
+                            <td class="col-date">{{ contest.end_date|date:"M d, Y" }}</td>
+                            <td>
+                                <div class="table-actions">
+                                    <a href="{% url 'edit_contest' contest.id %}" class="btn-action-edit">
+                                        <i class="fa-solid fa-pen-to-square"></i> Edit
+                                    </a>
+                                    <button type="button" onclick="deleteContest({{ contest.id }}, '{{ contest.title|escapejs }}')" class="btn-action-delete">
+                                        <i class="fa-solid fa-trash-can"></i> Delete
+                                    </button>
                                 </div>
                             </td>
                         </tr>
                         {% empty %}
                         <tr>
-                            <td colspan="6" style="padding: 40px; text-align: center; color: #888;">
+                            <td colspan="6" class="table-empty">
+                                <i class="fa-solid fa-trophy" style="font-size: 2rem; color: #ccc; margin-bottom: 10px; display: block;"></i>
                                 No contests found. Create your first one above!
                             </td>
                         </tr>
@@ -65,6 +86,64 @@
                     </tbody>
                 </table>
             </div>
+
+            <!-- Mobile Card View (screens <= 768px) -->
+            <div class="manage-cards-wrapper">
+                {% for contest in contests %}
+                <div class="contest-card-mobile">
+                    <div class="card-head">
+                        <a href="{% url 'contest_detail' contest.id %}" class="card-contest-title">{{ contest.title }}</a>
+                        {% if contest.status == 'ACTIVE' %}
+                        <span class="badge-status badge-active">Active</span>
+                        {% elif contest.status == 'COMPLETED' %}
+                        <span class="badge-status badge-completed">Completed</span>
+                        {% else %}
+                        <span class="badge-status badge-draft">Draft</span>
+                        {% endif %}
+                    </div>
+
+                    <div class="card-meta">
+                        <span class="card-meta-pill">
+                            <i class="fa-solid fa-layer-group"></i> {{ contest.get_contest_type_display }}
+                        </span>
+                        <span class="card-meta-pill">
+                            <i class="fa-regular fa-calendar"></i> {{ contest.start_date|date:"M d, Y" }} &ndash; {{ contest.end_date|date:"M d, Y" }}
+                        </span>
+                    </div>
+
+                    {% if contest.winner %}
+                    <div class="card-winner-banner">
+                        <div class="winner-name">
+                            <i class="fa-solid fa-crown" style="color: #eab308;"></i> Winner: <strong>{{ contest.winner.username }}</strong>
+                        </div>
+                        {% if contest.winner.authorprofile.phone_number %}
+                        <a href="tel:{{ contest.winner.authorprofile.phone_number }}" class="winner-phone-btn">
+                            📞 {{ contest.winner.authorprofile.phone_number }}
+                        </a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    <div class="card-actions-grid">
+                        <a href="{% url 'edit_contest' contest.id %}" class="btn-action-edit">
+                            <i class="fa-solid fa-pen-to-square"></i> Edit
+                        </a>
+                        <button type="button" onclick="deleteContest({{ contest.id }}, '{{ contest.title|escapejs }}')" class="btn-action-delete">
+                            <i class="fa-solid fa-trash-can"></i> Delete
+                        </button>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="empty-state-card">
+                    <i class="fa-solid fa-trophy" style="font-size: 2.5rem; color: #cbd5e1; margin-bottom: 12px; display: block;"></i>
+                    <p style="margin: 0 0 15px; color: #64748b; font-size: 15px;">No contests found. Create your first one above!</p>
+                    <a href="{% url 'create_contest' %}" class="manage-btn manage-btn-create" style="display: inline-flex;">
+                        <i class="fa-solid fa-plus"></i> New Contest
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+
         </div>
     </section>
 </main>
@@ -74,27 +153,378 @@
     <div class="modal-content">
         <div class="modal-header">
             <h3>Confirm Deletion</h3>
-            <button class="modal-close" onclick="closeModal()">&times;</button>
+            <button type="button" class="modal-close" onclick="closeModal()">&times;</button>
         </div>
         <div class="modal-body">
             <p id="modalMessage">Are you sure you want to delete this contest?</p>
         </div>
         <div class="modal-footer">
-            <button class="btn-cancel" onclick="closeModal()">Cancel</button>
-            <button class="btn-confirm-delete" id="confirmDeleteBtn">Delete</button>
+            <button type="button" class="btn-cancel" onclick="closeModal()">Cancel</button>
+            <button type="button" class="btn-confirm-delete" id="confirmDeleteBtn">Delete</button>
         </div>
     </div>
 </div>
 
 <style>
-    tbody tr:hover {
-        background-color: #f9fafb;
+    /* Scoped Manage Contests Page Styles */
+    .manage-contests-page {
+        min-height: 100vh;
+        background-color: #fbf9f6;
     }
-    
-    .btn-delete:hover {
-        background-color: #c82333;
+
+    .manage-contests-page .manage-header {
+        padding: 70px 20px 50px;
+        text-align: center;
     }
-    
+
+    .manage-contests-page .manage-title {
+        font-family: Georgia, serif;
+        font-size: 42px;
+        margin-bottom: 12px;
+        letter-spacing: -0.5px;
+    }
+
+    .manage-contests-page .subtitle {
+        font-size: 16px;
+        opacity: 0.9;
+        max-width: 650px;
+        margin: 0 auto;
+        line-height: 1.5;
+    }
+
+    .manage-header-buttons {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        margin-top: 22px;
+        flex-wrap: wrap;
+    }
+
+    .manage-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        box-sizing: border-box;
+        cursor: pointer;
+        line-height: 1.4;
+    }
+
+    .manage-btn-back {
+        background: rgba(255, 255, 255, 0.12);
+        color: #ffffff !important;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .manage-btn-back:hover {
+        background: rgba(255, 255, 255, 0.22);
+        color: #ffffff !important;
+    }
+
+    .manage-btn-create {
+        background: #28a745;
+        color: #ffffff !important;
+        border: 1px solid transparent;
+        box-shadow: 0 2px 6px rgba(40, 167, 69, 0.3);
+    }
+
+    .manage-btn-create:hover {
+        background: #218838;
+        color: #ffffff !important;
+    }
+
+    .manage-content {
+        padding: 35px 0 60px;
+    }
+
+    /* Status Badges */
+    .badge-status {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+        text-transform: capitalize;
+        white-space: nowrap;
+    }
+
+    .badge-active {
+        background: #e6f4ea;
+        color: #1e8e3e;
+        border: 1px solid rgba(30, 142, 62, 0.2);
+    }
+
+    .badge-completed {
+        background: #fce8e6;
+        color: #d93025;
+        border: 1px solid rgba(217, 48, 37, 0.2);
+    }
+
+    .badge-draft {
+        background: #f1f3f4;
+        color: #5f6368;
+        border: 1px solid rgba(95, 99, 104, 0.2);
+    }
+
+    /* Action Buttons */
+    .btn-action-edit,
+    .btn-action-delete {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 7px 14px;
+        border-radius: 6px;
+        text-decoration: none;
+        cursor: pointer;
+        border: none;
+        transition: all 0.2s ease;
+        box-sizing: border-box;
+        line-height: 1.4;
+    }
+
+    .btn-action-edit {
+        background-color: #1f2937;
+        color: #ffffff !important;
+    }
+
+    .btn-action-edit:hover {
+        background-color: #111827;
+        color: #ffffff !important;
+    }
+
+    .btn-action-delete {
+        background-color: #dc2626;
+        color: #ffffff !important;
+    }
+
+    .btn-action-delete:hover {
+        background-color: #b91c1c;
+        color: #ffffff !important;
+    }
+
+    /* Desktop Table */
+    .manage-table-wrapper {
+        background: #ffffff;
+        border-radius: 14px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        border: 1px solid #edf2f7;
+    }
+
+    .manage-table {
+        width: 100%;
+        min-width: 650px;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .manage-table thead tr {
+        background: #f9fafb;
+        border-bottom: 2px solid #e5e7eb;
+    }
+
+    .manage-table th {
+        padding: 16px 20px;
+        color: #4b5563;
+        font-weight: 600;
+        font-size: 14px;
+        letter-spacing: 0.3px;
+    }
+
+    .manage-table tbody tr {
+        border-bottom: 1px solid #f1f3f5;
+        transition: background 0.15s ease;
+    }
+
+    .manage-table tbody tr:hover {
+        background-color: #f8fafc;
+    }
+
+    .manage-table td {
+        padding: 16px 20px;
+        color: #374151;
+        font-size: 14px;
+        vertical-align: middle;
+    }
+
+    .table-contest-link {
+        color: #111827;
+        font-weight: 600;
+        font-size: 15px;
+        text-decoration: none;
+        transition: color 0.2s;
+    }
+
+    .table-contest-link:hover {
+        color: #D48C11;
+    }
+
+    .table-winner-info {
+        margin-top: 5px;
+        font-size: 12px;
+        color: #15803d;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    .winner-phone {
+        color: #D48C11;
+        font-weight: 600;
+        text-decoration: none;
+        margin-left: 4px;
+    }
+
+    .winner-phone:hover {
+        text-decoration: underline;
+    }
+
+    .table-actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        justify-content: flex-end;
+    }
+
+    .table-empty {
+        padding: 50px 20px;
+        text-align: center;
+        color: #6b7280;
+        font-size: 15px;
+    }
+
+    /* Mobile Cards */
+    .manage-cards-wrapper {
+        display: none;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .contest-card-mobile {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 16px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .card-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .card-contest-title {
+        font-size: 17px;
+        font-weight: 700;
+        color: #111827;
+        text-decoration: none;
+        line-height: 1.35;
+        flex: 1;
+        word-break: break-word;
+    }
+
+    .card-contest-title:hover {
+        color: #D48C11;
+    }
+
+    .card-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+    }
+
+    .card-meta-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: #f3f4f6;
+        color: #4b5563;
+        font-size: 12px;
+        padding: 5px 10px;
+        border-radius: 6px;
+        font-weight: 500;
+    }
+
+    .card-meta-pill i {
+        color: #6b7280;
+        font-size: 11px;
+    }
+
+    .card-winner-banner {
+        background: #fefce8;
+        border: 1px solid #fef08a;
+        border-radius: 8px;
+        padding: 10px 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .winner-name {
+        font-size: 13px;
+        color: #854d0e;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .winner-phone-btn {
+        font-size: 12px;
+        color: #9a3412;
+        background: #ffedd5;
+        padding: 4px 8px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-weight: 600;
+        margin-left: auto;
+    }
+
+    .card-actions-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 4px;
+        padding-top: 12px;
+        border-top: 1px solid #f3f4f6;
+    }
+
+    .card-actions-grid .btn-action-edit,
+    .card-actions-grid .btn-action-delete {
+        width: 100%;
+        padding: 9px 12px;
+        font-size: 13px;
+    }
+
+    .empty-state-card {
+        background: #ffffff;
+        border: 1px dashed #cbd5e1;
+        border-radius: 12px;
+        padding: 40px 20px;
+        text-align: center;
+    }
+
     /* Modal Styles */
     .modal {
         position: fixed;
@@ -103,24 +533,27 @@
         top: 0;
         width: 100%;
         height: 100%;
-        background-color: rgba(0, 0, 0, 0.5);
+        background-color: rgba(0, 0, 0, 0.55);
         display: flex;
         align-items: center;
         justify-content: center;
+        padding: 16px;
+        box-sizing: border-box;
     }
-    
+
     .modal-content {
-        background-color: white;
+        background-color: #ffffff;
         border-radius: 12px;
-        width: 90%;
-        max-width: 400px;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-        animation: modalSlideIn 0.3s ease-out;
+        width: 100%;
+        max-width: 420px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        animation: modalSlideIn 0.25s ease-out;
+        overflow: hidden;
     }
-    
+
     @keyframes modalSlideIn {
         from {
-            transform: translateY(-50px);
+            transform: translateY(-20px);
             opacity: 0;
         }
         to {
@@ -128,27 +561,27 @@
             opacity: 1;
         }
     }
-    
+
     .modal-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 20px 24px;
+        padding: 18px 22px;
         border-bottom: 1px solid #e5e7eb;
     }
-    
+
     .modal-header h3 {
         margin: 0;
-        color: #111;
+        color: #111827;
         font-size: 18px;
-        font-weight: 600;
+        font-weight: 700;
     }
-    
+
     .modal-close {
         background: none;
         border: none;
         font-size: 24px;
-        color: #6b7280;
+        color: #9ca3af;
         cursor: pointer;
         padding: 0;
         width: 32px;
@@ -156,37 +589,38 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        border-radius: 4px;
+        border-radius: 6px;
         transition: background-color 0.2s;
     }
-    
+
     .modal-close:hover {
         background-color: #f3f4f6;
-        color: #111;
+        color: #111827;
     }
-    
+
     .modal-body {
-        padding: 24px;
+        padding: 22px;
     }
-    
+
     .modal-body p {
         margin: 0;
         color: #4b5563;
         line-height: 1.5;
         font-size: 15px;
     }
-    
+
     .modal-footer {
         display: flex;
         justify-content: flex-end;
-        gap: 12px;
-        padding: 16px 24px;
+        gap: 10px;
+        padding: 14px 22px;
         border-top: 1px solid #e5e7eb;
+        background: #f9fafb;
     }
-    
+
     .btn-cancel {
         padding: 8px 16px;
-        background-color: white;
+        background-color: #ffffff;
         border: 1px solid #d1d5db;
         border-radius: 6px;
         color: #374151;
@@ -195,26 +629,82 @@
         cursor: pointer;
         transition: all 0.2s;
     }
-    
+
     .btn-cancel:hover {
-        background-color: #f9fafb;
+        background-color: #f3f4f6;
         border-color: #9ca3af;
     }
-    
+
     .btn-confirm-delete {
-        padding: 8px 16px;
-        background-color: #dc3545;
+        padding: 8px 18px;
+        background-color: #dc2626;
         border: none;
         border-radius: 6px;
-        color: white;
+        color: #ffffff;
         font-size: 14px;
-        font-weight: 500;
+        font-weight: 600;
         cursor: pointer;
         transition: background-color 0.2s;
     }
-    
+
     .btn-confirm-delete:hover {
-        background-color: #c82333;
+        background-color: #b91c1c;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 768px) {
+        .manage-contests-page .manage-header {
+            padding: 40px 16px 30px;
+        }
+
+        .manage-contests-page .manage-title {
+            font-size: 28px !important;
+            margin-bottom: 8px;
+        }
+
+        .manage-contests-page .subtitle {
+            font-size: 14px;
+            padding: 0 5px;
+        }
+
+        .manage-header-buttons {
+            gap: 10px;
+            margin-top: 18px;
+            width: 100%;
+        }
+
+        .manage-header-buttons .manage-btn {
+            flex: 1 1 calc(50% - 10px);
+            min-width: 135px;
+            padding: 10px 14px;
+            font-size: 13px;
+        }
+
+        .manage-content {
+            padding: 20px 0 50px !important;
+        }
+
+        .manage-contests-page .static-container {
+            padding: 0 16px !important;
+        }
+
+        .manage-table-wrapper {
+            display: none !important;
+        }
+
+        .manage-cards-wrapper {
+            display: flex !important;
+        }
+    }
+
+    @media (min-width: 769px) {
+        .manage-table-wrapper {
+            display: block !important;
+        }
+
+        .manage-cards-wrapper {
+            display: none !important;
+        }
     }
 </style>
 

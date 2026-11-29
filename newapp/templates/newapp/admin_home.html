@@ -1,0 +1,65 @@
+{% extends 'newapp/admin_base.html' %}
+
+{% block title %}Mypen Admin Overview{% endblock %}
+
+{% block admin_content %}
+<h1 class="page-title">Overview</h1>
+<p class="page-sub">How Mypen is doing</p>
+
+<!-- Stat Cards -->
+<div style="display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 40px;">
+  <div style="flex: 1 1 170px; padding: 22px 26px; border: 1px solid #ECECEC; border-radius: 16px;">
+    <b style="font: 600 34px Newsreader, 'Noto Serif Ethiopic', 'Nyala', 'Abyssinica SIL', serif; color: #111;">{{ writers_count }}</b><br>
+    <span style="color: #666; font-size: 14px;">Writers</span>
+  </div>
+  <div style="flex: 1 1 170px; padding: 22px 26px; border: 1px solid #ECECEC; border-radius: 16px;">
+    <b style="font: 600 34px Newsreader, 'Noto Serif Ethiopic', 'Nyala', 'Abyssinica SIL', serif; color: #111;">{{ stories_count }}</b><br>
+    <span style="color: #666; font-size: 14px;">Stories</span>
+  </div>
+  <div style="flex: 1 1 170px; padding: 22px 26px; border: 1px solid #ECECEC; border-radius: 16px;">
+    <b style="font: 600 34px Newsreader, 'Noto Serif Ethiopic', 'Nyala', 'Abyssinica SIL', serif; color: #111;">{{ readers_count }}</b><br>
+    <span style="color: #666; font-size: 14px;">Readers</span>
+  </div>
+  <div style="flex: 1 1 170px; padding: 22px 26px; border: 1px solid #ECECEC; border-radius: 16px;">
+    <b style="font: 600 34px Newsreader, 'Noto Serif Ethiopic', 'Nyala', 'Abyssinica SIL', serif; color: #111;">{{ total_reads }}</b><br>
+    <span style="color: #666; font-size: 14px;">Total reads</span>
+  </div>
+</div>
+
+<!-- Two Columns: Needs Attention & Recent Activity -->
+<div style="display: flex; flex-wrap: wrap; gap: 48px;">
+  <!-- Left Column -->
+  <div style="flex: 1 1 320px;">
+    <h2 style="margin: 0 0 16px; font: 600 24px Newsreader, 'Noto Serif Ethiopic', 'Nyala', 'Abyssinica SIL', serif; color: #111;">Needs attention</h2>
+    
+    <a href="{% url 'admin_reports' %}" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0; border-bottom: 1px solid #ECECEC; text-decoration: none; color: #111; transition: opacity 0.15s ease;">
+      <span style="font-size: 15px;">Reports to review</span>
+      <b style="padding: 4px 12px; border-radius: 999px; background: #FFE7D6; color: #7A2E00; font-size: 14px;">{{ pending_reports_count }}</b>
+    </a>
+    
+    
+    <a href="{% url 'admin_users' %}" style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0; border-bottom: 1px solid #ECECEC; text-decoration: none; color: #111; transition: opacity 0.15s ease;">
+      <span style="font-size: 15px;">New writers to welcome</span>
+      <b style="padding: 4px 12px; border-radius: 999px; background: #FFE7D6; color: #7A2E00; font-size: 14px;">{{ new_writers_count }}</b>
+    </a>
+  </div>
+
+  <!-- Right Column -->
+  <div style="flex: 1 1 320px;">
+    <h2 style="margin: 0 0 16px; font: 600 24px Newsreader, 'Noto Serif Ethiopic', 'Nyala', 'Abyssinica SIL', serif; color: #111;">Recent activity</h2>
+    
+    {% for act in recent_activities %}
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 18px 0; border-bottom: 1px solid #ECECEC;">
+      <span style="flex: 1; font-size: 15px; color: #111;">{{ act.title }}</span>
+      <span style="font-size: 13px; color: #71717A;">{{ act.time_ago }}</span>
+    </div>
+    {% empty %}
+    <div style="padding: 18px 0; color: #888; font-size: 14px;">No recent activity yet.</div>
+    {% endfor %}
+  </div>
+</div>
+
+<p style="margin: 40px 0 0; color: #71717A; font-size: 13px;">
+  Writers, stories, readers and reads are computed from the live database.
+</p>
+{% endblock %}

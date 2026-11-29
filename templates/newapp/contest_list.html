@@ -1,242 +1,765 @@
-{% extends "newapp/_base.html" %}
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mypen Contests</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #fff;
+            color: #111;
+            -webkit-font-smoothing: antialiased;
+        }
+        a {
+            color: inherit;
+        }
+        .mypen-layout {
+            display: flex;
+            flex-wrap: wrap;
+            width: 100%;
+            min-height: 100vh;
+            background: #fff;
+        }
+        .mypen-sidebar {
+            flex: 0 0 240px;
+            width: 240px;
+            padding: 32px 20px;
+            border-right: 1px solid #ECECEC;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: #fff;
+        }
+        .mypen-logo {
+            font: 600 30px 'Newsreader', serif;
+            color: #111;
+            text-decoration: none;
+            padding-left: 14px;
+            display: block;
+        }
+        .nav-section {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .nav-label {
+            padding: 14px 14px 4px;
+            font-size: 12px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #6B6B6B;
+            font-weight: 600;
+        }
+        .nav-link {
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            text-decoration: none;
+            color: #555;
+            background: transparent;
+            font-weight: 400;
+            transition: all 0.15s ease;
+            display: block;
+        }
+        .nav-link:hover {
+            color: #111;
+            background: #F8F8FC;
+        }
+        .nav-link.active {
+            color: #111;
+            background: #F1F0FB;
+            font-weight: 600;
+        }
+        .btn-start-writing {
+            text-align: center;
+            background: #3B3BDB;
+            color: #fff !important;
+            padding: 13px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            display: block;
+            transition: background 0.15s ease;
+        }
+        .btn-start-writing:hover {
+            background: #2E2EC2;
+        }
+        .btn-auth {
+            text-align: center;
+            color: #111;
+            padding: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            border: 1px solid #E2E2E2;
+            border-radius: 12px;
+            display: block;
+            transition: background 0.15s ease;
+        }
+        .btn-auth:hover {
+            background: #F8F8F8;
+        }
+        .sidebar-footer {
+            font-size: 13px;
+            line-height: 2;
+            padding-left: 14px;
+        }
+        .sidebar-footer a {
+            color: #555;
+            text-decoration: none;
+        }
+        .sidebar-footer a:hover {
+            color: #111;
+            text-decoration: underline;
+        }
+        .mypen-main {
+            flex: 999 1 560px;
+            min-width: 0;
+            padding: 48px 56px;
+            background: #fff;
+        }
+        .page-title {
+            margin: 0 0 6px;
+            font: 600 44px 'Newsreader', serif;
+            color: #111;
+        }
+        .page-sub {
+            margin: 0 0 32px;
+            color: #555;
+            font-size: 16px;
+        }
+        .active-contest-card {
+            padding: 40px;
+            border-radius: 20px;
+            background: #F1F0FB;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        .contest-badge-active {
+            font-size: 13px;
+            color: #3B3BDB;
+            font-weight: 600;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            display: inline-block;
+            margin-bottom: 8px;
+        }
+        .contest-title-active {
+            margin: 4px 0 12px;
+            font: 600 34px 'Newsreader', serif;
+            color: #111;
+            line-height: 1.25;
+        }
+        .contest-desc-active {
+            color: #555;
+            font-size: 16px;
+            line-height: 1.6;
+            margin: 0 0 20px;
+            max-width: 800px;
+        }
+        .contest-meta-pill {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 24px;
+            color: #555;
+            font-size: 15px;
+        }
+        .contest-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-submit-story {
+            display: inline-block;
+            background: #3B3BDB;
+            color: #fff;
+            padding: 13px 24px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            border: 0;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+        .btn-submit-story:hover {
+            background: #2E2EC2;
+        }
+        .btn-view-details {
+            display: inline-block;
+            background: #fff;
+            color: #111;
+            padding: 12px 22px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 15px;
+            border: 1px solid #D5D5D5;
+            margin-left: 12px;
+            transition: all 0.15s ease;
+        }
+        .btn-view-details:hover {
+            border-color: #111;
+        }
+        .section-heading {
+            margin: 40px 0 20px;
+            font: 600 26px 'Newsreader', serif;
+            color: #111;
+        }
+        .winners-grid, .contests-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+        .winner-card, .contest-box {
+            padding: 24px;
+            border: 1px solid #ECECEC;
+            border-radius: 16px;
+            background: #fff;
+            text-decoration: none;
+            color: inherit;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .winner-card:hover, .contest-box:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.04);
+            border-color: #D4D4D4;
+        }
+        .winner-title {
+            font: 600 20px 'Newsreader', serif;
+            color: #111;
+            margin-bottom: 6px;
+            line-height: 1.3;
+        }
+        .winner-author {
+            margin: 4px 0 0;
+            color: #555;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .winner-contest-name {
+            font-size: 12px;
+            color: #888;
+            margin-top: 12px;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+        .entry-drawer {
+            display: none;
+            margin-top: 24px;
+            padding: 24px;
+            background: #fff;
+            border-radius: 14px;
+            border: 1px solid #E2E2E2;
+        }
+        .entry-drawer.active {
+            display: block;
+        }
+        .work-select-dropdown {
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid #D5D5D5;
+            font-size: 14px;
+            font-family: inherit;
+            color: #111;
+            background: #fff;
+            flex: 1;
+            min-width: 220px;
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal-box {
+            background: #fff;
+            border-radius: 16px;
+            padding: 32px;
+            width: 90%;
+            max-width: 440px;
+            box-shadow: 0 16px 36px rgba(0,0,0,0.15);
+        }
+        @media (max-width: 960px) {
+            .winners-grid, .contests-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .mypen-sidebar {
+                flex: 0 0 100%;
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #ECECEC;
+            }
+            .mypen-main {
+                padding: 32px 20px;
+            }
+        }
+        @media (max-width: 600px) {
+            .winners-grid, .contests-grid {
+                grid-template-columns: 1fr;
+            }
+            .active-contest-card {
+                padding: 24px 20px;
+            }
+            .btn-view-details {
+                margin-left: 0;
+                margin-top: 10px;
+                display: block;
+                text-align: center;
+            }
+        }
+    
+        .mp-mob {
+            display: none;
+            flex: 1 1 100%;
+            box-sizing: border-box;
+            padding: 10px 16px;
+            border-bottom: 1px solid #ECECEC;
+            background: #fff;
+        }
+        .mp-mob summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            list-style: none;
+            cursor: pointer;
+            min-height: 44px;
+        }
+        .mp-mob summary::marker,
+        .mp-mob summary::-webkit-details-marker {
+            display: none;
+            content: "";
+        }
+        .mp-mob .mp-btn {
+            padding: 10px 18px;
+            border: 1px solid #D4D4D4;
+            border-radius: 10px;
+            font: 600 14px Inter, sans-serif;
+            color: #111;
+        }
+        .mp-mob nav {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding: 12px 0;
+        }
+        .mp-mob .nav-label {
+            padding: 12px 14px 4px;
+            font-size: 12px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #6B6B6B;
+            font-weight: 600;
+        }
+        .mp-mob .nav-link {
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            text-decoration: none;
+            color: #555;
+            display: block;
+        }
+        @media (max-width: 900px) {
+            .mypen-layout { display: flex !important; flex-direction: column !important; flex-wrap: nowrap !important; }
+            .mypen-sidebar { display: none !important; }
+            .mp-mob { display: block !important; flex: 0 0 auto !important; width: 100% !important; }
+            .mypen-main, main { flex: 1 1 auto !important; width: 100% !important; padding: 28px 20px !important; min-width: 0 !important; max-width: 100% !important; }
+            .mypen-main h1, main h1 { font-size: 34px !important; line-height: 1.1 !important; letter-spacing: 0 !important; }
+            .mypen-main h2, main h2 { font-size: 24px !important; }
+        }
 
-{% block title %}Contests{% endblock %}
+    </style>
+</head>
+<body>
 
-{% block content %}
-<div class="contests-page">
-    <div class="page-header">
-        <h1>Writing Contests</h1>
-        <p>Participate in our writing competitions and showcase your talent</p>
-    </div>
-
-    <div class="contests-grid">
-        {% for contest in contests %}
-        <a href="{% url 'contest_detail' contest.id %}" class="contest-card">
-            <div class="contest-header">
-                <span class="contest-type">{{ contest.get_contest_type_display }}</span>
-                <span class="contest-status status-{{ contest.status|lower }}">{{ contest.get_status_display }}</span>
+<div class="mypen-layout">
+    <!-- Sidebar -->
+    <header class="mp-mob">
+        <details>
+            <summary>
+                <span style="font:600 28px Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif;color:#111">Mypen</span>
+                <span class="mp-btn">Menu</span>
+            </summary>
+            <nav>
+                <span class="nav-label">Explore</span>
+                <a href="{% url 'index' %}" class="nav-link">Home</a>
+                <a href="{% url 'discover' %}" class="nav-link">Discover</a>
+                <a href="{% url 'trending' %}" class="nav-link">Trending</a>
+                <a href="{% url 'poems' %}" class="nav-link">Poems</a>
+                <a href="{% url 'scripts' %}" class="nav-link">Scripts</a>
+                <a href="{% url 'books' %}" class="nav-link">Books</a>
+                <a href="{% url 'confessions' %}" class="nav-link">Confessions</a>
+                <a href="{% url 'movie_reviews' %}" class="nav-link">Reviews</a>
+                <a href="{% url 'search' %}" class="nav-link">Search</a>
+                <span class="nav-label">You</span>
+                <a href="{% url 'library' %}" class="nav-link">Library</a>
+                <a href="{% url 'write' %}" class="nav-link">Write</a>
+                <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+                <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
+                <span class="nav-label">Community</span>
+                <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+                <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
+                <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
+            </nav>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;padding-bottom:12px">
+                <a href="{% url 'write' %}" style="flex:1;text-align:center;background:#3B3BDB;color:#fff;padding:12px 16px;border-radius:12px;text-decoration:none;font-size:15px;font-weight:500">Start writing</a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'account_logout' %}" style="flex:1;text-align:center;color:#111;padding:10px 16px;border:1px solid #E2E2E2;border-radius:12px;text-decoration:none;font-size:14px">Sign out</a>
+                {% else %}
+                <a href="{% url 'account_login' %}" style="flex:1;text-align:center;color:#111;padding:10px 16px;border:1px solid #E2E2E2;border-radius:12px;text-decoration:none;font-size:14px">Sign in</a>
+                {% endif %}
             </div>
-            <h2 class="contest-title">{{ contest.title }}</h2>
-            <div class="contest-description editor-content">{{ contest.description|safe|truncatewords_html:30 }}</div>
+        </details>
+    </header>
+    <aside class="mypen-sidebar">
+        <a href="{% url 'index' %}" class="mypen-logo">Mypen</a>
+        
+        <nav class="nav-section">
+            <span class="nav-label">Explore</span>
+            <a href="{% url 'index' %}" class="nav-link">Home</a>
+            <a href="{% url 'discover' %}" class="nav-link">Discover</a>
+            <a href="{% url 'trending' %}" class="nav-link">Trending</a>
+            <a href="{% url 'poems' %}" class="nav-link">Poems</a>
+            <a href="{% url 'scripts' %}" class="nav-link">Scripts</a>
+            <a href="{% url 'books' %}" class="nav-link">Books</a>
+            <a href="{% url 'confessions' %}" class="nav-link">Confessions</a>
+            <a href="{% url 'movie_reviews' %}" class="nav-link">Reviews</a>
+            <a href="{% url 'search' %}" class="nav-link">Search</a>
             
-            <div class="contest-meta">
-                <div class="meta-item">
-                    <i class="fa-solid fa-users"></i>
-                    <span>{{ contest.participant_count }} Participants</span>
-                </div>
-                <div class="meta-item">
-                    <i class="fa-solid fa-calendar"></i>
-                    <span>{{ contest.start_date|date:"M d" }} - {{ contest.end_date|date:"M d" }}</span>
-                </div>
-            </div>
-            
-            {% if contest.prize %}
-            <div class="contest-prize">
-                <i class="fa-solid fa-trophy"></i>
-                <span>{{ contest.prize }}</span>
-            </div>
+            <span class="nav-label">You</span>
+            <a href="{% url 'library' %}" class="nav-link">Library</a>
+            <a href="{% url 'write' %}" class="nav-link">Write</a>
+            <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+            <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'edit_profile' %}" class="nav-link">Settings</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="nav-link">Settings</a>
             {% endif %}
             
-            <div class="contest-footer">
-                <span class="view-details">View Details <i class="fa-solid fa-arrow-right"></i></span>
+            <span class="nav-label">Community</span>
+            <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+            <a href="{% url 'contest_list' %}" class="nav-link active">Contests</a>
+            <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'profile_view' user.username %}" class="nav-link">Author profile</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="nav-link">Author profile</a>
+            {% endif %}
+        </nav>
+        
+        <a href="{% url 'write' %}" class="btn-start-writing">Start writing</a>
+        
+        {% if user.is_authenticated %}
+        <a href="{% url 'account_logout' %}" class="btn-auth">Sign out</a>
+        {% else %}
+        <a href="{% url 'account_login' %}" class="btn-auth">Sign in</a>
+        {% endif %}
+        
+        <div class="sidebar-footer">
+            <a href="{% url 'about' %}">About</a><br>
+            <a href="{% url 'privacy' %}">Privacy &amp; terms</a><br>
+            <a href="{% url 'contact' %}">Contact</a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="mypen-main">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
+            <div>
+                <h1 class="page-title">Contests</h1>
+                <p class="page-sub">Write to a theme, win readers</p>
             </div>
-        </a>
+            {% if user.is_staff %}
+            <div style="display: flex; gap: 10px;">
+                <a href="{% url 'create_contest' %}" style="display: inline-block; padding: 10px 18px; border-radius: 10px; background: #111; color: #fff; font-size: 14px; text-decoration: none; font-weight: 500;">+ Add Contest</a>
+                <a href="{% url 'manage_contests' %}" style="display: inline-block; padding: 10px 18px; border-radius: 10px; border: 1px solid #D5D5D5; color: #111; font-size: 14px; text-decoration: none; font-weight: 500;">Manage Contests</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Active Contests -->
+        {% for contest in active_contests %}
+        <div class="active-contest-card">
+            <span class="contest-badge-active">ACTIVE NOW &bull; {{ contest.get_contest_type_display }}</span>
+            <h2 class="contest-title-active">{{ contest.title }}</h2>
+            <div class="contest-desc-active">
+                {{ contest.description|safe|truncatewords_html:40 }}
+            </div>
+            <div class="contest-meta-pill">
+                {% if contest.prize %}
+                <div class="contest-meta-item">
+                    <span>🏆 Prize: <b>{{ contest.prize }}</b></span>
+                </div>
+                {% endif %}
+                <div class="contest-meta-item">
+                    <span>📅 Ends: <b>{{ contest.end_date|date:"F d, Y" }}</b></span>
+                </div>
+                <div class="contest-meta-item">
+                    <span>👥 <b>{{ contest.participant_count }}</b> Participants</span>
+                </div>
+            </div>
+            <div>
+                <button type="button" onclick="toggleEntryDrawer('{{ contest.id }}', '{{ contest.contest_type }}')" class="btn-submit-story">Submit your story</button>
+                <a href="{% url 'contest_detail' contest.id %}" class="btn-view-details">View Details</a>
+            </div>
+
+            <!-- Inline Entry Drawer -->
+            <div id="entry-drawer-{{ contest.id }}" class="entry-drawer">
+                <p style="margin: 0 0 16px; font-weight: 600; font-size: 15px; color: #111;">How would you like to enter?</p>
+                <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+                    <button type="button" onclick="writeNewEntry('{{ contest.id }}', '{{ contest.contest_type }}')" style="background: #111; color: #fff; padding: 10px 20px; border-radius: 10px; border: 0; font-size: 14px; cursor: pointer; font-weight: 500;">
+                        ✏️ Write New {{ contest.get_contest_type_display }}
+                    </button>
+                    <div style="display: flex; gap: 8px; flex: 1; min-width: 260px;">
+                        <select id="work-select-{{ contest.id }}" class="work-select-dropdown">
+                            <option value="">Select existing {{ contest.contest_type|lower }}...</option>
+                        </select>
+                        <button type="button" onclick="submitExistingEntry('{{ contest.id }}', '{{ contest.contest_type }}')" style="background: #3B3BDB; color: #fff; padding: 10px 20px; border-radius: 10px; border: 0; font-size: 14px; cursor: pointer; font-weight: 500;">
+                            Submit
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
         {% empty %}
-        <div class="no-contests">
-            <i class="fa-solid fa-trophy"></i>
-            <h3>No Active Contests</h3>
-            <p>Check back later for new writing competitions</p>
+        <div style="padding: 48px; text-align: center; border: 1px dashed #DDD; border-radius: 16px; margin-bottom: 40px;">
+            <p style="font-size: 16px; color: #777; margin: 0;">No active contests at the moment. Keep writing and check back soon!</p>
         </div>
         {% endfor %}
+
+        <!-- Upcoming Contests -->
+        {% if upcoming_contests %}
+        <h2 class="section-heading">Upcoming Contests</h2>
+        <div class="contests-grid">
+            {% for contest in upcoming_contests %}
+            <a href="{% url 'contest_detail' contest.id %}" class="contest-box">
+                <div>
+                    <span style="font-size: 12px; color: #6B6B6B; font-weight: 600; text-transform: uppercase;">Upcoming &bull; {{ contest.get_contest_type_display }}</span>
+                    <h3 style="font: 600 20px 'Newsreader', serif; margin: 8px 0; color: #111;">{{ contest.title }}</h3>
+                    <p style="color: #666; font-size: 14px; line-height: 1.5; margin: 0;">Starts {{ contest.start_date|date:"F d, Y" }}</p>
+                </div>
+                {% if contest.prize %}
+                <p style="font-size: 13px; color: #3B3BDB; font-weight: 600; margin-top: 14px; margin-bottom: 0;">Prize: {{ contest.prize }}</p>
+                {% endif %}
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Past Winners -->
+        <h2 class="section-heading">Past winners</h2>
+        <div class="winners-grid">
+            {% for contest in completed_contests %}
+            <a href="{% url 'contest_detail' contest.id %}" class="winner-card">
+                <div>
+                    {% if contest.winning_book %}
+                    <b class="winner-title">{{ contest.winning_book.title }}</b>
+                    <p class="winner-author">by {{ contest.winning_book.author.username }}</p>
+                    {% elif contest.winning_script %}
+                    <b class="winner-title">{{ contest.winning_script.title }}</b>
+                    <p class="winner-author">by {{ contest.winning_script.author.username }}</p>
+                    {% elif contest.winning_poem %}
+                    <b class="winner-title">{{ contest.winning_poem.title }}</b>
+                    <p class="winner-author">by {{ contest.winning_poem.author.username }}</p>
+                    {% else %}
+                    <b class="winner-title">{{ contest.title }}</b>
+                    <p class="winner-author">Ended {{ contest.end_date|date:"M Y" }}</p>
+                    {% endif %}
+                </div>
+                <div class="winner-contest-name">Contest: {{ contest.title }}</div>
+            </a>
+            {% empty %}
+            <div class="winner-card">
+                <b class="winner-title">The First Echo</b>
+                <p class="winner-author">Elena Vance</p>
+                <div class="winner-contest-name">Autumn Fiction Award</div>
+            </div>
+            <div class="winner-card">
+                <b class="winner-title">Letters to Nowhere</b>
+                <p class="winner-author">Marcus Sterling</p>
+                <div class="winner-contest-name">Solitude Poetry Contest</div>
+            </div>
+            <div class="winner-card">
+                <b class="winner-title">Shadows in the Mist</b>
+                <p class="winner-author">Aria Thorne</p>
+                <div class="winner-contest-name">Flash Mystery Challenge</div>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+</div>
+
+<!-- Phone Number Modal -->
+<div id="phone-modal" class="modal-overlay">
+    <div class="modal-box">
+        <h2 style="font: 600 22px 'Newsreader', serif; margin: 0 0 10px;">Phone Number Required</h2>
+        <p style="color: #666; font-size: 14px; line-height: 1.5; margin: 0 0 20px;">
+            Please provide your phone number so contest organizers can contact you and transfer your prize if your entry wins.
+        </p>
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #333;">Phone Number:</label>
+            <input type="tel" id="phone-input" placeholder="+251 9... or 09..." style="width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #D5D5D5; font-size: 15px; font-family: inherit;">
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px;">
+            <button type="button" onclick="closePhoneModal()" style="padding: 10px 18px; border: 1px solid #D5D5D5; background: #fff; border-radius: 10px; font-size: 14px; cursor: pointer;">Cancel</button>
+            <button type="button" onclick="savePhoneAndSubmit()" style="padding: 10px 20px; background: #3B3BDB; color: #fff; border: 0; border-radius: 10px; font-size: 14px; cursor: pointer; font-weight: 500;">Save &amp; Continue</button>
+        </div>
     </div>
 </div>
 
-<style>
-    .contests-page {
-        max-width: 1200px;
-        margin: 0 auto;
-        padding: 40px 20px;
-    }
+<script>
+    const userWorks = {
+        'BOOK': {{ user_books|safe|default:"[]" }},
+        'SCRIPT': {{ user_scripts|safe|default:"[]" }},
+        'POEM': {{ user_poems|safe|default:"[]" }}
+    };
 
-    .page-header {
-        text-align: center;
-        margin-bottom: 40px;
-    }
+    let pendingSubmission = null;
 
-    .page-header h1 {
-        font-family: Georgia, serif;
-        font-size: 2.5rem;
-        color: #302419;
-        margin-bottom: 10px;
-    }
+    function toggleEntryDrawer(contestId, contestType) {
+        {% if not user.is_authenticated %}
+            window.location.href = "{% url 'account_login' %}?next={% url 'contest_list' %}";
+            return;
+        {% endif %}
 
-    .page-header p {
-        color: #7a736d;
-        font-size: 1.1rem;
-    }
-
-    .contests-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-        gap: 24px;
-    }
-
-    .contest-card {
-        background: #fff;
-        border-radius: 16px;
-        padding: 24px;
-        border: 1px solid #ebedee;
-        cursor: pointer;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-    }
-
-    .contest-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-        border-color: #D48C11;
-    }
-
-    .contest-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 16px;
-    }
-
-    .contest-type {
-        background: #fbf9f6;
-        color: #302419;
-        padding: 6px 12px;
-        border-radius: 8px;
-        font-size: 0.85rem;
-        font-weight: 600;
-    }
-
-    .contest-status {
-        padding: 6px 12px;
-        border-radius: 8px;
-        font-size: 0.85rem;
-        font-weight: 600;
-    }
-
-    .status-active {
-        background: #dcfce7;
-        color: #166534;
-    }
-
-    .status-completed {
-        background: #e0e7ff;
-        color: #3730a3;
-    }
-
-    .status-draft {
-        background: #fef3c7;
-        color: #92400e;
-    }
-
-    .contest-title {
-        font-family: Georgia, serif;
-        font-size: 1.5rem;
-        color: #302419;
-        margin-bottom: 12px;
-        font-weight: 700;
-    }
-
-    .contest-description {
-        color: #7a736d;
-        line-height: 1.6;
-        margin-bottom: 20px;
-        font-size: 0.95rem;
-    }
-
-    .contest-meta {
-        display: flex;
-        gap: 20px;
-        margin-bottom: 16px;
-    }
-
-    .meta-item {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        color: #7a736d;
-        font-size: 0.9rem;
-    }
-
-    .meta-item i {
-        color: #D48C11;
-    }
-
-    .contest-prize {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
-        padding: 12px 16px;
-        border-radius: 10px;
-        margin-bottom: 16px;
-        color: #92400e;
-        font-weight: 600;
-    }
-
-    .contest-prize i {
-        font-size: 1.1rem;
-    }
-
-    .contest-footer {
-        padding-top: 16px;
-        border-top: 1px solid #ebedee;
-        text-align: right;
-    }
-
-    .view-details {
-        color: #D48C11;
-        font-weight: 600;
-        font-size: 0.9rem;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-    }
-
-    .no-contests {
-        grid-column: 1 / -1;
-        text-align: center;
-        padding: 60px 20px;
-        background: #fbf9f6;
-        border-radius: 16px;
-        border: 2px dashed #ebedee;
-    }
-
-    .no-contests i {
-        font-size: 3rem;
-        color: #D48C11;
-        margin-bottom: 16px;
-    }
-
-    .no-contests h3 {
-        font-family: Georgia, serif;
-        color: #302419;
-        margin-bottom: 8px;
-    }
-
-    .no-contests p {
-        color: #7a736d;
-    }
-
-    @media (max-width: 768px) {
-        .contests-grid {
-            grid-template-columns: 1fr;
+        const drawer = document.getElementById('entry-drawer-' + contestId);
+        if (drawer.classList.contains('active')) {
+            drawer.classList.remove('active');
+            return;
         }
 
-        .page-header h1 {
-            font-size: 2rem;
-        }
-
-        .contest-meta {
-            flex-direction: column;
-            gap: 8px;
+        drawer.classList.add('active');
+        const select = document.getElementById('work-select-' + contestId);
+        select.innerHTML = '<option value="">Select your ' + contestType.toLowerCase() + '...</option>';
+        
+        const works = userWorks[contestType] || [];
+        if (works.length === 0) {
+            const opt = document.createElement('option');
+            opt.value = "";
+            opt.textContent = "No published " + contestType.toLowerCase() + "s found";
+            select.appendChild(opt);
+        } else {
+            works.forEach(work => {
+                const opt = document.createElement('option');
+                opt.value = work.id;
+                opt.textContent = work.title;
+                select.appendChild(opt);
+            });
         }
     }
-</style>
-{% endblock %}
+
+    function writeNewEntry(contestId, contestType) {
+        checkPhoneAndProceed(() => {
+            if (contestType === 'BOOK') {
+                window.location.href = "{% url 'create_content' %}?type=book&contest=" + contestId;
+            } else if (contestType === 'SCRIPT') {
+                window.location.href = "{% url 'create_content' %}?type=script&contest=" + contestId;
+            } else if (contestType === 'POEM') {
+                window.location.href = "{% url 'create_content' %}?type=poem&contest=" + contestId;
+            } else {
+                window.location.href = "{% url 'create_content' %}?contest=" + contestId;
+            }
+        });
+    }
+
+    function submitExistingEntry(contestId, contestType) {
+        const select = document.getElementById('work-select-' + contestId);
+        const workId = select.value;
+        if (!workId) {
+            alert('Please select a ' + contestType.toLowerCase() + ' to submit.');
+            return;
+        }
+
+        checkPhoneAndProceed(() => {
+            fetch("{% url 'submit_contest_entry' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({
+                    contest_id: contestId,
+                    entry_type: contestType,
+                    entry_id: workId
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    window.location.href = "/contests/" + contestId + "/";
+                } else {
+                    alert(data.message || 'Error submitting entry.');
+                }
+            })
+            .catch(() => alert('Network error occurred.'));
+        });
+    }
+
+    function checkPhoneAndProceed(callback) {
+        const hasPhone = {% if user.is_authenticated and user.authorprofile.phone_number %}true{% else %}false{% endif %};
+        if (hasPhone) {
+            callback();
+        } else {
+            pendingSubmission = callback;
+            document.getElementById('phone-modal').classList.add('active');
+        }
+    }
+
+    function closePhoneModal() {
+        document.getElementById('phone-modal').classList.remove('active');
+        pendingSubmission = null;
+    }
+
+    function savePhoneAndSubmit() {
+        const phone = document.getElementById('phone-input').value.trim();
+        if (!phone) {
+            alert('Please enter a valid phone number.');
+            return;
+        }
+
+        fetch("{% url 'update_phone_number' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({ phone_number: phone })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === 'success') {
+                closePhoneModal();
+                if (pendingSubmission) {
+                    pendingSubmission();
+                }
+            } else {
+                alert(data.message || 'Error updating phone number.');
+            }
+        })
+        .catch(() => alert('Failed to update phone number.'));
+    }
+</script>
+
+</body>
+</html>

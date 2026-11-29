@@ -1,210 +1,407 @@
-{% extends "newapp/_base.html" %}
-
-{% block title%} Story Landing Pure CSS {% endblock %}
-
-{% block content %}
-<section class="stories st book">
-    <div class="stories-header-content">
-        <div class="stories-title-row">
-            <i class="fa-solid fa-book-open"></i>
-            <h1>Books</h1>
-        </div>
-        <div class="stories-desc-row">
-            <p>Dive into full-length novels and non-fiction works. From fantasy epics to intimate memoirs, find your
-                next great read.</p>
-        </div>
-    </div>
-
-    <div class="mobile-filter-wrapper">
-        <button class="filter-dropdown-toggle" onclick="toggleFilterMenu()">
-            <span>{{ active_genre|default:"All Categories" }}</span>
-            <i class="fa-solid fa-chevron-down"></i>
-        </button>
-        <ul class="filters forbook" id="filter-menu">
-            <li><a href="/books/" class="{% if not active_genre %}active{% endif %}">All</a></li>
-            <li><a href="/books/?genre=Fiction" class="{% if active_genre == 'Fiction' %}active{% endif %}">Fiction</a>
-            </li>
-            <li><a href="/books/?genre=Non-Fiction"
-                    class="{% if active_genre == 'Non-Fiction' %}active{% endif %}">Non-Fiction</a></li>
-            <li><a href="/books/?genre=Fantasy" class="{% if active_genre == 'Fantasy' %}active{% endif %}">Fantasy</a>
-            </li>
-            <li><a href="/books/?genre=Romance" class="{% if active_genre == 'Romance' %}active{% endif %}">Romance</a>
-            </li>
-            <li><a href="/books/?genre=Mystery" class="{% if active_genre == 'Mystery' %}active{% endif %}">Mystery</a>
-            </li>
-            <li><a href="/books/?genre=Biography"
-                    class="{% if active_genre == 'Biography' %}active{% endif %}">Biography</a></li>
-            <li><a href="/books/?genre=Adventure"
-                    class="{% if active_genre == 'Adventure' %}active{% endif %}">Adventure</a></li>
-        </ul>
-    </div>
-</section>
-<hr style="margin: 0; padding: 0; width: 100%; border: none; border-top: 1px solid rgba(0,0,0,0.1);">
-
-<section class="stories-box st">
-    <div class="boxed book-list-view" id="book-container">
-        {% include "newapp/partials/_book_cards.html" %}
-    </div>
-    {% if has_next %}
-    <div class="below" id="load-more-container" style="display: flex; justify-content: center; margin: 40px 0;">
-        <a href="javascript:void(0);" id="load-more-btn" data-page="2" data-genre="{{ active_genre|default:'' }}"
-            data-paged-loader data-append-target="#book-container" data-page-param="page"
-            data-hide-selector="#load-more-container" data-loading-text="Loading..." data-done-text="See More Books"
-            style="text-decoration: none; color: #302419; font-size: 15px; font-weight: 600; padding: 10px 25px; border: 1px solid rgba(128, 128, 128, 0.237); border-radius: 5px; font-family: system-ui, sans-serif;">See
-            More Books</a>
-    </div>
-    {% endif %}
-</section>
-
-<script>
-    function toggleFilterMenu() {
-        const wrapper = document.querySelector('.mobile-filter-wrapper');
-        wrapper.classList.toggle('active');
-    }
-</script>
-
-</section>
-<section class="released">
-    <div class="newreleases">
-        <div class="newhead">
-            <h1>New Releases</h1>
-        </div>
-        <div class="newlist">
-            {% for book in new_releases %}
-            <div class="newitem" onclick="window.location.href='{% url 'view_book_public' book.id %}';">
-                <div class="newimg">
-                    {% if book.cover_image %}
-                    <img src="{{ book.cover_image.url }}" alt="{{ book.title }}"
-                        onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\'placeholder-cover\'><i class=\'fa-solid fa-book\'></i></div>';">
-                    {% else %}
-                    <div class="placeholder-cover">
-                        <i class="fa-solid fa-book"></i>
-                    </div>
-                    {% endif %}
-                </div>
-                <div class="newinfo">
-                    <div class="newgener">
-                        <p>{{ book.genre|default:"General" }}</p>
-                    </div>
-                    <div>
-                        <p class="newtitle">{{ book.title }}</p>
-                        <p class="newauthor">{{ book.author.authorprofile.pen_name|default:book.author.username }}</p>
-                    </div>
-                </div>
-            </div>
-            {% empty %}
-            <p style="padding:20px;color:#999;">No new releases yet.</p>
-            {% endfor %}
-        </div>
-    </div>
-</section>
-
-<style>
-    /* Desktop styles for new releases */
-    .newimg {
-        width: 100%;
-        height: 250px;
-        /* Or whatever the height should be */
-        overflow: hidden;
-        border-radius: 12px 12px 0 0;
-    }
-
-    .newimg img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: block;
-    }
-
-    /* Placeholder cover: centered icon, light gray color (desktop) */
-    .newlist .newitem .newimg .placeholder-cover {
-        width: 100%;
-        height: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background: #f0efee;
-        color: #c4bdb6;
-        font-size: 28px;
-    }
-
-    /* Mobile description text */
-    @media (max-width: 768px) {
-        .stories.book .stories-desc-row p {
-            font-size: 17px;
-            line-height: 1.6;
-            margin-top: 10px;
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mypen Books</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap">
+    <style>
+        * {
+            box-sizing: border-box;
         }
-
-        /* Switch newitem to horizontal (script-style) on mobile */
-        .newlist {
-            display: flex !important;
-            flex-direction: column;
-            gap: 12px;
-            padding: 12px;
-        }
-
-        .newitem {
-            display: flex !important;
-            flex-direction: row !important;
-            border-radius: 14px;
-            overflow: hidden;
+        body {
+            margin: 0;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background: #fff;
-            border: 1px solid rgba(0, 0, 0, 0.05);
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
-            cursor: pointer;
-            min-height: 140px;
+            color: #111;
+            -webkit-font-smoothing: antialiased;
         }
-
-        .newimg {
-            flex: 0 0 130px !important;
-            width: 130px !important;
-            height: auto !important;
-            min-height: 140px;
-            overflow: hidden;
+        a {
+            color: inherit;
         }
-
-        .newimg img {
+        .mypen-layout {
+            display: flex;
+            flex-wrap: wrap;
             width: 100%;
-            height: 100%;
-            object-fit: cover;
+            min-height: 100vh;
+            background: #fff;
         }
-
-        .placeholder-cover {
-            width: 100%;
-            height: 100%;
-            min-height: 140px;
+        .mypen-sidebar {
+            flex: 0 0 240px;
+            width: 240px;
+            padding: 32px 20px;
+            border-right: 1px solid #ECECEC;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: #fff;
+        }
+        .mypen-logo {
+            font: 600 30px 'Newsreader', serif;
+            color: #111;
+            text-decoration: none;
+            padding-left: 14px;
+            display: block;
+        }
+        .nav-section {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .nav-label {
+            padding: 14px 14px 4px;
+            font-size: 12px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #6B6B6B;
+            font-weight: 600;
+        }
+        .nav-link {
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            text-decoration: none;
+            color: #555;
+            background: transparent;
+            font-weight: 400;
+            transition: all 0.15s ease;
+            display: block;
+        }
+        .nav-link:hover {
+            color: #111;
+            background: #F8F8FC;
+        }
+        .nav-link.active {
+            color: #111;
+            background: #F1F0FB;
+            font-weight: 600;
+        }
+        .btn-start-writing {
+            text-align: center;
+            background: #3B3BDB;
+            color: #fff !important;
+            padding: 13px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            display: block;
+            transition: background 0.15s ease;
+        }
+        .btn-start-writing:hover {
+            background: #2E2EC2;
+        }
+        .btn-auth {
+            text-align: center;
+            color: #111;
+            padding: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            border: 1px solid #E2E2E2;
+            border-radius: 12px;
+            display: block;
+            transition: background 0.15s ease;
+        }
+        .btn-auth:hover {
+            background: #F8F8F8;
+        }
+        .sidebar-footer {
+            font-size: 13px;
+            line-height: 2;
+            padding-left: 14px;
+        }
+        .sidebar-footer a {
+            color: #555;
+            text-decoration: none;
+        }
+        .sidebar-footer a:hover {
+            color: #111;
+            text-decoration: underline;
+        }
+        .mypen-main {
+            flex: 999 1 560px;
+            min-width: 0;
+            padding: 48px 56px;
+            background: #fff;
+        }
+        .page-title {
+            margin: 0 0 6px;
+            font: 600 44px 'Newsreader', serif;
+            color: #111;
+            letter-spacing: -0.01em;
+        }
+        .page-sub {
+            margin: 0 0 32px;
+            color: #555;
+            font-size: 16px;
+        }
+        .genre-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 32px;
+        }
+        .genre-pill {
+            padding: 9px 16px;
+            border-radius: 999px;
+            font-size: 14px;
+            text-decoration: none;
+            border: 1px solid #DADADA;
+            color: #333;
+            transition: all 0.15s ease;
+        }
+        .genre-pill:hover {
+            border-color: #111;
+            color: #111;
+        }
+        .genre-pill.active {
+            background: #111;
+            color: #fff;
+            border-color: #111;
+        }
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 28px;
+        }
+        .book-card {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            text-decoration: none;
+            color: inherit;
+        }
+        .book-cover {
+            aspect-ratio: 2/3;
+            border-radius: 6px 14px 14px 6px;
+            box-shadow: inset 6px 0 0 rgba(0,0,0,.08);
+            padding: 20px;
+            display: flex;
+            align-items: flex-end;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .book-card:hover .book-cover {
+            transform: translateY(-4px);
+            box-shadow: inset 6px 0 0 rgba(0,0,0,.08), 0 10px 20px rgba(0,0,0,.06);
+        }
+        .book-cover-title {
+            font: 600 24px/1.15 'Newsreader', serif;
+            color: #111;
+            word-break: break-word;
+        }
+        .book-author {
+            font-size: 14px;
+            color: #555;
+        }
+        @media (max-width: 900px) {
+            .books-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .mypen-sidebar {
+                flex: 0 0 100%;
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #ECECEC;
+            }
+            .mypen-main {
+                padding: 32px 20px;
+            }
+        }
+        @media (max-width: 540px) {
+            .books-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 16px;
+            }
+        }
+    
+        .mp-mob {
+            display: none;
+            flex: 1 1 100%;
+            box-sizing: border-box;
+            padding: 10px 16px;
+            border-bottom: 1px solid #ECECEC;
+            background: #fff;
+        }
+        .mp-mob summary {
             display: flex;
             align-items: center;
-            justify-content: center;
-            background: #f0efee;
-            color: #c4bdb6;
-            font-size: 24px;
+            justify-content: space-between;
+            list-style: none;
+            cursor: pointer;
+            min-height: 44px;
         }
-
-        .newinfo {
-            flex: 1;
-            padding: 12px;
+        .mp-mob summary::marker,
+        .mp-mob summary::-webkit-details-marker {
+            display: none;
+            content: "";
+        }
+        .mp-mob .mp-btn {
+            padding: 10px 18px;
+            border: 1px solid #D4D4D4;
+            border-radius: 10px;
+            font: 600 14px Inter, sans-serif;
+            color: #111;
+        }
+        .mp-mob nav {
             display: flex;
             flex-direction: column;
-            justify-content: center;
+            gap: 2px;
+            padding: 12px 0;
+        }
+        .mp-mob .nav-label {
+            padding: 12px 14px 4px;
+            font-size: 12px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #6B6B6B;
+            font-weight: 600;
+        }
+        .mp-mob .nav-link {
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            text-decoration: none;
+            color: #555;
+            display: block;
+        }
+        @media (max-width: 900px) {
+            .mypen-layout { display: flex !important; flex-direction: column !important; flex-wrap: nowrap !important; }
+            .mypen-sidebar { display: none !important; }
+            .mp-mob { display: block !important; flex: 0 0 auto !important; width: 100% !important; }
+            .mypen-main, main { flex: 1 1 auto !important; width: 100% !important; padding: 28px 20px !important; min-width: 0 !important; max-width: 100% !important; }
+            .mypen-main h1, main h1 { font-size: 34px !important; line-height: 1.1 !important; letter-spacing: 0 !important; }
+            .mypen-main h2, main h2 { font-size: 24px !important; }
         }
 
-        .newtitle {
-            font-size: 14px !important;
-            font-weight: 700;
-            color: #2c3e50;
-            margin: 0 0 4px 0;
-        }
+    </style>
+</head>
+<body>
 
-        .newauthor {
-            font-size: 12px !important;
-        }
+<div class="mypen-layout">
+    <!-- Sidebar -->
+    <header class="mp-mob">
+        <details>
+            <summary>
+                <span style="font:600 28px Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif;color:#111">Mypen</span>
+                <span class="mp-btn">Menu</span>
+            </summary>
+            <nav>
+                <span class="nav-label">Explore</span>
+                <a href="{% url 'index' %}" class="nav-link">Home</a>
+                <a href="{% url 'discover' %}" class="nav-link">Discover</a>
+                <a href="{% url 'trending' %}" class="nav-link">Trending</a>
+                <a href="{% url 'poems' %}" class="nav-link">Poems</a>
+                <a href="{% url 'scripts' %}" class="nav-link">Scripts</a>
+                <a href="{% url 'books' %}" class="nav-link">Books</a>
+                <a href="{% url 'confessions' %}" class="nav-link">Confessions</a>
+                <a href="{% url 'movie_reviews' %}" class="nav-link">Reviews</a>
+                <a href="{% url 'search' %}" class="nav-link">Search</a>
+                <span class="nav-label">You</span>
+                <a href="{% url 'library' %}" class="nav-link">Library</a>
+                <a href="{% url 'write' %}" class="nav-link">Write</a>
+                <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+                <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
+                <span class="nav-label">Community</span>
+                <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+                <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
+                <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
+            </nav>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;padding-bottom:12px">
+                <a href="{% url 'write' %}" style="flex:1;text-align:center;background:#3B3BDB;color:#fff;padding:12px 16px;border-radius:12px;text-decoration:none;font-size:15px;font-weight:500">Start writing</a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'account_logout' %}" style="flex:1;text-align:center;color:#111;padding:10px 16px;border:1px solid #E2E2E2;border-radius:12px;text-decoration:none;font-size:14px">Sign out</a>
+                {% else %}
+                <a href="{% url 'account_login' %}" style="flex:1;text-align:center;color:#111;padding:10px 16px;border:1px solid #E2E2E2;border-radius:12px;text-decoration:none;font-size:14px">Sign in</a>
+                {% endif %}
+            </div>
+        </details>
+    </header>
+    <aside class="mypen-sidebar">
+        <a href="{% url 'index' %}" class="mypen-logo">Mypen</a>
+        
+        <nav class="nav-section">
+            <span class="nav-label">Explore</span>
+            <a href="{% url 'index' %}" class="nav-link">Home</a>
+            <a href="{% url 'discover' %}" class="nav-link">Discover</a>
+            <a href="{% url 'trending' %}" class="nav-link">Trending</a>
+            <a href="{% url 'poems' %}" class="nav-link">Poems</a>
+            <a href="{% url 'scripts' %}" class="nav-link">Scripts</a>
+            <a href="{% url 'books' %}" class="nav-link active">Books</a>
+            <a href="{% url 'confessions' %}" class="nav-link">Confessions</a>
+            <a href="{% url 'movie_reviews' %}" class="nav-link">Reviews</a>
+            <a href="{% url 'search' %}" class="nav-link">Search</a>
+            
+            <span class="nav-label">You</span>
+            <a href="{% url 'library' %}" class="nav-link">Library</a>
+            <a href="{% url 'write' %}" class="nav-link">Write</a>
+            <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+            <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'edit_profile' %}" class="nav-link">Settings</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="nav-link">Settings</a>
+            {% endif %}
+            
+            <span class="nav-label">Community</span>
+            <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+            <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
+            <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'profile_view' user.username %}" class="nav-link">Author profile</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="nav-link">Author profile</a>
+            {% endif %}
+        </nav>
+        
+        <a href="{% url 'write' %}" class="btn-start-writing">Start writing</a>
+        
+        {% if user.is_authenticated %}
+        <a href="{% url 'account_logout' %}" class="btn-auth">Sign out</a>
+        {% else %}
+        <a href="{% url 'account_login' %}" class="btn-auth">Sign in</a>
+        {% endif %}
+        
+        <div class="sidebar-footer">
+            <a href="{% url 'about' %}">About</a><br>
+            <a href="{% url 'privacy' %}">Privacy &amp; terms</a><br>
+            <a href="{% url 'contact' %}">Contact</a>
+        </div>
+    </aside>
 
-        .newgener p {
-            font-size: 10px;
-        }
-    }
-</style>
+    <!-- Main Content -->
+    <main class="mypen-main">
+        <h1 class="page-title">Books</h1>
+        <p class="page-sub">Serialized novels, chapter by chapter</p>
+        
+        <!-- Genre Filter Pills -->
+        <div class="genre-list">
+            <a href="{% url 'books' %}?genre=All" class="genre-pill {% if active_genre == 'All' or not active_genre %}active{% endif %}">All</a>
+            <a href="{% url 'books' %}?genre=Fiction" class="genre-pill {% if active_genre == 'Fiction' %}active{% endif %}">Fiction</a>
+            <a href="{% url 'books' %}?genre=Fantasy" class="genre-pill {% if active_genre == 'Fantasy' %}active{% endif %}">Fantasy</a>
+            <a href="{% url 'books' %}?genre=Romance" class="genre-pill {% if active_genre == 'Romance' %}active{% endif %}">Romance</a>
+            <a href="{% url 'books' %}?genre=Adventure" class="genre-pill {% if active_genre == 'Adventure' %}active{% endif %}">Adventure</a>
+            <a href="{% url 'books' %}?genre=Mystery" class="genre-pill {% if active_genre == 'Mystery' %}active{% endif %}">Mystery</a>
+        </div>
 
-{% endblock %}
+        <!-- 4-Column Books Grid -->
+        <div class="books-grid">
+            {% for b in books %}
+            <a href="{% url 'view_book_public' b.id %}" class="book-card">
+                <div class="book-cover" style="background: {% cycle '#E4E2FB' '#FFE7D6' '#DDF1E8' '#F6EBC8' %};{% if b.cover_image %} background-image: url('{{ b.cover_image.url }}'); background-size: cover; background-position: center;{% endif %}">
+                    {% if not b.cover_image %}
+                    <span class="book-cover-title">{{ b.title }}</span>
+                    {% endif %}
+                </div>
+                <b class="book-card-title" style="font: 600 17px 'Newsreader', serif; color: #111; margin-top: 4px; display: block; line-height: 1.3;">{{ b.title }}</b>
+                <span class="book-author">{{ b.author_display_name }}</span>
+            </a>
+            {% empty %}
+            <p style="grid-column: 1/-1; color: #777; padding: 24px 0;">No books found in this genre. Be the first to publish one!</p>
+            {% endfor %}
+        </div>
+    </main>
+</div>
+
+</body>
+</html>

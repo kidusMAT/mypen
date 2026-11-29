@@ -1,275 +1,465 @@
-{% extends "newapp/_base.html" %}
-{% load static %}
-
-{% block title %} {{ chapter.title }} - {{ book.title }} | Mypen {% endblock %}
-
-{% block header %}{% endblock %}
-{% block footer %}{% endblock %}
-{% block extra_head %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter {{ chapter.order }}{% if chapter.title %}: {{ chapter.title }}{% endif %} - {{ book.title }} | Mypen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap">
 <style>
-    .reading-end-nav {
-        margin-top: 80px;
-        padding: 40px 0 60px;
-        border-top: 1px solid rgba(0, 0, 0, 0.08);
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 24px;
-        flex-wrap: wrap;
-    }
+body {
+    margin: 0;
+    font-family: Inter, sans-serif;
+    background: #fff;
+    color: #111;
+}
+* {
+    box-sizing: border-box;
+}
+.sidebar-link {
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 15px;
+    text-decoration: none;
+    color: #555;
+    background: transparent;
+    font-weight: 400;
+    display: block;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+.sidebar-link:hover {
+    background: #F7F7F7;
+    color: #111;
+}
+.sidebar-link.active {
+    background: #F1F0FB;
+    color: #3B3BDB;
+    font-weight: 600;
+}
+.section-label {
+    padding: 14px 14px 4px;
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #6B6B6B;
+    display: block;
+}
+.theme-btn {
+    padding: 8px 14px;
+    min-height: 40px;
+    border: 1px solid #D4D4D4;
+    border-radius: 8px;
+    background: #fff;
+    color: #111;
+    font: 400 14px Inter, sans-serif;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.theme-btn:hover {
+    background: #F7F7F7;
+}
+.theme-btn.active-theme {
+    border-color: #3B3BDB;
+    background: #F1F0FB;
+    color: #3B3BDB;
+    font-weight: 600;
+}
+.p-text {
+    cursor: pointer;
+    margin: 0 0 32px 0;
+    outline: none;
+    border: none;
+    background: transparent;
+}
+#toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.toast {
+    background: #111;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
 
-    .end-message {
-        margin: 0;
-        color: #7a736d;
-        font-style: italic;
-    }
-
-    .btn-nav-premium {
-        display: inline-flex;
-        align-items: center;
-        gap: 12px;
-        padding: 14px 32px;
-        border-radius: 12px;
-        font-family: system-ui, -apple-system, sans-serif;
-        font-size: 15px;
-        font-weight: 600;
-        text-decoration: none;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    }
-
-    .btn-prev-chapter {
-        background: #f8fafc;
-        color: #475569;
-        border: 1px solid #e2e8f0;
-    }
-
-    .btn-next-chapter {
-        background: #D48C11;
-        color: #ffffff;
-        border: 1px solid #bf7e0f;
-    }
-
-    .btn-prev-chapter:hover {
-        background: #f1f5f9;
-        color: #1e293b;
-        transform: translateY(-2px);
-        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-    }
-
-    .btn-next-chapter:hover {
-        background: #bf7e0f;
-        transform: translateY(-2px);
-        box-shadow: 0 10px 15px -3px rgba(212, 140, 17, 0.3);
-    }
-
-    .btn-nav-premium i {
-        font-size: 14px;
-        transition: transform 0.2s ease;
-    }
-
-    .btn-prev-chapter:hover i {
-        transform: translateX(-4px);
-    }
-
-    .btn-next-chapter:hover i {
-        transform: translateX(4px);
-    }
-
-    @media (max-width: 640px) {
-        .reading-end-nav {
+        .mp-mob {
+            display: none;
+            flex: 1 1 100%;
+            box-sizing: border-box;
+            padding: 10px 16px;
+            border-bottom: 1px solid #ECECEC;
+            background: #fff;
+        }
+        .mp-mob summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            list-style: none;
+            cursor: pointer;
+            min-height: 44px;
+        }
+        .mp-mob summary::marker,
+        .mp-mob summary::-webkit-details-marker {
+            display: none;
+            content: "";
+        }
+        .mp-mob .mp-btn {
+            padding: 10px 18px;
+            border: 1px solid #D4D4D4;
+            border-radius: 10px;
+            font: 600 14px Inter, sans-serif;
+            color: #111;
+        }
+        .mp-mob nav {
+            display: flex;
             flex-direction: column;
-            align-items: stretch;
-            padding: 40px 20px;
+            gap: 2px;
+            padding: 12px 0;
+        }
+        .mp-mob .nav-label {
+            padding: 12px 14px 4px;
+            font-size: 12px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #6B6B6B;
+            font-weight: 600;
+        }
+        .mp-mob .nav-link {
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            text-decoration: none;
+            color: #555;
+            display: block;
+        }
+        @media (max-width: 900px) {
+            .mypen-layout { display: flex !important; flex-direction: column !important; flex-wrap: nowrap !important; }
+            .mypen-sidebar { display: none !important; }
+            .mp-mob { display: block !important; flex: 0 0 auto !important; width: 100% !important; }
+            .mypen-main, main { flex: 1 1 auto !important; width: 100% !important; padding: 28px 20px !important; min-width: 0 !important; max-width: 100% !important; }
+            .mypen-main h1, main h1 { font-size: 34px !important; line-height: 1.1 !important; letter-spacing: 0 !important; }
+            .mypen-main h2, main h2 { font-size: 24px !important; }
         }
 
-        .btn-nav-premium {
-            justify-content: center;
-        }
-
-        .btn-next-chapter {
-            order: -1;
-            /* Next chapter usually more important */
-        }
-    }
-</style>
-{% endblock %}
-
-{% block content %}
-<div class="reading-interface">
-    <!-- Fixed Reading Header -->
-    <header class="reading-header">
-        <div class="reading-container">
-            <div class="header-left">
-                <a href="{% url 'view_book_public' book.id %}" class="back-link">
-                    <i class="fa-solid fa-chevron-left"></i> Back to Books
-                </a>
-            </div>
-            <div class="header-right">
-                <div class="utility-icons">
-                    <button id="toc-toggle" title="Table of Contents"><i class="fa-solid fa-list-ul"></i></button>
-                    <button id="bookmark-btn" title="Bookmark" onclick="toggleBookBookmark(null, {{ book.id }})">
-                        <i class="{% if bookmarked %}fa-solid{% else %}fa-regular{% endif %} fa-bookmark" {% if bookmarked %}style="color: #D48C11;" {% endif %}></i>
-                    </button>
-                    <button id="like-btn" title="Like" onclick="toggleLike(null, 'chapter', {{ chapter.id }})">
-                        <i class="{% if liked %}fa-solid{% else %}fa-regular{% endif %} fa-heart" {% if liked %}style="color: #ef4444;" {% endif %}></i>
-                    </button>
-                    <button id="share-btn" title="Share"><i class="fa-solid fa-share-nodes"></i></button>
-                    <button id="settings-toggle" title="Reading Settings"><i class="fa-solid fa-gear"></i></button>
-                </div>
-            </div>
-        </div>
-    </header>
-
-    <!-- Settings Menu (Hidden) -->
-    <div id="settings-menu" class="reading-sidebar settings-sidebar">
-        <div class="sidebar-header">
-            <h3>Reading Settings</h3>
-            <button id="settings-close"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-        <div class="sidebar-content">
-            <div class="setting-group">
-                <p>Font Size</p>
-                <div class="btn-group">
-                    <button onclick="changeFontSize(-2)">A-</button>
-                    <button onclick="changeFontSize(2)">A+</button>
-                </div>
-            </div>
-            <div class="setting-group">
-                <p>Theme</p>
-                <div class="theme-grid">
-                    <button onclick="setTheme('light')" class="theme-btn light">Light</button>
-                    <button onclick="setTheme('sepia')" class="theme-btn sepia">Sepia</button>
-                    <button onclick="setTheme('dark')" class="theme-btn dark">Dark</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Reading Content Area -->
-    <main class="reading-content" id="reading-content-main">
-        <div class="reading-container flex-col">
-            <div class="story-meta-top">
-                <div class="book-title-accent">
-                    <i class="fa-solid fa-book-open"></i> {{ book.title }}
-                </div>
-                <div class="author-attribution">by {{ book.author.authorprofile.pen_name|default:book.author.username }}
-                </div>
-            </div>
-
-            <h1 class="chapter-display-title">{{ chapter.title }}</h1>
-            <div class="chapter-sequence-muted">Chapter {{ current_sequence }} of {{ total_sequence }}</div>
-
-            <article class="chapter-body-text" id="chapter-text">
-                {{ chapter.content|safe }}
-            </article>
-
-            <div class="reading-end-nav">
-                {% if prev_chapter %}
-                <a href="{% url 'read_chapter' prev_chapter.id %}" class="btn-nav-premium btn-prev-chapter">
-                    <i class="fa-solid fa-arrow-left"></i> Previous Chapter
-                </a>
-                {% endif %}
-
-                {% if next_chapter %}
-                <a href="{% url 'read_chapter' next_chapter.id %}" class="btn-nav-premium btn-next-chapter">
-                    Next Chapter <i class="fa-solid fa-arrow-right"></i>
-                </a>
+    </style>
+</head>
+<body>
+<div style="display:flex;flex-wrap:wrap;width:100%;min-height:1000px;background:#fff">
+  <header class="mp-mob">
+        <details>
+            <summary>
+                <span style="font:600 28px Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif;color:#111">Mypen</span>
+                <span class="mp-btn">Menu</span>
+            </summary>
+            <nav>
+                <span class="nav-label">Explore</span>
+                <a href="{% url 'index' %}" class="nav-link">Home</a>
+                <a href="{% url 'discover' %}" class="nav-link">Discover</a>
+                <a href="{% url 'trending' %}" class="nav-link">Trending</a>
+                <a href="{% url 'poems' %}" class="nav-link">Poems</a>
+                <a href="{% url 'scripts' %}" class="nav-link">Scripts</a>
+                <a href="{% url 'books' %}" class="nav-link">Books</a>
+                <a href="{% url 'confessions' %}" class="nav-link">Confessions</a>
+                <a href="{% url 'movie_reviews' %}" class="nav-link">Reviews</a>
+                <a href="{% url 'search' %}" class="nav-link">Search</a>
+                <span class="nav-label">You</span>
+                <a href="{% url 'library' %}" class="nav-link">Library</a>
+                <a href="{% url 'write' %}" class="nav-link">Write</a>
+                <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+                <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
+                <span class="nav-label">Community</span>
+                <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+                <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
+                <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
+            </nav>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;padding-bottom:12px">
+                <a href="{% url 'write' %}" style="flex:1;text-align:center;background:#3B3BDB;color:#fff;padding:12px 16px;border-radius:12px;text-decoration:none;font-size:15px;font-weight:500">Start writing</a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'account_logout' %}" style="flex:1;text-align:center;color:#111;padding:10px 16px;border:1px solid #E2E2E2;border-radius:12px;text-decoration:none;font-size:14px">Sign out</a>
                 {% else %}
-                <p class="end-message">You've reached the end of the current published chapters.</p>
+                <a href="{% url 'account_login' %}" style="flex:1;text-align:center;color:#111;padding:10px 16px;border:1px solid #E2E2E2;border-radius:12px;text-decoration:none;font-size:14px">Sign in</a>
                 {% endif %}
             </div>
-        </div>
-    </main>
+        </details>
+    </header>
+    <aside class="mypen-sidebar" style="flex:0 0 240px;box-sizing:border-box;padding:32px 20px;border-right:1px solid #ECECEC;display:flex;flex-direction:column;gap:20px">
+    <a href="{% url 'index' %}" style="font:600 30px Newsreader,serif;color:#111;text-decoration:none;padding-left:14px">Mypen</a>
+    <nav style="display:flex;flex-direction:column;gap:2px">
+      <span class="section-label">Explore</span>
+      <a href="{% url 'index' %}" class="sidebar-link">Home</a>
+      <a href="{% url 'discover' %}" class="sidebar-link">Discover</a>
+      <a href="{% url 'trending' %}" class="sidebar-link">Trending</a>
+      <a href="{% url 'poems' %}" class="sidebar-link">Poems</a>
+      <a href="{% url 'scripts' %}" class="sidebar-link">Scripts</a>
+      <a href="{% url 'books' %}" class="sidebar-link active">Books</a>
+      <a href="{% url 'confessions' %}" class="sidebar-link">Confessions</a>
+      <a href="{% url 'movie_reviews' %}" class="sidebar-link">Reviews</a>
+      <a href="{% url 'search' %}" class="sidebar-link">Search</a>
 
-    <!-- Fixed Reading Footer (Progress Bar) -->
-    <footer class="reading-footer">
-        <div class="reading-container footer-layout">
-            <div class="progress-info-left">Chapter {{ current_sequence }} of {{ total_sequence }}</div>
-            <div class="progress-bar-container">
-                <div class="progress-bar-fill" style="width: {{ progress_percent }}%;"></div>
-            </div>
-            <div class="progress-info-right">{{ progress_percent }}%</div>
-        </div>
-    </footer>
+      <span class="section-label">You</span>
+      <a href="{% url 'library' %}" class="sidebar-link">Library</a>
+      <a href="{% url 'write' %}" class="sidebar-link">Write</a>
+      <a href="{% url 'dashboard' %}" class="sidebar-link">Dashboard</a>
+      <a href="{% url 'notifications' %}" class="sidebar-link">Notifications</a>
+      <a href="{% if user.is_authenticated %}{% url 'edit_profile' %}{% else %}{% url 'account_login' %}{% endif %}" class="sidebar-link">Settings</a>
 
-    <!-- TOC Sidebar -->
-    <div id="toc-sidebar" class="reading-sidebar">
-        <div class="sidebar-header">
-            <h3>Table of Contents</h3>
-            <button id="toc-close"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-        <div class="sidebar-content">
-            {% for chap in all_chapters %}
-            <a href="{% url 'read_chapter' chap.id %}" class="toc-item {% if chap.id == chapter.id %}active{% endif %}">
-                <span class="toc-order">{{ forloop.counter }}</span>
-                <span class="toc-title">{{ chap.title }}</span>
-            </a>
-            {% endfor %}
-        </div>
+      <span class="section-label">Community</span>
+      <a href="{% url 'daily_prompt' %}" class="sidebar-link">Daily prompt</a>
+      <a href="{% url 'contest_list' %}" class="sidebar-link">Contests</a>
+      <a href="{% url 'writing_tips' %}" class="sidebar-link">Writing tips</a>
+      <a href="{% url 'authors_list' %}" class="sidebar-link">Author profile</a>
+    </nav>
+    <a href="{% url 'write' %}" style="text-align:center;background:#3B3BDB;color:#fff;padding:13px;border-radius:12px;text-decoration:none;font-size:15px;font-weight:500">Start writing</a>
+    {% if user.is_authenticated %}
+    <a href="{% url 'profile_view' user.username %}" style="text-align:center;color:#111;padding:10px;text-decoration:none;font-size:14px;border:1px solid #E2E2E2;border-radius:12px">{{ user.username }}</a>
+    {% else %}
+    <a href="{% url 'account_login' %}" style="text-align:center;color:#111;padding:10px;text-decoration:none;font-size:14px;border:1px solid #E2E2E2;border-radius:12px">Sign in</a>
+    {% endif %}
+    <div style="font-size:13px;line-height:2;padding-left:14px">
+      <a href="{% url 'about' %}" style="color:#555;text-decoration:none">About</a><br>
+      <a href="{% url 'privacy' %}" style="color:#555;text-decoration:none">Privacy &amp; terms</a><br>
+      <a href="{% url 'contact' %}" style="color:#555;text-decoration:none">Contact</a><br>
     </div>
+  </aside>
+
+  <main style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:48px 56px">
+    <div style="margin:-48px -56px;min-height:1000px;background:#fff">
+      
+      <!-- Top controls header: ALWAYS FIXED WHITE BACKGROUND -->
+      <div id="reading-top-bar" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:16px 56px;background:#FFFFFF;border-bottom:1px solid #ECECEC">
+        <a href="{% url 'view_book_public' book.id %}" style="flex:1 1 200px;color:#111;text-decoration:none;font-size:14px;font-weight:500">
+          ← {{ book.title }} · Chapter {{ chapter.order }}
+        </a>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button type="button" onclick="setTheme('light')" id="btn-theme-light" class="theme-btn active-theme">Light</button>
+          <button type="button" onclick="setTheme('sepia')" id="btn-theme-sepia" class="theme-btn">Sepia</button>
+          <button type="button" onclick="setTheme('dark')" id="btn-theme-dark" class="theme-btn">Dark</button>
+          <button type="button" onclick="changeFontSize(-2)" class="theme-btn">A−</button>
+          <button type="button" onclick="changeFontSize(2)" class="theme-btn">A+</button>
+        </div>
+      </div>
+
+      <!-- Reading progress bar -->
+      <div style="height:3px;background:#ECECEC">
+        <div style="width:{{ progress_percent }}%;height:3px;background:#3B3BDB;transition:width 0.3s ease"></div>
+      </div>
+
+      <!-- Main reading box: ONLY THIS BOX CHANGES THEME -->
+      <div id="reading-content-box" style="min-height:850px;background:#FFFFFF;color:#1A1A1A;transition:background 0.2s ease, color 0.2s ease">
+        <div style="display:flex;flex-wrap:wrap;gap:56px;padding:72px 56px;align-items:flex-start">
+          
+          <article id="story-article" style="flex:3 1 480px;min-width:0;max-width:680px;font-family:Newsreader,serif;font-size:20px;line-height:1.9">
+            <h1 style="margin:0 0 48px;font:600 40px Newsreader,serif;letter-spacing:-0.02em">
+              Chapter {{ chapter.order }}{% if chapter.title %}: {{ chapter.title }}{% endif %}
+            </h1>
+
+            {% for p in paragraphs %}
+            <div onclick="selectParagraph({{ forloop.counter0 }})" id="p-text-{{ forloop.counter0 }}" class="p-text" title="Click to view or add comments">
+              {{ p|safe }}
+            </div>
+            {% endfor %}
+
+            <!-- Support Author Box -->
+            {% if book.author.username %}
+            <div style="margin:48px 0 24px;padding:24px 28px;border:1px solid #ECECEC;border-radius:18px;background:#FAFAFD;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+              <div>
+                <b style="font:600 20px Newsreader,serif;display:block;color:#111;margin-bottom:4px;">Enjoyed this chapter?</b>
+                <span style="font-size:14px;color:#555;">Support {{ book.author.authorprofile.pen_name|default:book.author.username }} to keep creating stories.</span>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              </div>
+            </div>
+            {% endif %}
+
+            <!-- Bottom Navigation -->
+            <div style="display:flex;justify-content:space-between;margin-top:72px;font:400 15px Inter,sans-serif;border-top:1px solid rgba(150,150,150,0.2);padding-top:32px">
+              {% if prev_chapter %}
+              <a href="{% url 'read_chapter' prev_chapter.id %}" style="color:inherit;text-decoration:none">← Previous chapter</a>
+              {% else %}
+              <a href="{% url 'view_book_public' book.id %}" style="color:inherit;text-decoration:none">← Back to story</a>
+              {% endif %}
+
+              {% if next_chapter %}
+              <a href="{% url 'read_chapter' next_chapter.id %}" style="color:#3B3BDB;text-decoration:none;font-weight:600">Next chapter →</a>
+              {% else %}
+              <a href="{% url 'view_book_public' book.id %}" style="color:#3B3BDB;text-decoration:none;font-weight:600">Finished story ✓</a>
+              {% endif %}
+            </div>
+          </article>
+
+          <!-- Comments Side Panel -->
+          <div style="flex:1 1 280px;max-width:340px;font-family:Inter,sans-serif;color:#111;position:sticky;top:32px">
+            
+            <div id="no-open-panel" style="padding:24px;border:1px dashed #D4D4D4;border-radius:16px;color:#555;font-size:14px;line-height:1.6">
+              Select any paragraph to read or add comments on that part.
+            </div>
+
+            <div id="open-panel" style="display:none;padding:24px;border:1px solid #ECECEC;border-radius:16px;background:#fff;flex-direction:column;gap:14px;box-shadow:0 4px 16px rgba(0,0,0,0.04)">
+              <div style="display:flex;align-items:center;gap:8px">
+                <div style="flex:1">
+                  <b style="display:block;font:600 20px Newsreader,serif">Comments</b>
+                  <span id="panel-title" style="font-size:13px;color:#555">Paragraph 1</span>
+                </div>
+                <button type="button" onclick="closePanel()" style="padding:8px 14px;border:1px solid #D4D4D4;border-radius:8px;background:#fff;color:#111;font:400 13px Inter,sans-serif;cursor:pointer">Close</button>
+              </div>
+
+              <div id="comments-list" style="display:flex;flex-direction:column;gap:10px;max-height:360px;overflow-y:auto;padding-right:4px">
+                <!-- Comments will render here -->
+              </div>
+
+              <label for="cm" style="display:none">Your comment</label>
+              <textarea id="cm" placeholder="Add a comment on this paragraph…" style="min-height:90px;padding:12px;border:1px solid #D4D4D4;border-radius:10px;font:400 14px Inter,sans-serif;resize:vertical"></textarea>
+              <button type="button" onclick="postComment()" style="background:#3B3BDB;color:#fff;padding:12px;border-radius:10px;border:0;font:400 14px Inter,sans-serif;cursor:pointer">Post comment</button>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
 </div>
 
+<div id="toast-container"></div>
 
 <script>
-    function changeFontSize(delta) {
-        const text = document.getElementById('chapter-text');
-        const currentSize = parseInt(window.getComputedStyle(text).fontSize);
-        text.style.fontSize = (currentSize + delta) + 'px';
-    }
+let currentOpen = -1;
+let currentFontSize = 20;
+let currentTheme = 'light';
+const commentsData = {
+    0: [{ who: "Reader", text: "Deeply captivating start to the story.", replies: [] }]
+};
 
-    function setTheme(theme) {
-        const body = document.querySelector('.reading-interface');
-        body.classList.remove('theme-sepia', 'theme-dark');
-        if (theme === 'sepia') body.classList.add('theme-sepia');
-        if (theme === 'dark') body.classList.add('theme-dark');
-    }
+function showToast(msg) {
+    const c = document.getElementById('toast-container');
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.innerText = msg;
+    c.appendChild(t);
+    setTimeout(() => {
+        t.style.opacity = '0';
+        t.style.transform = 'translateY(10px)';
+        setTimeout(() => t.remove(), 400);
+    }, 2500);
+}
 
-    document.addEventListener('DOMContentLoaded', function () {
-        // Drop cap logic
-        const article = document.querySelector('.chapter-body-text');
-        if (article) {
-            const firstP = article.querySelector('p');
-            if (firstP) firstP.classList.add('drop-cap-p');
+function setTheme(theme) {
+    currentTheme = theme;
+    const box = document.getElementById('reading-content-box');
+    
+    document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active-theme'));
+    document.getElementById('btn-theme-' + theme).classList.add('active-theme');
+
+    if (theme === 'light') {
+        box.style.background = '#FFFFFF';
+        box.style.color = '#1A1A1A';
+    } else if (theme === 'sepia') {
+        box.style.background = '#F4ECD8';
+        box.style.color = '#3B2F1E';
+    } else if (theme === 'dark') {
+        box.style.background = '#16161A';
+        box.style.color = '#E8E8EA';
+    }
+}
+
+function changeFontSize(delta) {
+    currentFontSize = Math.max(15, Math.min(32, currentFontSize + delta));
+    document.getElementById('story-article').style.fontSize = currentFontSize + 'px';
+}
+
+function selectParagraph(idx) {
+    if (currentOpen === idx) {
+        closePanel();
+        return;
+    }
+    
+    currentOpen = idx;
+    document.getElementById('no-open-panel').style.display = 'none';
+    const openPanel = document.getElementById('open-panel');
+    openPanel.style.display = 'flex';
+    document.getElementById('panel-title').innerText = 'Paragraph ' + (idx + 1);
+    
+    renderComments();
+}
+
+function closePanel() {
+    currentOpen = -1;
+    document.getElementById('no-open-panel').style.display = 'block';
+    document.getElementById('open-panel').style.display = 'none';
+}
+
+function renderComments() {
+    const list = document.getElementById('comments-list');
+    list.innerHTML = '';
+    const comments = commentsData[currentOpen] || [];
+    
+    if (comments.length === 0) {
+        list.innerHTML = '<p style="color:#777;font-size:13px;margin:8px 0">No comments on this paragraph yet. Be the first to share your thoughts!</p>';
+        return;
+    }
+    
+    comments.forEach((c, idx) => {
+        const item = document.createElement('div');
+        item.style.cssText = 'padding:12px;border-radius:10px;background:#F9F9FB;border:1px solid #ECECEC';
+        
+        let repliesHtml = '';
+        if (c.replies && c.replies.length > 0) {
+            c.replies.forEach(r => {
+                repliesHtml += `<div style="margin:6px 0 0 10px;padding:6px 10px;border-radius:8px;background:#F1F0FB;font-size:12px"><b>${r.who}</b>: ${r.text}</div>`;
+            });
         }
-
-        // Toggles
-        const setupToggle = (btnId, sidebarId, closeId) => {
-            const btn = document.getElementById(btnId);
-            const sidebar = document.getElementById(sidebarId);
-            const close = document.getElementById(closeId);
-            if (btn && sidebar) {
-                btn.onclick = (e) => {
-                    e.stopPropagation();
-                    sidebar.classList.add('active');
-                    document.body.classList.add('no-scroll');
-                    document.documentElement.classList.add('no-scroll');
-                }
-            }
-            if (close && sidebar) {
-                close.onclick = (e) => {
-                    e.stopPropagation();
-                    sidebar.classList.remove('active');
-                    document.body.classList.remove('no-scroll');
-                    document.documentElement.classList.remove('no-scroll');
-                }
-            }
-            // Prevent scroll from closing sidebar if clicking inside
-            if (sidebar) {
-                sidebar.onclick = (e) => e.stopPropagation();
-            }
-        };
-
-
-        setupToggle('toc-toggle', 'toc-sidebar', 'toc-close');
-        setupToggle('settings-toggle', 'settings-menu', 'settings-close');
-
-        // Share Button
-        document.getElementById('share-btn').onclick = () => {
-            navigator.clipboard.writeText(window.location.href);
-            showToast('Link copied to clipboard!');
-        };
-
+        
+        item.innerHTML = `
+            <b style="font-size:13px;color:#111">${c.who}</b>
+            <p style="margin:4px 0 8px;font-size:13px;line-height:1.5;color:#333">${c.text}</p>
+            ${repliesHtml}
+            <div style="display:flex;gap:8px;margin-top:8px">
+                <button type="button" onclick="replyComment(${idx})" style="padding:4px 10px;border:1px solid #D4D4D4;border-radius:6px;background:#fff;font-size:12px;cursor:pointer">Reply</button>
+            </div>
+        `;
+        list.appendChild(item);
     });
+}
+
+function postComment() {
+    const ta = document.getElementById('cm');
+    const val = ta.value.trim();
+    if (!val || currentOpen < 0) return;
+    
+    if (!commentsData[currentOpen]) commentsData[currentOpen] = [];
+    commentsData[currentOpen].push({
+        who: '{% if user.is_authenticated %}{{ user.username }}{% else %}Reader{% endif %}',
+        text: val,
+        replies: []
+    });
+    
+    ta.value = '';
+    renderComments();
+    showToast('Comment posted!');
+}
+
+function replyComment(idx) {
+    const replyText = prompt("Write your reply:");
+    if (!replyText || !replyText.trim()) return;
+    
+    if (commentsData[currentOpen] && commentsData[currentOpen][idx]) {
+        if (!commentsData[currentOpen][idx].replies) commentsData[currentOpen][idx].replies = [];
+        commentsData[currentOpen][idx].replies.push({
+            who: '{% if user.is_authenticated %}{{ user.username }}{% else %}You{% endif %}',
+            text: replyText.trim()
+        });
+        renderComments();
+        showToast('Reply added!');
+    }
+}
 </script>
-{% endblock %}
+</body>
+</html>

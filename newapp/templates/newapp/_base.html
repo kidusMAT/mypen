@@ -6,7 +6,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="google-site-verification" content="hb9sVkQOrLTxBAp2l2_75e1iXM0S2waGPLmsMDWX5dM" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     {% load static %}
     <link rel="stylesheet" href="{% static 'newapp/css/style.css' %}?v=4">
     <link rel="icon" type="image/svg+xml" href="{% static 'newapp/images/favicon.svg' %}?v=1">
@@ -21,10 +21,26 @@
 <body>
     <canvas id="star-sparks-bg" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; opacity: 1;"></canvas>
     {% block header %}
+    <header class="m-bar">
+      <details>
+        <summary><span class="m-logo">Mypen</span><span class="m-btn">Menu</span></summary>
+        <nav>
+          <a href="{% url 'index' %}"{% if request.resolver_match.url_name == 'index' %} class="active"{% endif %}>Home</a>
+          <a href="{% url 'discover' %}"{% if request.resolver_match.url_name == 'discover' %} class="active"{% endif %}>Discover</a>
+          <a href="{% url 'trending' %}"{% if request.resolver_match.url_name == 'trending' %} class="active"{% endif %}>Trending</a>
+          <a href="{% url 'poems' %}"{% if request.resolver_match.url_name == 'poems' %} class="active"{% endif %}>Poems</a>
+          <a href="{% url 'scripts' %}"{% if request.resolver_match.url_name == 'scripts' %} class="active"{% endif %}>Scripts</a>
+          <a href="{% url 'books' %}"{% if request.resolver_match.url_name == 'books' %} class="active"{% endif %}>Books</a>
+          <a href="{% url 'confessions' %}"{% if request.resolver_match.url_name == 'confessions' %} class="active"{% endif %}>Confessions</a>
+          <a href="{% url 'movie_reviews' %}"{% if request.resolver_match.url_name == 'movie_reviews' %} class="active"{% endif %}>Reviews</a>
+          <a href="{% url 'write' %}" class="m-cta{% if request.resolver_match.url_name == 'write' or request.resolver_match.url_name == 'create_content' %} active{% endif %}">Start writing</a>
+        </nav>
+      </details>
+    </header>
     <header class="global-header">
         <div class="header-container">
             <div class="header-left">
-                <a href="/" class="logo-inkwell">
+                <a href="{% url 'index' %}" class="logo-inkwell">
                     <i class="fa-solid fa-book-open"></i>
                     <span>Mypen</span>
                 </a>
@@ -32,13 +48,13 @@
 
             <nav class="header-center">
                 <ul class="nav-links">
-                    <li><a href="/discover/">Discover</a></li>
-                    <li><a href="{% url 'feed' %}">{% if user.is_authenticated %}For You{% else %}Trending{% endif %}</a></li>
+                    <li><a href="{% url 'discover' %}">Discover</a></li>
+                    <li><a href="{% url 'trending' %}">Trending</a></li>
 
-                    <li><a href="/poems/">Poems</a></li>
-                    <li><a href="/scripts/">Scripts</a></li>
-                    <li><a href="/books/">Books</a></li>
-                    <li><a href="/confessions/">Confessions</a></li>
+                    <li><a href="{% url 'poems' %}">Poems</a></li>
+                    <li><a href="{% url 'scripts' %}">Scripts</a></li>
+                    <li><a href="{% url 'books' %}">Books</a></li>
+                    <li><a href="{% url 'confessions' %}">Confessions</a></li>
                     <li><a href="{% url 'movie_reviews' %}">Reviews</a></li>
 
                 </ul>
@@ -52,7 +68,7 @@
                     {% else %}
                     <li><a href="{% url 'account_login' %}" class="signin">Sign In</a></li>
                     {% endif %}
-                    <li><a href="/write/new/" class="btn-start-writing"><i class="fa-solid fa-pen-nib"></i> Start
+                    <li><a href="{% url 'write' %}" class="btn-start-writing"><i class="fa-solid fa-pen-nib"></i> Start
                             Writing</a></li>
                 </ul>
                 <button class="mobile-menu-btn" id="mobile-menu-toggle">
@@ -64,7 +80,7 @@
         <div class="mobile-nav-overlay" id="mobile-nav-overlay">
             <div class="mobile-nav-content">
                 <div class="mobile-nav-header">
-                    <a href="/" class="logo-inkwell">
+                    <a href="{% url 'index' %}" class="logo-inkwell">
                         <i class="fa-solid fa-book-open"></i>
                         <span>Mypen</span>
                     </a>
@@ -73,12 +89,12 @@
                     </button>
                 </div>
                 <ul class="mobile-nav-links">
-                    <li><a href="/discover/">Discover</a></li>
-                    <li><a href="{% url 'feed' %}">{% if user.is_authenticated %}For You{% else %}Trending{% endif %}</a></li>
-                    <li><a href="/poems/">Poems</a></li>
-                    <li><a href="/scripts/">Scripts</a></li>
-                    <li><a href="/books/">Books</a></li>
-                    <li><a href="/confessions/">Confessions</a></li>
+                    <li><a href="{% url 'discover' %}">Discover</a></li>
+                    <li><a href="{% url 'trending' %}">Trending</a></li>
+                    <li><a href="{% url 'poems' %}">Poems</a></li>
+                    <li><a href="{% url 'scripts' %}">Scripts</a></li>
+                    <li><a href="{% url 'books' %}">Books</a></li>
+                    <li><a href="{% url 'confessions' %}">Confessions</a></li>
                     <li><a href="{% url 'movie_reviews' %}">Reviews</a></li>
                 </ul>
                 <div class="mobile-user-actions">
@@ -88,7 +104,7 @@
                     {% else %}
                     <a href="{% url 'account_login' %}" class="mobile-signin">Sign In</a>
                     {% endif %}
-                    <a href="/write/new/" class="mobile-btn-start">Start Writing</a>
+                    <a href="{% url 'write' %}" class="mobile-btn-start">Start Writing</a>
                 </div>
             </div>
         </div>
@@ -119,17 +135,17 @@
             <div class="Discover ">
                 <p class="heads">Discover</p>
                 <div class="LIst">
-                    <li><a href="/discover/">Discover</a></li>
-                    <li><a href="/poems/">Poems</a></li>
-                    <li><a href="/books/">Books</a></li>
-                    <li><a href="/scripts/">Scripts</a></li>
-                    <li><a href="/confessions/">Confessions</a></li>
+                    <li><a href="{% url 'discover' %}">Discover</a></li>
+                    <li><a href="{% url 'poems' %}">Poems</a></li>
+                    <li><a href="{% url 'books' %}">Books</a></li>
+                    <li><a href="{% url 'scripts' %}">Scripts</a></li>
+                    <li><a href="{% url 'confessions' %}">Confessions</a></li>
                 </div>
             </div>
             <div class="Discover">
                 <p class="heads">Writers</p>
                 <div class="LIst">
-                    <li><a href="/write/new/">Start Writing</a></li>
+                    <li><a href="{% url 'write' %}">Start Writing</a></li>
                     <li><a href="{% url 'writing_tips' %}">Writing Tips</a></li>
 
                     <li><a href="{% url 'contest_list' %}">Contests</a></li>
@@ -140,10 +156,10 @@
             <div class="Discover">
                 <p class="heads">Company</p>
                 <div class="LIst">
-                    <li><a href="/about/">About</a></li>
-                    <li><a href="/privacy/">Privacy</a></li>
-                    <li><a href="/terms/">Terms</a></li>
-                    <li><a href="/contact/">Contact</a></li>
+                    <li><a href="{% url 'about' %}">About</a></li>
+                    <li><a href="{% url 'privacy' %}">Privacy</a></li>
+                    <li><a href="{% url 'terms' %}">Terms</a></li>
+                    <li><a href="{% url 'contact' %}">Contact</a></li>
 
                 </div>
             </div>

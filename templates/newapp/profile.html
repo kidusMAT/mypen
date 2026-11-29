@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ profile.pen_name|default:profile_user.username }} - Author profile - Mypen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+body {
+    margin: 0;
+    font-family: Inter, sans-serif;
+    background: #fff;
+    color: #111;
+}
+* {
+    box-sizing: border-box;
+}
+.sidebar-link {
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 15px;
+    text-decoration: none;
+    color: #555;
+    background: transparent;
+    font-weight: 400;
+    display: block;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+.sidebar-link:hover {
+    background: #F7F7F7;
+    color: #111;
+}
+.sidebar-link.active {
+    background: #F1F0FB;
+    color: #3B3BDB;
+    font-weight: 600;
+}
+.section-label {
+    padding: 14px 14px 4px;
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #6B6B6B;
+    display: block;
+}
+.profile-tab {
+    padding: 12px 0;
+    font-size: 15px;
+    text-decoration: none;
+    color: #555;
+    border: 0;
+    background: transparent;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    font-family: Inter, sans-serif;
+    transition: all 0.15s ease;
+}
+.profile-tab:hover {
+    color: #111;
+}
+.profile-tab.active-tab {
+    color: #111;
+    border-bottom: 2px solid #3B3BDB;
+    font-weight: 600;
+}
+.card-hover {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.card-hover:hover {
+    transform: translateY(-4px);
+}
+#toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.toast {
+    background: #111;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+        .mp-mob {
+            display: none;
+            flex: 1 1 100%;
+            box-sizing: border-box;
+            padding: 10px 16px;
+            border-bottom: 1px solid #ECECEC;
+            background: #fff;
+        }
+        .mp-mob summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            list-style: none;
+            cursor: pointer;
+            min-height: 44px;
+        }
+        .mp-mob summary::marker,
+        .mp-mob summary::-webkit-details-marker {
+            display: none;
+            content: "";
+        }
+        .mp-mob .mp-btn {
+            padding: 10px 18px;
+            border: 1px solid #D4D4D4;
+            border-radius: 10px;
+            font: 600 14px Inter, sans-serif;
+            color: #111;
+        }
+        .mp-mob nav {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding: 12px 0;
+        }
+        .mp-mob .nav-label {
+            padding: 12px 14px 4px;
+            font-size: 12px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #6B6B6B;
+            font-weight: 600;
+        }
+        .mp-mob .nav-link {
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            text-decoration: none;
+            color: #555;
+            display: block;
+        }
+        @media (max-width: 900px) {
+            .mypen-layout { display: flex !important; flex-direction: column !important; flex-wrap: nowrap !important; }
+            .mypen-sidebar { display: none !important; }
+            .mp-mob { display: block !important; flex: 0 0 auto !important; width: 100% !important; }
+            .mypen-main, main { flex: 1 1 auto !important; width: 100% !important; padding: 28px 20px !important; min-width: 0 !important; max-width: 100% !important; }
+            .mypen-main h1, main h1 { font-size: 34px !important; line-height: 1.1 !important; letter-spacing: 0 !important; }
+            .mypen-main h2, main h2 { font-size: 24px !important; }
+        }
+
+    </style>
+</head>
+<body>
+<div style="display:flex;flex-wrap:wrap;width:100%;min-height:1000px;background:#fff">
+  <header class="mp-mob">
+        <details>
+            <summary>
+                <span style="font:600 28px Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif;color:#111">Mypen</span>
+                <span class="mp-btn">Menu</span>
+            </summary>
+            <nav>
+                <span class="nav-label">Explore</span>
+                <a href="{% url 'index' %}" class="nav-link">Home</a>
+                <a href="{% url 'discover' %}" class="nav-link">Discover</a>
+                <a href="{% url 'trending' %}" class="nav-link">Trending</a>
+                <a href="{% url 'poems' %}" class="nav-link">Poems</a>
+                <a href="{% url 'scripts' %}" class="nav-link">Scripts</a>
+                <a href="{% url 'books' %}" class="nav-link">Books</a>
+                <a href="{% url 'confessions' %}" class="nav-link">Confessions</a>
+                <a href="{% url 'movie_reviews' %}" class="nav-link">Reviews</a>
+                <a href="{% url 'search' %}" class="nav-link">Search</a>
+                <span class="nav-label">You</span>
+                <a href="{% url 'library' %}" class="nav-link">Library</a>
+                <a href="{% url 'write' %}" class="nav-link">Write</a>
+                <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+                <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
+                <span class="nav-label">Community</span>
+                <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+                <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
+                <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
+            </nav>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;padding-bottom:12px">
+                <a href="{% url 'write' %}" style="flex:1;text-align:center;background:#3B3BDB;color:#fff;padding:12px 16px;border-radius:12px;text-decoration:none;font-size:15px;font-weight:500">Start writing</a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'account_logout' %}" style="flex:1;text-align:center;color:#111;padding:10px 16px;border:1px solid #E2E2E2;border-radius:12px;text-decoration:none;font-size:14px">Sign out</a>
+                {% else %}
+                <a href="{% url 'account_login' %}" style="flex:1;text-align:center;color:#111;padding:10px 16px;border:1px solid #E2E2E2;border-radius:12px;text-decoration:none;font-size:14px">Sign in</a>
+                {% endif %}
+            </div>
+        </details>
+    </header>
+    <aside class="mypen-sidebar" style="flex:0 0 240px;box-sizing:border-box;padding:32px 20px;border-right:1px solid #ECECEC;display:flex;flex-direction:column;gap:20px">
+    <a href="{% url 'index' %}" style="font:600 30px Newsreader,serif;color:#111;text-decoration:none;padding-left:14px">Mypen</a>
+    <nav style="display:flex;flex-direction:column;gap:2px">
+      <span class="section-label">Explore</span>
+      <a href="{% url 'index' %}" class="sidebar-link">Home</a>
+      <a href="{% url 'discover' %}" class="sidebar-link">Discover</a>
+      <a href="{% url 'trending' %}" class="sidebar-link">Trending</a>
+      <a href="{% url 'poems' %}" class="sidebar-link">Poems</a>
+      <a href="{% url 'scripts' %}" class="sidebar-link">Scripts</a>
+      <a href="{% url 'books' %}" class="sidebar-link">Books</a>
+      <a href="{% url 'confessions' %}" class="sidebar-link">Confessions</a>
+      <a href="{% url 'movie_reviews' %}" class="sidebar-link">Reviews</a>
+      <a href="{% url 'search' %}" class="sidebar-link">Search</a>
+
+      <span class="section-label">You</span>
+      <a href="{% url 'library' %}" class="sidebar-link">Library</a>
+      <a href="{% url 'write' %}" class="sidebar-link">Write</a>
+      <a href="{% url 'dashboard' %}" class="sidebar-link">Dashboard</a>
+      <a href="{% url 'notifications' %}" class="sidebar-link">Notifications</a>
+      <a href="{% if user.is_authenticated %}{% url 'edit_profile' %}{% else %}{% url 'account_login' %}{% endif %}" class="sidebar-link">Settings</a>
+
+      <span class="section-label">Community</span>
+      <a href="{% url 'daily_prompt' %}" class="sidebar-link">Daily prompt</a>
+      <a href="{% url 'contest_list' %}" class="sidebar-link">Contests</a>
+      <a href="{% url 'writing_tips' %}" class="sidebar-link">Writing tips</a>
+      <a href="{% url 'authors_list' %}" class="sidebar-link active">Author profile</a>
+    </nav>
+    <a href="{% url 'write' %}" style="text-align:center;background:#3B3BDB;color:#fff;padding:13px;border-radius:12px;text-decoration:none;font-size:15px;font-weight:500">Start writing</a>
+    {% if user.is_authenticated %}
+    <a href="{% url 'profile_view' user.username %}" style="text-align:center;color:#111;padding:10px;text-decoration:none;font-size:14px;border:1px solid #E2E2E2;border-radius:12px">{{ user.username }}</a>
+    {% else %}
+    <a href="{% url 'account_login' %}" style="text-align:center;color:#111;padding:10px;text-decoration:none;font-size:14px;border:1px solid #E2E2E2;border-radius:12px">Sign in</a>
+    {% endif %}
+    <div style="font-size:13px;line-height:2;padding-left:14px">
+      <a href="{% url 'about' %}" style="color:#555;text-decoration:none">About</a><br>
+      <a href="{% url 'privacy' %}" style="color:#555;text-decoration:none">Privacy &amp; terms</a><br>
+      <a href="{% url 'contact' %}" style="color:#555;text-decoration:none">Contact</a><br>
+    </div>
+  </aside>
+
+  <main style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:48px 56px">
+    <!-- Author Header -->
+    <div style="display:flex;flex-wrap:wrap;gap:28px;align-items:center;margin-bottom:36px">
+      <div style="width:96px;height:96px;border-radius:50%;background:#E4E2FB;display:flex;align-items:center;justify-content:center;font:600 40px Newsreader,serif;color:#111;overflow:hidden">
+        {% if profile.profile_picture %}
+        <img src="{{ profile.profile_picture.url }}" alt="{{ profile_user.username }}" style="width:100%;height:100%;object-fit:cover">
+        {% else %}
+        {{ profile.pen_name|default:profile_user.username|slice:":1"|upper }}
+        {% endif %}
+      </div>
+      <div style="flex:1 1 280px">
+        <h1 style="margin:0;font:600 40px Newsreader,serif">{{ profile.pen_name|default:profile_user.username }}</h1>
+        <p style="margin:6px 0 0;color:#555">{{ profile.bio|default:"Writer & storyteller on Mypen." }} · <span id="followers-count">{{ followers_count }}</span> followers</p>
+      </div>
+
+      {% if is_self %}
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a href="{% url 'edit_profile' %}" style="background:#fff;color:#111;border:1px solid #D4D4D4;padding:12px 22px;border-radius:12px;text-decoration:none;font:500 15px Inter,sans-serif">Edit profile</a>
+      </div>
+      {% else %}
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button id="follow-btn" onclick="toggleFollow()" style="background:#3B3BDB;color:#fff;padding:12px 24px;border-radius:12px;border:0;font:500 15px Inter,sans-serif;cursor:pointer">
+          Follow
+        </button>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Works Tabs -->
+    <div style="display:flex;flex-wrap:wrap;gap:24px;border-bottom:1px solid #ECECEC;margin-bottom:28px">
+      <button onclick="switchTab('books')" id="tab-books" class="profile-tab active-tab">Books</button>
+      <button onclick="switchTab('poems')" id="tab-poems" class="profile-tab">Poems</button>
+      <button onclick="switchTab('scripts')" id="tab-scripts" class="profile-tab">Scripts</button>
+      <button onclick="switchTab('reviews')" id="tab-reviews" class="profile-tab">Reviews</button>
+    </div>
+
+    <!-- Books Grid -->
+    <div id="grid-books" class="works-grid" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px">
+      {% for b in books %}
+      <a href="{% url 'view_book_public' b.id %}" class="card-hover" style="text-decoration:none">
+        <div style="aspect-ratio:2/3;border-radius:6px 14px 14px 6px;background:{{ b.pastel_color }};box-shadow:inset 6px 0 0 rgba(0,0,0,.08);padding:20px;box-sizing:border-box;display:flex;align-items:flex-end">
+          <span style="font:600 26px/1.15 Newsreader,serif;color:#111">{{ b.title }}</span>
+        </div>
+      </a>
+      {% empty %}
+      <p style="color:#777;font-size:15px;grid-column:1/-1">No published books yet.</p>
+      {% endfor %}
+    </div>
+
+    <!-- Poems Grid -->
+    <div id="grid-poems" class="works-grid" style="display:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px">
+      {% for p in poems %}
+      <a href="{% url 'read_poem' p.id %}" class="card-hover" style="text-decoration:none">
+        <div style="aspect-ratio:2/3;border-radius:6px 14px 14px 6px;background:{{ p.pastel_color }};box-shadow:inset 6px 0 0 rgba(0,0,0,.08);padding:20px;box-sizing:border-box;display:flex;align-items:flex-end">
+          <span style="font:600 24px/1.15 Newsreader,serif;color:#111">{{ p.title }}</span>
+        </div>
+      </a>
+      {% empty %}
+      <p style="color:#777;font-size:15px;grid-column:1/-1">No published poems yet.</p>
+      {% endfor %}
+    </div>
+
+    <!-- Scripts Grid -->
+    <div id="grid-scripts" class="works-grid" style="display:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px">
+      {% for s in scripts %}
+      <a href="{% url 'read_script' s.id %}" class="card-hover" style="text-decoration:none">
+        <div style="aspect-ratio:2/3;border-radius:6px 14px 14px 6px;background:{{ s.pastel_color }};box-shadow:inset 6px 0 0 rgba(0,0,0,.08);padding:20px;box-sizing:border-box;display:flex;align-items:flex-end">
+          <span style="font:600 24px/1.15 Newsreader,serif;color:#111">{{ s.title }}</span>
+        </div>
+      </a>
+      {% empty %}
+      <p style="color:#777;font-size:15px;grid-column:1/-1">No published scripts yet.</p>
+      {% endfor %}
+    </div>
+
+    <!-- Reviews Grid -->
+    <div id="grid-reviews" class="works-grid" style="display:none;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px">
+      {% for r in reviews %}
+      <a href="{% url 'book_review_detail' r.id %}" class="card-hover" style="text-decoration:none">
+        <div style="aspect-ratio:2/3;border-radius:6px 14px 14px 6px;background:{{ r.pastel_color }};box-shadow:inset 6px 0 0 rgba(0,0,0,.08);padding:20px;box-sizing:border-box;display:flex;align-items:flex-end">
+          <span style="font:600 24px/1.15 Newsreader,serif;color:#111">{{ r.title }}</span>
+        </div>
+      </a>
+      {% empty %}
+      <p style="color:#777;font-size:15px;grid-column:1/-1">No reviews published yet.</p>
+      {% endfor %}
+    </div>
+
+  </main>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+let following = false;
+
+function showToast(msg) {
+    const c = document.getElementById('toast-container');
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.innerText = msg;
+    c.appendChild(t);
+    setTimeout(() => {
+        t.style.opacity = '0';
+        t.style.transform = 'translateY(10px)';
+        setTimeout(() => t.remove(), 400);
+    }, 2500);
+}
+
+function toggleFollow() {
+    following = !following;
+    const btn = document.getElementById('follow-btn');
+    const countSpan = document.getElementById('followers-count');
+    let current = parseInt(countSpan.innerText, 10) || 0;
+    
+    if (following) {
+        btn.style.background = '#F1F0FB';
+        btn.style.color = '#3B3BDB';
+        btn.innerText = 'Following ✓';
+        countSpan.innerText = current + 1;
+        showToast('You are now following {{ profile.pen_name|default:profile_user.username }}');
+    } else {
+        btn.style.background = '#3B3BDB';
+        btn.style.color = '#fff';
+        btn.innerText = 'Follow';
+        countSpan.innerText = Math.max(0, current - 1);
+        showToast('Unfollowed');
+    }
+}
+
+function switchTab(tab) {
+    document.querySelectorAll('.profile-tab').forEach(b => b.classList.remove('active-tab'));
+    document.querySelectorAll('.works-grid').forEach(g => g.style.display = 'none');
+    
+    const activeBtn = document.getElementById('tab-' + tab);
+    if (activeBtn) activeBtn.classList.add('active-tab');
+    
+    const activeGrid = document.getElementById('grid-' + tab);
+    if (activeGrid) activeGrid.style.display = 'grid';
+}
+</script>
+</body>
+</html>

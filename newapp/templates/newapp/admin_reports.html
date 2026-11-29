@@ -1,0 +1,72 @@
+{% extends 'newapp/admin_base.html' %}
+
+{% block title %}Mypen Admin Reports{% endblock %}
+
+{% block admin_content %}
+<h1 class="page-title">Reports</h1>
+<p class="page-sub">Things readers flagged. Review each one.</p>
+
+<p id="waitingCounter" style="margin: -16px 0 24px; font-size: 14px; color: #555;">{{ open_count }} waiting</p>
+
+<div id="reportsList" style="display: flex; flex-direction: column; gap: 16px;">
+  {% for r in reports %}
+  <div class="report-card" id="report-{{ r.id }}" style="padding: 24px; border: 1px solid #ECECEC; border-radius: 16px; display: flex; flex-direction: column; gap: 12px; background: #fff;">
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+      <span class="chip chip-accent">{{ r.kind }}</span>
+      <span style="font-size: 14px; color: #666;">Reason: <b>{{ r.reason }}</b> · reported by {{ r.by }}</span>
+      <span style="margin-left: auto; font-size: 12px; color: #888;">{{ r.time_ago }}</span>
+    </div>
+    
+    <div style="font: 400 19px/1.5 Newsreader, 'Noto Serif Ethiopic', 'Nyala', 'Abyssinica SIL', serif; color: #111; padding: 4px 0;">
+      "{{ r.text }}"
+    </div>
+
+    <div class="action-buttons-{{ r.id }}" style="display: {% if r.resolved %}none{% else %}flex{% endif %}; flex-wrap: wrap; gap: 8px;">
+      <button type="button" onclick="resolveReport('{{ r.id }}', 'kept')" class="btn-action">Keep it</button>
+      <button type="button" onclick="resolveReport('{{ r.id }}', 'removed')" class="btn-action btn-danger">Remove</button>
+      <button type="button" onclick="resolveReport('{{ r.id }}', 'writer warned')" class="btn-action">Warn the writer</button>
+    </div>
+
+    <div class="resolution-tag-{{ r.id }}" style="display: {% if r.resolved %}block{% else %}none{% endif %}; font-size: 14px; color: #1E5A3A; font-weight: 600;">
+      Resolved: <span id="res-val-{{ r.id }}">{{ r.result|default:'kept' }}</span>
+    </div>
+  </div>
+  {% empty %}
+  <div style="padding: 32px; border: 1px dashed #ECECEC; border-radius: 16px; text-align: center; color: #666;">
+    No pending reports right now! Everything is clean.
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  let openCount = {{ open_count|default:0 }};
+
+  function resolveReport(id, outcome) {
+    const btnGroup = document.querySelector('.action-buttons-' + id);
+    const resTag = document.querySelector('.resolution-tag-' + id);
+    const resVal = document.getElementById('res-val-' + id);
+    
+    if (btnGroup) btnGroup.style.display = 'none';
+    if (resVal) resVal.textContent = outcome;
+    if (resTag) resTag.style.display = 'block';
+
+    if (openCount > 0) {
+      openCount--;
+      const counterEl = document.getElementById('waitingCounter');
+      if (counterEl) counterEl.textContent = openCount + ' waiting';
+    }
+
+    // Optional AJAX sync to backend
+    fetch('/only_for_me/reports/resolve/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': '{{ csrf_token }}'
+      },
+      body: JSON.stringify({ report_id: id, outcome: outcome })
+    }).catch(err => console.log('Resolved locally'));
+  }
+</script>
+{% endblock %}

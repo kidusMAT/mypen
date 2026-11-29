@@ -1,0 +1,627 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Writer Dashboard - Mypen</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #fff;
+            color: #111;
+            -webkit-font-smoothing: antialiased;
+        }
+        a {
+            color: inherit;
+        }
+        .mypen-layout {
+            display: flex;
+            flex-wrap: wrap;
+            width: 100%;
+            min-height: 100vh;
+            background: #fff;
+        }
+        .mypen-sidebar {
+            flex: 0 0 240px;
+            width: 240px;
+            padding: 32px 20px;
+            border-right: 1px solid #ECECEC;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: #fff;
+        }
+        .mypen-logo {
+            font: 600 30px 'Newsreader', serif;
+            color: #111;
+            text-decoration: none;
+            padding-left: 14px;
+            display: block;
+        }
+        .nav-section {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .nav-label {
+            padding: 14px 14px 4px;
+            font-size: 12px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #6B6B6B;
+            font-weight: 600;
+        }
+        .nav-link {
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            text-decoration: none;
+            color: #555;
+            background: transparent;
+            font-weight: 400;
+            transition: all 0.15s ease;
+            display: block;
+        }
+        .nav-link:hover {
+            color: #111;
+            background: #F8F8FC;
+        }
+        .nav-link.active {
+            color: #111;
+            background: #F1F0FB;
+            font-weight: 600;
+        }
+        .btn-start-writing {
+            text-align: center;
+            background: #3B3BDB;
+            color: #fff !important;
+            padding: 13px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            display: block;
+            transition: background 0.15s ease;
+        }
+        .btn-start-writing:hover {
+            background: #2E2EC2;
+        }
+        .btn-auth {
+            text-align: center;
+            color: #111;
+            padding: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            border: 1px solid #E2E2E2;
+            border-radius: 12px;
+            display: block;
+            transition: background 0.15s ease;
+        }
+        .btn-auth:hover {
+            background: #F8F8F8;
+        }
+        .sidebar-footer {
+            font-size: 13px;
+            line-height: 2;
+            padding-left: 14px;
+        }
+        .sidebar-footer a {
+            color: #555;
+            text-decoration: none;
+        }
+        .sidebar-footer a:hover {
+            color: #111;
+            text-decoration: underline;
+        }
+        .mypen-main {
+            flex: 999 1 560px;
+            min-width: 0;
+            padding: 48px 56px;
+            background: #fff;
+        }
+        .page-title {
+            margin: 0 0 6px;
+            font: 600 44px 'Newsreader', serif;
+            color: #111;
+        }
+        .page-sub {
+            margin: 0 0 32px;
+            color: #555;
+            font-size: 16px;
+        }
+        .stats-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 40px;
+        }
+        .stat-card {
+            flex: 1 1 150px;
+            padding: 22px 26px;
+            border: 1px solid #ECECEC;
+            border-radius: 16px;
+            background: #fff;
+        }
+        .stat-num {
+            font: 600 36px 'Newsreader', serif;
+            color: #111;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .stat-label {
+            color: #555;
+            font-size: 14px;
+        }
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 32px 0 16px;
+        }
+        .section-title {
+            font: 600 26px 'Newsreader', serif;
+            color: #111;
+            margin: 0;
+        }
+        .story-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 16px 24px;
+            padding: 20px 0;
+            border-bottom: 1px solid #ECECEC;
+            text-decoration: none;
+            color: inherit;
+        }
+        .story-info {
+            flex: 1 1 220px;
+        }
+        .story-title {
+            font: 600 20px 'Newsreader', serif;
+            color: #111;
+            margin-bottom: 4px;
+            display: block;
+            text-decoration: none;
+        }
+        .story-meta {
+            font-size: 14px;
+            color: #555;
+        }
+        .story-progress {
+            flex: 1 1 160px;
+            height: 6px;
+            border-radius: 3px;
+            background: #ECECEC;
+            overflow: hidden;
+        }
+        .story-progress-bar {
+            display: block;
+            height: 6px;
+            border-radius: 3px;
+            background: #3B3BDB;
+        }
+        .story-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .btn-action-edit {
+            font-size: 14px;
+            color: #3B3BDB;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 6px 12px;
+            border-radius: 8px;
+            background: #F1F0FB;
+            transition: background 0.15s ease;
+        }
+        .btn-action-edit:hover {
+            background: #E4E2FB;
+        }
+        .btn-action-delete {
+            font-size: 14px;
+            color: #A33;
+            text-decoration: none;
+            background: transparent;
+            border: 0;
+            cursor: pointer;
+            padding: 6px 10px;
+        }
+        .btn-action-delete:hover {
+            text-decoration: underline;
+        }
+        .status-dropdown {
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid #ECECEC;
+            font-size: 13px;
+            font-family: inherit;
+            background: #fff;
+            color: #333;
+            cursor: pointer;
+        }
+        .tabs-header {
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid #ECECEC;
+            margin-bottom: 8px;
+        }
+        .tab-btn {
+            padding: 10px 16px;
+            font-size: 15px;
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            color: #555;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .tab-btn.active {
+            color: #111;
+            border-bottom-color: #111;
+            font-weight: 600;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @media (max-width: 900px) {
+            .mypen-sidebar {
+                flex: 0 0 100%;
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #ECECEC;
+            }
+            .mypen-main {
+                padding: 32px 20px;
+            }
+        }
+    
+        .mp-mob {
+            display: none;
+            flex: 1 1 100%;
+            box-sizing: border-box;
+            padding: 10px 16px;
+            border-bottom: 1px solid #ECECEC;
+            background: #fff;
+        }
+        .mp-mob summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            list-style: none;
+            cursor: pointer;
+            min-height: 44px;
+        }
+        .mp-mob summary::marker,
+        .mp-mob summary::-webkit-details-marker {
+            display: none;
+            content: "";
+        }
+        .mp-mob .mp-btn {
+            padding: 10px 18px;
+            border: 1px solid #D4D4D4;
+            border-radius: 10px;
+            font: 600 14px Inter, sans-serif;
+            color: #111;
+        }
+        .mp-mob nav {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding: 12px 0;
+        }
+        .mp-mob .nav-label {
+            padding: 12px 14px 4px;
+            font-size: 12px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #6B6B6B;
+            font-weight: 600;
+        }
+        .mp-mob .nav-link {
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            text-decoration: none;
+            color: #555;
+            display: block;
+        }
+        @media (max-width: 900px) {
+            .mypen-layout { display: flex !important; flex-direction: column !important; flex-wrap: nowrap !important; }
+            .mypen-sidebar { display: none !important; }
+            .mp-mob { display: block !important; flex: 0 0 auto !important; width: 100% !important; }
+            .mypen-main, main { flex: 1 1 auto !important; width: 100% !important; padding: 28px 20px !important; min-width: 0 !important; max-width: 100% !important; }
+            .mypen-main h1, main h1 { font-size: 34px !important; line-height: 1.1 !important; letter-spacing: 0 !important; }
+            .mypen-main h2, main h2 { font-size: 24px !important; }
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="mypen-layout">
+    <!-- Sidebar -->
+    <header class="mp-mob">
+        <details>
+            <summary>
+                <span style="font:600 28px Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif;color:#111">Mypen</span>
+                <span class="mp-btn">Menu</span>
+            </summary>
+            <nav>
+                <span class="nav-label">Explore</span>
+                <a href="{% url 'index' %}" class="nav-link">Home</a>
+                <a href="{% url 'discover' %}" class="nav-link">Discover</a>
+                <a href="{% url 'trending' %}" class="nav-link">Trending</a>
+                <a href="{% url 'poems' %}" class="nav-link">Poems</a>
+                <a href="{% url 'scripts' %}" class="nav-link">Scripts</a>
+                <a href="{% url 'books' %}" class="nav-link">Books</a>
+                <a href="{% url 'confessions' %}" class="nav-link">Confessions</a>
+                <a href="{% url 'movie_reviews' %}" class="nav-link">Reviews</a>
+                <a href="{% url 'search' %}" class="nav-link">Search</a>
+                <span class="nav-label">You</span>
+                <a href="{% url 'library' %}" class="nav-link">Library</a>
+                <a href="{% url 'write' %}" class="nav-link">Write</a>
+                <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+                <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
+                <span class="nav-label">Community</span>
+                <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+                <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
+                <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
+            </nav>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;padding-bottom:12px">
+                <a href="{% url 'write' %}" style="flex:1;text-align:center;background:#3B3BDB;color:#fff;padding:12px 16px;border-radius:12px;text-decoration:none;font-size:15px;font-weight:500">Start writing</a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'account_logout' %}" style="flex:1;text-align:center;color:#111;padding:10px 16px;border:1px solid #E2E2E2;border-radius:12px;text-decoration:none;font-size:14px">Sign out</a>
+                {% else %}
+                <a href="{% url 'account_login' %}" style="flex:1;text-align:center;color:#111;padding:10px 16px;border:1px solid #E2E2E2;border-radius:12px;text-decoration:none;font-size:14px">Sign in</a>
+                {% endif %}
+            </div>
+        </details>
+    </header>
+    <aside class="mypen-sidebar">
+        <a href="{% url 'index' %}" class="mypen-logo">Mypen</a>
+        
+        <nav class="nav-section">
+            <span class="nav-label">Explore</span>
+            <a href="{% url 'index' %}" class="nav-link">Home</a>
+            <a href="{% url 'discover' %}" class="nav-link">Discover</a>
+            <a href="{% url 'trending' %}" class="nav-link">Trending</a>
+            <a href="{% url 'poems' %}" class="nav-link">Poems</a>
+            <a href="{% url 'scripts' %}" class="nav-link">Scripts</a>
+            <a href="{% url 'books' %}" class="nav-link">Books</a>
+            <a href="{% url 'confessions' %}" class="nav-link">Confessions</a>
+            <a href="{% url 'movie_reviews' %}" class="nav-link">Reviews</a>
+            <a href="{% url 'search' %}" class="nav-link">Search</a>
+            
+            <span class="nav-label">You</span>
+            <a href="{% url 'library' %}" class="nav-link">Library</a>
+            <a href="{% url 'write' %}" class="nav-link">Write</a>
+            <a href="{% url 'dashboard' %}" class="nav-link active">Dashboard</a>
+            {% if user.is_authenticated and user.is_staff %}
+            <a href="{% url 'admin_home' %}" class="nav-link" style="color: #3B3BDB; font-weight: 600;">Admin portal</a>
+            {% endif %}
+            <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'edit_profile' %}" class="nav-link">Settings</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="nav-link">Settings</a>
+            {% endif %}
+            
+            <span class="nav-label">Community</span>
+            <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+            <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
+            <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'profile_view' user.username %}" class="nav-link">Author profile</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="nav-link">Author profile</a>
+            {% endif %}
+        </nav>
+        
+        <a href="{% url 'write' %}" class="btn-start-writing">Start writing</a>
+        
+        {% if user.is_authenticated %}
+        <a href="{% url 'account_logout' %}" class="btn-auth">Sign out</a>
+        {% else %}
+        <a href="{% url 'account_login' %}" class="btn-auth">Sign in</a>
+        {% endif %}
+        
+        <div class="sidebar-footer">
+            <a href="{% url 'about' %}">About</a><br>
+            <a href="{% url 'privacy' %}">Privacy &amp; terms</a><br>
+            <a href="{% url 'contact' %}">Contact</a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="mypen-main">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; margin-bottom: 8px;">
+            <div>
+                <h1 class="page-title">Writer dashboard</h1>
+                <p class="page-sub">How your stories are doing</p>
+            </div>
+            <a href="{% url 'write' %}" style="display: inline-block; background: #3B3BDB; color: #fff; padding: 12px 22px; border-radius: 12px; text-decoration: none; font-size: 15px; font-weight: 500;">
+                + Create New Story
+            </a>
+        </div>
+
+        <!-- Aggregate Stats -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <span class="stat-num">{{ total_views }}</span>
+                <span class="stat-label">Total reads</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-num">{{ total_likes }}</span>
+                <span class="stat-label">Likes</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-num">{{ total_stories }}</span>
+                <span class="stat-label">Stories &amp; works</span>
+            </div>
+        </div>
+
+        <!-- Works Tabs -->
+        <div class="tabs-header">
+            <button type="button" class="tab-btn active" onclick="switchDashboardTab('books', this)">Books ({{ user_books|length }})</button>
+            <button type="button" class="tab-btn" onclick="switchDashboardTab('scripts', this)">Scripts ({{ user_scripts|length }})</button>
+            <button type="button" class="tab-btn" onclick="switchDashboardTab('poems', this)">Poems ({{ user_poems|length }})</button>
+        </div>
+
+        <!-- Books Tab -->
+        <div id="tab-books" class="tab-content active">
+            {% for book in user_books %}
+            <div class="story-row" id="book-row-{{ book.id }}">
+                <div class="story-info">
+                    <a href="{% url 'manage_book' book.id %}" class="story-title">{{ book.title }}</a>
+                    <span class="story-meta">{{ book.views }} reads &bull; {{ book.total_likes }} likes &bull; {{ book.total_chapters }} published chapter{{ book.total_chapters|pluralize }}</span>
+                </div>
+                <div class="story-progress">
+                    <span class="story-progress-bar" style="width: {% if total_views > 0 %}{% widthratio book.views total_views 100 %}{% else %}0{% endif %}%;"></span>
+                </div>
+                <div class="story-actions">
+                    <select class="status-dropdown" onchange="updateWorkStatus('book', {{ book.id }}, this.value)">
+                        <option value="DRAFT" {% if book.status == 'DRAFT' %}selected{% endif %}>Draft</option>
+                        <option value="PUBLISHED" {% if book.status == 'PUBLISHED' %}selected{% endif %}>Published</option>
+                        <option value="FINISHED" {% if book.status == 'FINISHED' %}selected{% endif %}>Finished</option>
+                    </select>
+                    <a href="{% url 'manage_book' book.id %}" class="btn-action-edit">Manage</a>
+                    <button type="button" onclick="deleteWork('book', {{ book.id }})" class="btn-action-delete">Delete</button>
+                </div>
+            </div>
+            {% empty %}
+            <div style="padding: 40px; text-align: center; color: #888; font-size: 15px;">
+                No books written yet. Click "+ Create New Story" above to start!
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Scripts Tab -->
+        <div id="tab-scripts" class="tab-content">
+            {% for script in user_scripts %}
+            <div class="story-row" id="script-row-{{ script.id }}">
+                <div class="story-info">
+                    <a href="{% url 'manage_script' script.id %}" class="story-title">{{ script.title }}</a>
+                    <span class="story-meta">
+                        {% if script.script_format == 'EPISODIC' %}
+                            Series &bull; {{ script.views }} reads &bull; {{ script.total_likes }} likes &bull; {{ script.episode_count_attr }} episode{{ script.episode_count_attr|pluralize }}
+                        {% else %}
+                            Feature Film &bull; {{ script.views }} reads &bull; {{ script.total_likes }} likes{% if script.page_count %} &bull; {{ script.page_count }} pages{% endif %}
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="story-progress">
+                    <span class="story-progress-bar" style="width: {% if total_views > 0 %}{% widthratio script.views total_views 100 %}{% else %}0{% endif %}%;"></span>
+                </div>
+                <div class="story-actions">
+                    <select class="status-dropdown" onchange="updateWorkStatus('script', {{ script.id }}, this.value)">
+                        <option value="DRAFT" {% if script.status == 'DRAFT' %}selected{% endif %}>Draft</option>
+                        <option value="PUBLISHED" {% if script.status == 'PUBLISHED' %}selected{% endif %}>Published</option>
+                        <option value="FINISHED" {% if script.status == 'FINISHED' %}selected{% endif %}>Finished</option>
+                    </select>
+                    <a href="{% url 'manage_script' script.id %}" class="btn-action-edit">Manage</a>
+                    {% if script.script_format != 'EPISODIC' %}
+                    <a href="{% url 'write_script' script.id %}" class="btn-action-edit" style="background:#F1F0FB;color:#3B3BDB;border:0;">Edit</a>
+                    {% endif %}
+                    <button type="button" onclick="deleteWork('script', {{ script.id }})" class="btn-action-delete">Delete</button>
+                </div>
+            </div>
+            {% empty %}
+            <div style="padding: 40px; text-align: center; color: #888; font-size: 15px;">
+                No scripts written yet.
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Poems Tab -->
+        <div id="tab-poems" class="tab-content">
+            {% for poem in user_poems %}
+            <div class="story-row" id="poem-row-{{ poem.id }}">
+                <div class="story-info">
+                    <a href="{% url 'write_poem' poem.id %}" class="story-title">{{ poem.title }}</a>
+                    <span class="story-meta">{{ poem.views }} reads &bull; {{ poem.total_likes }} likes</span>
+                </div>
+                <div class="story-progress">
+                    <span class="story-progress-bar" style="width: {% if total_views > 0 %}{% widthratio poem.views total_views 100 %}{% else %}0{% endif %}%;"></span>
+                </div>
+                <div class="story-actions">
+                    <select class="status-dropdown" onchange="updateWorkStatus('poem', {{ poem.id }}, this.value)">
+                        <option value="DRAFT" {% if poem.status == 'DRAFT' %}selected{% endif %}>Draft</option>
+                        <option value="PUBLISHED" {% if poem.status == 'PUBLISHED' %}selected{% endif %}>Published</option>
+                        <option value="FINISHED" {% if poem.status == 'FINISHED' %}selected{% endif %}>Finished</option>
+                    </select>
+                    <a href="{% url 'write_poem' poem.id %}" class="btn-action-edit">Edit</a>
+                    <button type="button" onclick="deleteWork('poem', {{ poem.id }})" class="btn-action-delete">Delete</button>
+                </div>
+            </div>
+            {% empty %}
+            <div style="padding: 40px; text-align: center; color: #888; font-size: 15px;">
+                No poems written yet.
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+</div>
+
+<script>
+    function switchDashboardTab(tabName, btn) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + tabName).classList.add('active');
+    }
+
+    function updateWorkStatus(itemType, itemId, status) {
+        fetch(`/ajax/update-status/${itemType}/${itemId}/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({ status: status })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status !== 'success') {
+                alert(data.message || 'Error updating status.');
+            }
+        })
+        .catch(() => alert('Network error occurred.'));
+    }
+
+    function deleteWork(itemType, itemId) {
+        if (!confirm('Are you sure you want to delete this ' + itemType + '? This cannot be undone.')) {
+            return;
+        }
+
+        let url = `/ajax/delete-${itemType}/${itemId}/`;
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}'
+            }
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === 'success') {
+                const row = document.getElementById(`${itemType}-row-${itemId}`);
+                if (row) row.remove();
+            } else {
+                alert(data.message || 'Error deleting work.');
+            }
+        })
+        .catch(() => alert('Network error occurred.'));
+    }
+</script>
+
+</body>
+</html>

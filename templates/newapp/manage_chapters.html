@@ -1,0 +1,498 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage {{ book.title }} - Mypen</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #fff;
+            color: #111;
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: inherit; }
+        .mypen-layout {
+            display: flex;
+            flex-wrap: wrap;
+            width: 100%;
+            min-height: 100vh;
+            background: #fff;
+        }
+        .mypen-sidebar {
+            flex: 0 0 240px;
+            width: 240px;
+            padding: 32px 20px;
+            border-right: 1px solid #ECECEC;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: #fff;
+        }
+        .mypen-logo {
+            font: 600 30px 'Newsreader', serif;
+            color: #111;
+            text-decoration: none;
+            padding-left: 14px;
+            display: block;
+        }
+        .nav-section { display: flex; flex-direction: column; gap: 2px; }
+        .nav-label {
+            padding: 14px 14px 4px;
+            font-size: 12px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #6B6B6B;
+            font-weight: 600;
+        }
+        .nav-link {
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            text-decoration: none;
+            color: #555;
+            background: transparent;
+            font-weight: 400;
+            transition: all 0.15s ease;
+            display: block;
+        }
+        .nav-link:hover { color: #111; background: #F8F8FC; }
+        .nav-link.active { color: #111; background: #F1F0FB; font-weight: 600; }
+        .btn-start-writing {
+            text-align: center;
+            background: #3B3BDB;
+            color: #fff !important;
+            padding: 13px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            display: block;
+            transition: background 0.15s ease;
+        }
+        .btn-start-writing:hover { background: #2E2EC2; }
+        .btn-auth {
+            text-align: center;
+            color: #111;
+            padding: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            border: 1px solid #E2E2E2;
+            border-radius: 12px;
+            display: block;
+        }
+        .sidebar-footer { font-size: 13px; line-height: 2; padding-left: 14px; }
+        .sidebar-footer a { color: #555; text-decoration: none; }
+        .sidebar-footer a:hover { color: #111; text-decoration: underline; }
+        .mypen-main {
+            flex: 999 1 560px;
+            min-width: 0;
+            padding: 48px 56px;
+            background: #fff;
+        }
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            color: #555;
+            text-decoration: none;
+            margin-bottom: 20px;
+            font-weight: 500;
+            transition: color 0.15s ease;
+        }
+        .btn-back:hover { color: #111; }
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+        .page-title {
+            margin: 0 0 6px;
+            font: 600 38px 'Newsreader', serif;
+            color: #111;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .status-pill {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 999px;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+        .status-pill.published { background: #DDF1E8; color: #0E6245; }
+        .status-pill.draft { background: #F1F0FB; color: #555; }
+        .status-pill.finished { background: #DDF1E8; color: #0E6245; font-weight: 700; }
+        .page-sub {
+            margin: 0;
+            color: #555;
+            font-size: 16px;
+        }
+        .btn-primary-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #3B3BDB;
+            color: #fff !important;
+            padding: 12px 22px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            transition: background 0.15s ease;
+        }
+        .btn-primary-action:hover { background: #2E2EC2; }
+        .chapters-container {
+            border: 1px solid #ECECEC;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #fff;
+            margin-top: 24px;
+        }
+        .chapter-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 24px;
+            border-bottom: 1px solid #ECECEC;
+            gap: 16px;
+            transition: background 0.15s ease;
+        }
+        .chapter-row:last-child { border-bottom: none; }
+        .chapter-row:hover { background: #FAFAFC; }
+        .chapter-info {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            flex: 1 1 300px;
+        }
+        .chapter-num {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: #F1F0FB;
+            color: #3B3BDB;
+            font-weight: 600;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .chapter-title-box { display: flex; flex-direction: column; gap: 4px; }
+        .chapter-title {
+            font: 600 18px 'Newsreader', serif;
+            color: #111;
+            text-decoration: none;
+        }
+        .chapter-title:hover { color: #3B3BDB; }
+        .chapter-meta {
+            font-size: 13px;
+            color: #777;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .chapter-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .action-pill {
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.15s ease;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+        .action-pill-edit { background: #F1F0FB; color: #3B3BDB; }
+        .action-pill-edit:hover { background: #E4E2FB; }
+        .action-pill-preview { background: #fff; border-color: #ECECEC; color: #333; }
+        .action-pill-preview:hover { border-color: #111; color: #111; }
+        .action-pill-toggle { background: #fff; border-color: #ECECEC; color: #555; }
+        .action-pill-toggle.is-pub { color: #0E6245; background: #EAF7F0; border-color: #DDF1E8; }
+        .empty-chapters {
+            padding: 48px 24px;
+            text-align: center;
+            color: #777;
+        }
+        @media (max-width: 900px) {
+            .mypen-sidebar {
+                flex: 0 0 100%;
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #ECECEC;
+            }
+            .mypen-main { padding: 32px 20px; }
+            .chapter-row { flex-direction: column; align-items: flex-start; }
+            .chapter-actions { width: 100%; justify-content: flex-end; }
+        }
+    
+        .mp-mob {
+            display: none;
+            flex: 1 1 100%;
+            box-sizing: border-box;
+            padding: 10px 16px;
+            border-bottom: 1px solid #ECECEC;
+            background: #fff;
+        }
+        .mp-mob summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            list-style: none;
+            cursor: pointer;
+            min-height: 44px;
+        }
+        .mp-mob summary::marker,
+        .mp-mob summary::-webkit-details-marker {
+            display: none;
+            content: "";
+        }
+        .mp-mob .mp-btn {
+            padding: 10px 18px;
+            border: 1px solid #D4D4D4;
+            border-radius: 10px;
+            font: 600 14px Inter, sans-serif;
+            color: #111;
+        }
+        .mp-mob nav {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding: 12px 0;
+        }
+        .mp-mob .nav-label {
+            padding: 12px 14px 4px;
+            font-size: 12px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #6B6B6B;
+            font-weight: 600;
+        }
+        .mp-mob .nav-link {
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            text-decoration: none;
+            color: #555;
+            display: block;
+        }
+        @media (max-width: 900px) {
+            .mypen-layout { display: flex !important; flex-direction: column !important; flex-wrap: nowrap !important; }
+            .mypen-sidebar { display: none !important; }
+            .mp-mob { display: block !important; flex: 0 0 auto !important; width: 100% !important; }
+            .mypen-main, main { flex: 1 1 auto !important; width: 100% !important; padding: 28px 20px !important; min-width: 0 !important; max-width: 100% !important; }
+            .mypen-main h1, main h1 { font-size: 34px !important; line-height: 1.1 !important; letter-spacing: 0 !important; }
+            .mypen-main h2, main h2 { font-size: 24px !important; }
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="mypen-layout">
+    <!-- Sidebar -->
+    <header class="mp-mob">
+        <details>
+            <summary>
+                <span style="font:600 28px Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif;color:#111">Mypen</span>
+                <span class="mp-btn">Menu</span>
+            </summary>
+            <nav>
+                <span class="nav-label">Explore</span>
+                <a href="{% url 'index' %}" class="nav-link">Home</a>
+                <a href="{% url 'discover' %}" class="nav-link">Discover</a>
+                <a href="{% url 'trending' %}" class="nav-link">Trending</a>
+                <a href="{% url 'poems' %}" class="nav-link">Poems</a>
+                <a href="{% url 'scripts' %}" class="nav-link">Scripts</a>
+                <a href="{% url 'books' %}" class="nav-link">Books</a>
+                <a href="{% url 'confessions' %}" class="nav-link">Confessions</a>
+                <a href="{% url 'movie_reviews' %}" class="nav-link">Reviews</a>
+                <a href="{% url 'search' %}" class="nav-link">Search</a>
+                <span class="nav-label">You</span>
+                <a href="{% url 'library' %}" class="nav-link">Library</a>
+                <a href="{% url 'write' %}" class="nav-link">Write</a>
+                <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+                <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
+                <span class="nav-label">Community</span>
+                <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+                <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
+                <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
+            </nav>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;padding-bottom:12px">
+                <a href="{% url 'write' %}" style="flex:1;text-align:center;background:#3B3BDB;color:#fff;padding:12px 16px;border-radius:12px;text-decoration:none;font-size:15px;font-weight:500">Start writing</a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'account_logout' %}" style="flex:1;text-align:center;color:#111;padding:10px 16px;border:1px solid #E2E2E2;border-radius:12px;text-decoration:none;font-size:14px">Sign out</a>
+                {% else %}
+                <a href="{% url 'account_login' %}" style="flex:1;text-align:center;color:#111;padding:10px 16px;border:1px solid #E2E2E2;border-radius:12px;text-decoration:none;font-size:14px">Sign in</a>
+                {% endif %}
+            </div>
+        </details>
+    </header>
+    <aside class="mypen-sidebar">
+        <a href="{% url 'index' %}" class="mypen-logo">Mypen</a>
+        
+        <nav class="nav-section">
+            <span class="nav-label">Explore</span>
+            <a href="{% url 'index' %}" class="nav-link">Home</a>
+            <a href="{% url 'discover' %}" class="nav-link">Discover</a>
+            <a href="{% url 'trending' %}" class="nav-link">Trending</a>
+            <a href="{% url 'poems' %}" class="nav-link">Poems</a>
+            <a href="{% url 'scripts' %}" class="nav-link">Scripts</a>
+            <a href="{% url 'books' %}" class="nav-link">Books</a>
+            <a href="{% url 'confessions' %}" class="nav-link">Confessions</a>
+            <a href="{% url 'movie_reviews' %}" class="nav-link">Reviews</a>
+            <a href="{% url 'search' %}" class="nav-link">Search</a>
+            
+            <span class="nav-label">You</span>
+            <a href="{% url 'library' %}" class="nav-link">Library</a>
+            <a href="{% url 'write' %}" class="nav-link">Write</a>
+            <a href="{% url 'dashboard' %}" class="nav-link active">Dashboard</a>
+            <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'edit_profile' %}" class="nav-link">Settings</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="nav-link">Settings</a>
+            {% endif %}
+            
+            <span class="nav-label">Community</span>
+            <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+            <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
+            <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'profile_view' user.username %}" class="nav-link">Author profile</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="nav-link">Author profile</a>
+            {% endif %}
+        </nav>
+        
+        <a href="{% url 'write' %}" class="btn-start-writing">Start writing</a>
+        
+        {% if user.is_authenticated %}
+        <a href="{% url 'account_logout' %}" class="btn-auth">Sign out</a>
+        {% else %}
+        <a href="{% url 'account_login' %}" class="btn-auth">Sign in</a>
+        {% endif %}
+        
+        <div class="sidebar-footer">
+            <a href="{% url 'about' %}">About</a><br>
+            <a href="{% url 'privacy' %}">Privacy &amp; terms</a><br>
+            <a href="{% url 'contact' %}">Contact</a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="mypen-main">
+        <a href="{% url 'dashboard' %}" class="btn-back">&larr; Back to Dashboard</a>
+        
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">
+                    {{ book.title }}
+                    {% if book.status == 'FINISHED' %}
+                    <span class="status-pill finished">Finished</span>
+                    {% elif book.status == 'PUBLISHED' %}
+                    <span class="status-pill published">Published</span>
+                    {% else %}
+                    <span class="status-pill draft">Draft</span>
+                    {% endif %}
+                </h1>
+                <p class="page-sub">Manage chapters, edit drafts and track progress for this book.</p>
+            </div>
+            
+            <a href="{% url 'add_chapter' book.id %}" class="btn-primary-action">+ Add New Chapter</a>
+        </div>
+
+        <div class="chapters-container">
+            {% for chapter in chapters %}
+            <div class="chapter-row" id="chapter-row-{{ chapter.id }}">
+                <div class="chapter-info">
+                    <span class="chapter-num">{{ forloop.counter }}</span>
+                    <div class="chapter-title-box">
+                        <a href="{% url 'write_chapter' chapter.id %}" class="chapter-title">{{ chapter.title }}</a>
+                        <div class="chapter-meta">
+                            <span>Saved {{ chapter.last_saved|timesince }} ago</span>
+                            <span class="status-pill {% if chapter.status == 'PUBLISHED' %}published{% else %}draft{% endif %}" id="badge-{{ chapter.id }}" style="font-size:11px;padding:2px 8px;">{{ chapter.status }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chapter-actions">
+                    <button type="button"
+                            onclick="toggleChapterStatus({{ chapter.id }}, '{{ chapter.status }}')"
+                            class="action-pill action-pill-toggle {% if chapter.status == 'PUBLISHED' %}is-pub{% endif %}"
+                            id="publish-btn-{{ chapter.id }}">
+                        {% if chapter.status == 'PUBLISHED' %}Published (Click to unpublish){% else %}Draft (Click to publish){% endif %}
+                    </button>
+                    <a href="{% url 'write_chapter' chapter.id %}" class="action-pill action-pill-edit">Edit chapter</a>
+                    <a href="{% url 'read_chapter' chapter.id %}" class="action-pill action-pill-preview">Preview</a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-chapters">
+                <p style="font: 600 20px 'Newsreader', serif; color: #111; margin: 0 0 8px;">No chapters yet</p>
+                <p style="margin: 0 0 20px; font-size: 14px; color: #666;">Start writing chapter 1 to share your story with readers.</p>
+                <a href="{% url 'add_chapter' book.id %}" class="btn-primary-action">+ Create Chapter 1</a>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+</div>
+
+<script>
+    function toggleChapterStatus(chapterId, currentStatus) {
+        const newStatus = currentStatus === 'PUBLISHED' ? 'DRAFT' : 'PUBLISHED';
+        fetch(`/ajax/update-status/chapter/${chapterId}/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({ status: newStatus })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.status === 'success' || data.success) {
+                const btn = document.getElementById('publish-btn-' + chapterId);
+                const badge = document.getElementById('badge-' + chapterId);
+                if (newStatus === 'PUBLISHED') {
+                    btn.className = 'action-pill action-pill-toggle is-pub';
+                    btn.textContent = 'Published (Click to unpublish)';
+                    if (badge) {
+                        badge.textContent = 'PUBLISHED';
+                        badge.className = 'status-pill published';
+                    }
+                } else {
+                    btn.className = 'action-pill action-pill-toggle';
+                    btn.textContent = 'Draft (Click to publish)';
+                    if (badge) {
+                        badge.textContent = 'DRAFT';
+                        badge.className = 'status-pill draft';
+                    }
+                }
+                btn.setAttribute('onclick', `toggleChapterStatus(${chapterId}, '${newStatus}')`);
+            } else {
+                alert('Error: ' + (data.message || 'Could not update status'));
+            }
+        })
+        .catch(() => alert('Network error updating chapter status.'));
+    }
+</script>
+
+</body>
+</html>

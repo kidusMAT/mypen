@@ -1,0 +1,110 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>403 Forbidden - Mypen Admin</title>
+  <link rel="icon" type="image/svg+xml" href="{% static 'newapp/images/favicon.svg' %}">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Newsreader:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #FAFAFA;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #111;
+      padding: 24px;
+    }
+    .card {
+      max-width: 480px;
+      width: 100%;
+      background: #fff;
+      border: 1px solid #ECECEC;
+      border-radius: 20px;
+      padding: 40px 36px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: #FDE2E2;
+      color: #8A1C1C;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      letter-spacing: 0.5px;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font: 600 32px/1.2 'Newsreader', serif;
+      color: #111;
+    }
+    p {
+      margin: 0 0 28px;
+      color: #555;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font: 500 14px Inter, sans-serif;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .btn-primary {
+      background: #111;
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: #333;
+    }
+    .btn-secondary {
+      background: #fff;
+      color: #111;
+      border: 1px solid #D4D4D4;
+    }
+    .btn-secondary:hover {
+      background: #F8F8FC;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <span class="badge">Staff Access Required</span>
+    <h1>Admin Portal Restricted</h1>
+    <p>
+      The Admin Portal is only accessible to verified Mypen administrators and staff members.
+      {% if request.user.is_authenticated %}
+      Your current account (<b>@{{ request.user.username }}</b>) does not have staff permissions.
+      {% else %}
+      Please sign in with a staff account to proceed.
+      {% endif %}
+    </p>
+    <div class="btn-group">
+      <a href="{% url 'index' %}" class="btn btn-primary">← Back to Mypen</a>
+      {% if not request.user.is_authenticated %}
+      <a href="{% url 'account_login' %}?next={{ request.path }}" class="btn btn-secondary">Sign in</a>
+      {% else %}
+      <a href="{% url 'dashboard' %}" class="btn btn-secondary">Go to Dashboard</a>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Search - Mypen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+body {
+    margin: 0;
+    font-family: Inter, sans-serif;
+    background: #fff;
+    color: #111;
+}
+* {
+    box-sizing: border-box;
+}
+.sidebar-link {
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 15px;
+    text-decoration: none;
+    color: #555;
+    background: transparent;
+    font-weight: 400;
+    display: block;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+.sidebar-link:hover {
+    background: #F7F7F7;
+    color: #111;
+}
+.sidebar-link.active {
+    background: #F1F0FB;
+    color: #3B3BDB;
+    font-weight: 600;
+}
+.section-label {
+    padding: 14px 14px 4px;
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #6B6B6B;
+    display: block;
+}
+.filter-pill {
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 14px;
+    text-decoration: none;
+    border: 1px solid #DADADA;
+    color: #333;
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+.filter-pill:hover {
+    border-color: #3B3BDB;
+    color: #3B3BDB;
+}
+.filter-pill.active {
+    background: #3B3BDB;
+    border-color: #3B3BDB;
+    color: #fff;
+}
+.search-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+    padding: 20px 0;
+    border-bottom: 1px solid #ECECEC;
+    text-decoration: none;
+    transition: background 0.15s ease, padding-left 0.15s ease;
+}
+.search-row:hover {
+    background: #FAFAFA;
+    padding-left: 8px;
+    padding-right: 8px;
+}
+
+        .mp-mob {
+            display: none;
+            flex: 1 1 100%;
+            box-sizing: border-box;
+            padding: 10px 16px;
+            border-bottom: 1px solid #ECECEC;
+            background: #fff;
+        }
+        .mp-mob summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            list-style: none;
+            cursor: pointer;
+            min-height: 44px;
+        }
+        .mp-mob summary::marker,
+        .mp-mob summary::-webkit-details-marker {
+            display: none;
+            content: "";
+        }
+        .mp-mob .mp-btn {
+            padding: 10px 18px;
+            border: 1px solid #D4D4D4;
+            border-radius: 10px;
+            font: 600 14px Inter, sans-serif;
+            color: #111;
+        }
+        .mp-mob nav {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding: 12px 0;
+        }
+        .mp-mob .nav-label {
+            padding: 12px 14px 4px;
+            font-size: 12px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #6B6B6B;
+            font-weight: 600;
+        }
+        .mp-mob .nav-link {
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            text-decoration: none;
+            color: #555;
+            display: block;
+        }
+        @media (max-width: 900px) {
+            .mypen-layout { display: flex !important; flex-direction: column !important; flex-wrap: nowrap !important; }
+            .mypen-sidebar { display: none !important; }
+            .mp-mob { display: block !important; flex: 0 0 auto !important; width: 100% !important; }
+            .mypen-main, main { flex: 1 1 auto !important; width: 100% !important; padding: 28px 20px !important; min-width: 0 !important; max-width: 100% !important; }
+            .mypen-main h1, main h1 { font-size: 34px !important; line-height: 1.1 !important; letter-spacing: 0 !important; }
+            .mypen-main h2, main h2 { font-size: 24px !important; }
+        }
+
+    </style>
+</head>
+<body>
+<div style="display:flex;flex-wrap:wrap;width:100%;min-height:1000px;background:#fff">
+  <header class="mp-mob">
+        <details>
+            <summary>
+                <span style="font:600 28px Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif;color:#111">Mypen</span>
+                <span class="mp-btn">Menu</span>
+            </summary>
+            <nav>
+                <span class="nav-label">Explore</span>
+                <a href="{% url 'index' %}" class="nav-link">Home</a>
+                <a href="{% url 'discover' %}" class="nav-link">Discover</a>
+                <a href="{% url 'trending' %}" class="nav-link">Trending</a>
+                <a href="{% url 'poems' %}" class="nav-link">Poems</a>
+                <a href="{% url 'scripts' %}" class="nav-link">Scripts</a>
+                <a href="{% url 'books' %}" class="nav-link">Books</a>
+                <a href="{% url 'confessions' %}" class="nav-link">Confessions</a>
+                <a href="{% url 'movie_reviews' %}" class="nav-link">Reviews</a>
+                <a href="{% url 'search' %}" class="nav-link">Search</a>
+                <span class="nav-label">You</span>
+                <a href="{% url 'library' %}" class="nav-link">Library</a>
+                <a href="{% url 'write' %}" class="nav-link">Write</a>
+                <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+                <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
+                <span class="nav-label">Community</span>
+                <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+                <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
+                <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
+            </nav>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;padding-bottom:12px">
+                <a href="{% url 'write' %}" style="flex:1;text-align:center;background:#3B3BDB;color:#fff;padding:12px 16px;border-radius:12px;text-decoration:none;font-size:15px;font-weight:500">Start writing</a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'account_logout' %}" style="flex:1;text-align:center;color:#111;padding:10px 16px;border:1px solid #E2E2E2;border-radius:12px;text-decoration:none;font-size:14px">Sign out</a>
+                {% else %}
+                <a href="{% url 'account_login' %}" style="flex:1;text-align:center;color:#111;padding:10px 16px;border:1px solid #E2E2E2;border-radius:12px;text-decoration:none;font-size:14px">Sign in</a>
+                {% endif %}
+            </div>
+        </details>
+    </header>
+    <aside class="mypen-sidebar" style="flex:0 0 240px;box-sizing:border-box;padding:32px 20px;border-right:1px solid #ECECEC;display:flex;flex-direction:column;gap:20px">
+    <a href="{% url 'index' %}" style="font:600 30px Newsreader,serif;color:#111;text-decoration:none;padding-left:14px">Mypen</a>
+    <nav style="display:flex;flex-direction:column;gap:2px">
+      <span class="section-label">Explore</span>
+      <a href="{% url 'index' %}" class="sidebar-link">Home</a>
+      <a href="{% url 'discover' %}" class="sidebar-link">Discover</a>
+      <a href="{% url 'trending' %}" class="sidebar-link">Trending</a>
+      <a href="{% url 'poems' %}" class="sidebar-link">Poems</a>
+      <a href="{% url 'scripts' %}" class="sidebar-link">Scripts</a>
+      <a href="{% url 'books' %}" class="sidebar-link">Books</a>
+      <a href="{% url 'confessions' %}" class="sidebar-link">Confessions</a>
+      <a href="{% url 'movie_reviews' %}" class="sidebar-link">Reviews</a>
+      <a href="{% url 'search' %}" class="sidebar-link active">Search</a>
+
+      <span class="section-label">You</span>
+      <a href="{% url 'library' %}" class="sidebar-link">Library</a>
+      <a href="{% url 'write' %}" class="sidebar-link">Write</a>
+      <a href="{% url 'dashboard' %}" class="sidebar-link">Dashboard</a>
+      <a href="{% url 'notifications' %}" class="sidebar-link">Notifications</a>
+      <a href="{% if user.is_authenticated %}{% url 'edit_profile' %}{% else %}{% url 'account_login' %}{% endif %}" class="sidebar-link">Settings</a>
+
+      <span class="section-label">Community</span>
+      <a href="{% url 'daily_prompt' %}" class="sidebar-link">Daily prompt</a>
+      <a href="{% url 'contest_list' %}" class="sidebar-link">Contests</a>
+      <a href="{% url 'writing_tips' %}" class="sidebar-link">Writing tips</a>
+      <a href="{% url 'authors_list' %}" class="sidebar-link">Author profile</a>
+    </nav>
+    <a href="{% url 'write' %}" style="text-align:center;background:#3B3BDB;color:#fff;padding:13px;border-radius:12px;text-decoration:none;font-size:15px;font-weight:500">Start writing</a>
+    {% if user.is_authenticated %}
+    <a href="{% url 'profile_view' user.username %}" style="text-align:center;color:#111;padding:10px;text-decoration:none;font-size:14px;border:1px solid #E2E2E2;border-radius:12px">{{ user.username }}</a>
+    {% else %}
+    <a href="{% url 'account_login' %}" style="text-align:center;color:#111;padding:10px;text-decoration:none;font-size:14px;border:1px solid #E2E2E2;border-radius:12px">Sign in</a>
+    {% endif %}
+    <div style="font-size:13px;line-height:2;padding-left:14px">
+      <a href="{% url 'about' %}" style="color:#555;text-decoration:none">About</a><br>
+      <a href="{% url 'privacy' %}" style="color:#555;text-decoration:none">Privacy &amp; terms</a><br>
+      <a href="{% url 'contact' %}" style="color:#555;text-decoration:none">Contact</a><br>
+    </div>
+  </aside>
+
+  <main style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:48px 56px">
+    <h1 style="margin:0 0 6px;font:600 44px Newsreader,serif;color:#111">Search</h1>
+    <p style="margin:0 0 32px;color:#555;font-size:16px">Find stories, poems, scripts and writers</p>
+
+    <!-- Search Form -->
+    <form method="GET" action="{% url 'search' %}" style="display:flex;flex-direction:column;gap:6px;font-size:14px;color:#333;margin-bottom:20px">
+      <label for="q" style="font-weight:500">Search Mypen</label>
+      <div style="display:flex;gap:10px">
+        <input id="q" name="q" value="{{ query }}" type="search" placeholder="Search by title, author, genre..." style="flex:1;padding:13px 14px;border:1px solid #D4D4D4;border-radius:10px;font:400 15px Inter,sans-serif">
+        <button type="submit" style="background:#3B3BDB;color:#fff;border:0;border-radius:10px;padding:0 24px;font-size:15px;cursor:pointer">Search</button>
+      </div>
+    </form>
+
+    <!-- Filter Pills -->
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:32px">
+      <a href="{% url 'search' %}{% if query %}?q={{ query }}{% endif %}" class="filter-pill {% if filter_type == 'all' or not filter_type %}active{% endif %}">All</a>
+      <a href="{% url 'search' %}?filter=books{% if query %}&q={{ query }}{% endif %}" class="filter-pill {% if filter_type == 'books' %}active{% endif %}">Books</a>
+      <a href="{% url 'search' %}?filter=poems{% if query %}&q={{ query }}{% endif %}" class="filter-pill {% if filter_type == 'poems' %}active{% endif %}">Poems</a>
+      <a href="{% url 'search' %}?filter=scripts{% if query %}&q={{ query }}{% endif %}" class="filter-pill {% if filter_type == 'scripts' %}active{% endif %}">Scripts</a>
+      <a href="{% url 'search' %}?filter=ongoing{% if query %}&q={{ query }}{% endif %}" class="filter-pill {% if filter_type == 'ongoing' %}active{% endif %}">Ongoing</a>
+      <a href="{% url 'search' %}?filter=completed{% if query %}&q={{ query }}{% endif %}" class="filter-pill {% if filter_type == 'completed' %}active{% endif %}">Completed</a>
+    </div>
+
+    <!-- Results Rows -->
+    <div id="results-container">
+      {% for item in results %}
+      <a href="{{ item.url }}" class="search-row">
+        <span style="flex:1 1 220px">
+          <b style="font:600 20px Newsreader,serif;color:#111">{{ item.title }}</b><br>
+          <span style="font-size:14px;color:#555">
+            {{ item.author }} · 
+            <span style="display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:600;{% if item.type == 'Book' %}background:#F1F0FB;color:#3B3BDB;{% elif item.type == 'Poem' %}background:#FFE7D6;color:#B45309;{% else %}background:#DDF1E8;color:#0F766E;{% endif %}">{{ item.type }}</span>
+            · {{ item.genre }}
+          </span>
+        </span>
+        <span style="flex:1 1 140px;height:6px;border-radius:3px;background:#ECECEC">
+          <span style="display:block;width:60%;height:6px;border-radius:3px;background:#3B3BDB"></span>
+        </span>
+        <span style="font-size:14px;color:#3B3BDB;font-weight:500">View &rarr;</span>
+      </a>
+      {% empty %}
+      <p style="color:#777;padding:32px 0">No results found{% if query %} for "{{ query }}"{% endif %}.</p>
+      {% endfor %}
+    </div>
+
+  </main>
+</div>
+</body>
+</html>

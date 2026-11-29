@@ -1,0 +1,84 @@
+{% extends 'newapp/admin_base.html' %}
+
+{% block title %}Mypen Admin Users{% endblock %}
+
+{% block admin_content %}
+<h1 class="page-title">Users</h1>
+<p class="page-sub">Writers and readers</p>
+
+<!-- Search Form & Count -->
+<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; margin-bottom: 24px;">
+  <form method="GET" action="{% url 'admin_users' %}" style="flex: 1 1 280px; display: flex; gap: 8px;">
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 6px;">
+      <label for="q" style="font-size: 14px; color: #333; font-weight: 500;">Search by name or email</label>
+      <input id="q" name="q" type="search" value="{{ q }}" placeholder="Type a name or username" style="padding: 12px 14px; border: 1px solid #D4D4D4; border-radius: 10px; font: 400 15px Inter, sans-serif; width: 100%; outline: none;">
+    </div>
+    <button type="submit" class="btn-action btn-primary" style="align-self: flex-end; height: 44px;">Search</button>
+    {% if q %}
+    <a href="{% url 'admin_users' %}" class="btn-action" style="align-self: flex-end; height: 44px;">Clear</a>
+    {% endif %}
+  </form>
+  <span style="font-size: 14px; color: #666; padding-bottom: 12px;">{{ total_users }} users</span>
+</div>
+
+<!-- Users Table / List -->
+<div style="display: flex; flex-direction: column;">
+  {% for u in users %}
+  <div class="user-row" id="user-{{ u.id }}" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 18px 0; border-bottom: 1px solid #ECECEC;">
+    <span style="flex: 2 1 220px; min-width: 0;">
+      <b style="font-size: 16px; color: #111; display: block; margin-bottom: 2px;">{{ u.display_name }}</b>
+      <span style="font-size: 13px; color: #666;">
+        {{ u.email|default:'No email' }} · joined {{ u.date_joined|date:'M d, Y' }}
+      </span>
+    </span>
+
+    <span style="flex: 0 0 90px; font-size: 14px; color: #333; font-weight: 500;">
+      {{ u.role }}
+    </span>
+
+    <span style="flex: 0 0 110px;">
+      <span id="chip-user-{{ u.id }}" class="chip {% if u.is_active %}chip-success{% else %}chip-danger{% endif %}">
+        {% if u.is_active %}Active{% else %}Suspended{% endif %}
+      </span>
+    </span>
+
+    <button type="button" onclick="toggleUserStatus('{{ u.id }}')" id="btn-user-{{ u.id }}" class="btn-action" style="min-width: 95px;">
+      {% if u.is_active %}Suspend{% else %}Restore{% endif %}
+    </button>
+  </div>
+  {% empty %}
+  <div style="padding: 32px 0; color: #888; font-size: 15px;">
+    No users found matching "{{ q }}".
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function toggleUserStatus(userId) {
+    const btn = document.getElementById('btn-user-' + userId);
+    const chip = document.getElementById('chip-user-' + userId);
+    const isSuspended = btn.textContent.trim() === 'Restore';
+
+    if (isSuspended) {
+      btn.textContent = 'Suspend';
+      chip.textContent = 'Active';
+      chip.className = 'chip chip-success';
+    } else {
+      btn.textContent = 'Restore';
+      chip.textContent = 'Suspended';
+      chip.className = 'chip chip-danger';
+    }
+
+    fetch('/only_for_me/users/toggle-status/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': '{{ csrf_token }}'
+      },
+      body: JSON.stringify({ user_id: userId })
+    }).catch(err => console.log('Status toggled locally'));
+  }
+</script>
+{% endblock %}

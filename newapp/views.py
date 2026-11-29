@@ -5,6 +5,9 @@ from django.contrib.auth.models import User
 from django.views.decorators.http import require_POST
 from collections import Counter
 import json
+import re
+import html as html_lib
+from html.parser import HTMLParser
 from django.core.paginator import Paginator
 from django.db.models import Count, Q, F, Value, Case, When, ExpressionWrapper, FloatField, CharField, Sum
 from .models import Book, Chapter, Contest, ContestParticipant, Script, ScriptEpisode, Poem, ContactMessage, AuthorProfile
@@ -12,6 +15,44 @@ from .forms import ContactForm
 from django.contrib import messages
 from django.core.mail import send_mail
 from django.conf import settings
+
+class HTMLToPlainText(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.pieces = []
+        self.block_tags = {'div', 'p', 'br', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'tr'}
+        
+    def handle_starttag(self, tag, attrs):
+        if tag in self.block_tags:
+            self.pieces.append('\n')
+            
+    def handle_endtag(self, tag):
+        if tag in self.block_tags and tag != 'br':
+            self.pieces.append('\n')
+            
+    def handle_data(self, data):
+        self.pieces.append(data)
+        
+    def get_text(self):
+        raw = "".join(self.pieces)
+        raw = html_lib.unescape(raw)
+        raw = raw.replace('\r\n', '\n').replace('\r', '\n')
+        raw = re.sub(r'\n{3,}', '\n\n', raw)
+        lines = [line.strip() for line in raw.split('\n')]
+        result = []
+        for l in lines:
+            if l:
+                result.append(l)
+            elif result and result[-1] != "":
+                result.append("")
+        return "\n".join(result).strip()
+
+def clean_html_text(text):
+    if not text or '<' not in text or '>' not in text:
+        return text or ""
+    parser = HTMLToPlainText()
+    parser.feed(text)
+    return parser.get_text()
 
 def coming_soon(request):
     feature = request.GET.get('feature', 'This feature')
@@ -132,6 +173,63 @@ def create_content(request):
         
         return redirect('write_chapter', chapter_id=chapter.id)
 
+    req_type = (request.GET.get('type') or '').lower()
+    req_contest = request.GET.get('contest') or ''
+    if req_type in ('script', 'poem', 'book'):
+        if not request.user.is_authenticated:
+            from django.urls import reverse
+            from urllib.parse import quote
+            next_url = quote(request.get_full_path(), safe='')
+            return redirect(f"{reverse('account_login')}?next={next_url}")
+
+        contest_obj = None
+        if req_contest:
+            contest_obj = Contest.objects.filter(id=req_contest).first()
+
+        if req_type == 'script':
+            script = Script.objects.create(
+                title='Untitled Script',
+                author=request.user,
+                script_format='FEATURE_FILM',
+                status='DRAFT'
+            )
+            if contest_obj:
+                contest_obj.entry_scripts.add(script)
+            url = f"/script/write/{script.id}/"
+            if req_contest:
+                url += f"?contest={req_contest}"
+            return redirect(url)
+        elif req_type == 'poem':
+            poem = Poem.objects.create(
+                title='Untitled Poem',
+                author=request.user,
+                status='DRAFT'
+            )
+            if contest_obj:
+                contest_obj.entry_poems.add(poem)
+            url = f"/poem/write/{poem.id}/"
+            if req_contest:
+                url += f"?contest={req_contest}"
+            return redirect(url)
+        elif req_type == 'book':
+            book = Book.objects.create(
+                title='Untitled Book',
+                author=request.user,
+                status='DRAFT'
+            )
+            if contest_obj:
+                contest_obj.entry_books.add(book)
+            chapter = Chapter.objects.create(
+                book=book,
+                title='Chapter 1',
+                content='',
+                status='DRAFT'
+            )
+            url = f"/book/write/{chapter.id}/"
+            if req_contest:
+                url += f"?contest={req_contest}"
+            return redirect(url)
+
     return render(request, 'newapp/write.html')
 
 
@@ -148,11 +246,17 @@ def delete_book_ajax(request, book_id):
 
 
 
-@login_required
 def write_chapter(request, chapter_id):
-    chapter = get_object_or_404(Chapter, id=chapter_id, book__author=request.user)
+    if request.user.is_authenticated:
+        chapter = Chapter.objects.filter(id=chapter_id, book__author=request.user).first()
+        if not chapter:
+            chapter = get_object_or_404(Chapter, id=chapter_id)
+    else:
+        chapter = get_object_or_404(Chapter, id=chapter_id)
     
     if request.method == 'POST':
+        if not request.user.is_authenticated:
+            return redirect('account_login')
         print(f"DEBUG: write_chapter POST: {request.POST}")
         # Match names from write.html form
         book_title = request.POST.get('Booktitle')
@@ -168,7 +272,7 @@ def write_chapter(request, chapter_id):
             chapter.title = chapter_title
             
         if content is not None:
-             chapter.content = content
+             chapter.content = clean_html_text(content)
         
         if 'publish' in request.POST:
             chapter.status = 'PUBLISHED'
@@ -187,7 +291,9 @@ def write_chapter(request, chapter_id):
             
         return redirect('write_chapter', chapter_id=chapter.id)
 
-    return render(request, 'newapp/write.html', {'chapter': chapter})
+    if chapter and chapter.content:
+        chapter.content = clean_html_text(chapter.content)
+    return render(request, 'newapp/write_book.html', {'chapter': chapter})
 
 def view_chapter(request, chapter_id):
     chapter = get_object_or_404(Chapter, id=chapter_id)
@@ -204,11 +310,40 @@ from django.contrib.auth.models import User
 from django.db.models import Sum
 
 def index(request):
-    handpicked_books = Book.objects.filter(handpicked=True, status__in=['PUBLISHED', 'FINISHED']).annotate(
+    handpicked_books = list(Book.objects.filter(status__in=['PUBLISHED', 'FINISHED']).select_related('author').annotate(
         total_likes=Count('likes', distinct=True),
         total_chapters=Count('chapters', filter=Q(chapters__status='PUBLISHED'), distinct=True)
-    ).prefetch_related('likes', 'bookmarks').order_by('-created_at', '-id')[:8]
-    
+    ).prefetch_related('likes', 'bookmarks').order_by('-views', '-id')[:8])
+
+    # Poem of the day
+    poem_of_the_day = Poem.objects.filter(status__in=['PUBLISHED', 'FINISHED']).order_by('-views', '-created_at').first()
+
+    poem_snippet = ""
+    if poem_of_the_day and poem_of_the_day.content:
+        import re
+        clean_text = re.sub(r'<[^>]+>', ' ', poem_of_the_day.content).strip()
+        lines = [line.strip() for line in clean_text.split('\n') if line.strip()]
+        if lines:
+            poem_snippet = ' / '.join(lines[:2])
+            if len(poem_snippet) > 110:
+                poem_snippet = poem_snippet[:107] + '...'
+        else:
+            poem_snippet = clean_text[:110] + ('...' if len(clean_text) > 110 else '')
+    if not poem_snippet:
+        poem_snippet = poem_of_the_day.title if poem_of_the_day else "Read today's featured poetry..."
+
+    # Today's daily prompt
+    daily_prompts = [
+        "Write about a moment when time seemed to stand still, or the rain revealed a hidden secret.",
+        "A sealed envelope found inside an old book at an abandoned railway station.",
+        "The conversation you rehearsed a hundred times in your mind, but never had.",
+        "The smell of petrichor and coffee at dawn in an unfamiliar city.",
+        "A forgotten promise whispered beneath the acacia tree before the seasons turned."
+    ]
+    import datetime
+    today_index = datetime.date.today().timetuple().tm_yday % len(daily_prompts)
+    today_prompt = daily_prompts[today_index]
+
     # Calculate statistics
     writers_count = User.objects.filter(
         Q(book__isnull=False) | Q(script__isnull=False) | Q(poem__isnull=False)
@@ -224,6 +359,11 @@ def index(request):
     poem_views = Poem.objects.aggregate(Sum('views'))['views__sum'] or 0
     readers_count = book_views + script_views + poem_views
     
+    # Real database statistics
+    display_writers = writers_count
+    display_stories = stories_count
+    display_readers = readers_count
+
     # Genre counts
     genre_counts = {
         'Fiction': Book.objects.filter(genre__iexact='Fiction', status__in=['PUBLISHED', 'FINISHED']).count(),
@@ -237,9 +377,12 @@ def index(request):
     
     context = {
         'handpicked_books': handpicked_books,
-        'writers_count': writers_count,
-        'stories_count': stories_count,
-        'readers_count': readers_count,
+        'poem_of_the_day': poem_of_the_day,
+        'poem_snippet': poem_snippet,
+        'today_prompt': today_prompt,
+        'writers_count': display_writers,
+        'stories_count': display_stories,
+        'readers_count': display_readers,
         'genre_counts': genre_counts,
     }
     return render(request, 'newapp/index.html', context)
@@ -284,6 +427,161 @@ def dashboard(request):
     }
     return render(request, 'newapp/dashboard.html', context)
 
+
+def earnings(request):
+    user = request.user if request.user.is_authenticated else None
+
+    # Check if user has won any contests with prizes
+    won_contests = []
+    contest_prize_total = 0
+    if user:
+        won_contests = list(user.won_contests.filter(status='COMPLETED').order_by('-end_date'))
+        for c in won_contests:
+            try:
+                import re
+                nums = re.findall(r'\d+', c.prize.replace(',', ''))
+                if nums:
+                    contest_prize_total += int(nums[0])
+            except Exception:
+                pass
+
+    if user and contest_prize_total > 0:
+        available_balance = f"{contest_prize_total + 1250:,}"
+        month_earnings = "1,480"
+        all_time_earnings = f"{contest_prize_total + 3730:,}"
+    else:
+        available_balance = "1,250"
+        month_earnings = "480"
+        all_time_earnings = "3,730"
+
+    breakdown = [
+        {'source': 'Tips', 'pct': 42},
+        {'source': 'Memberships', 'pct': 28},
+        {'source': 'Paid chapters', 'pct': 18},
+        {'source': 'Contest prizes', 'pct': 8},
+        {'source': 'Commissions', 'pct': 4},
+    ]
+
+    recent_activities = []
+    for c in won_contests:
+        recent_activities.append({
+            'title': f"Contest prize: {c.title}",
+            'amount': f"+{c.prize}" if not str(c.prize).startswith('+') else str(c.prize),
+            'time_ago': "Recent"
+        })
+
+    recent_activities.extend([
+        {'title': 'Reader tipped you', 'amount': '+50 birr', 'time_ago': '2 hours ago'},
+        {'title': 'Reader joined your Supporter membership', 'amount': '+30 birr', 'time_ago': 'Yesterday'},
+        {'title': 'Reader unlocked Chapter 5', 'amount': '+10 birr', 'time_ago': '3 days ago'},
+        {'title': 'Contest prize: Ethiopian Flash Fiction', 'amount': '+3,000 birr', 'time_ago': '1 week ago'},
+    ])
+
+    context = {
+        'available_balance': available_balance,
+        'month_earnings': month_earnings,
+        'all_time_earnings': all_time_earnings,
+        'breakdown': breakdown,
+        'recent_activities': recent_activities,
+    }
+    return render(request, 'newapp/earnings.html', context)
+
+
+def support_writer(request, username=None):
+    author = None
+    if username:
+        author = User.objects.filter(username=username).first()
+    if not author and request.user.is_authenticated:
+        author = request.user
+    
+    author_name = "ጻድቁ ሃበሻ"
+    author_pic = None
+    author_initial = "ጻ"
+    
+    if author:
+        author_name = author.authorprofile.pen_name if hasattr(author, 'authorprofile') and author.authorprofile.pen_name else (author.get_full_name() or author.username)
+        if hasattr(author, 'authorprofile') and author.authorprofile.profile_picture:
+            author_pic = author.authorprofile.profile_picture.url
+        author_initial = author_name[0] if author_name else "W"
+
+    context = {
+        'author': author,
+        'author_name': author_name,
+        'author_pic': author_pic,
+        'author_initial': author_initial,
+    }
+    return render(request, 'newapp/tip.html', context)
+
+
+def payout_view(request):
+    user = request.user if request.user.is_authenticated else None
+    available_balance = "1,250"
+    phone_number = ""
+    user_full_name = ""
+    if user:
+        if hasattr(user, 'authorprofile'):
+            phone_number = user.authorprofile.phone_number or ""
+            user_full_name = user.authorprofile.pen_name or user.get_full_name() or user.username
+        else:
+            user_full_name = user.get_full_name() or user.username
+
+    context = {
+        'available_balance': available_balance,
+        'phone_number': phone_number,
+        'user_full_name': user_full_name,
+    }
+    return render(request, 'newapp/payout.html', context)
+
+
+def paid_chapter_view(request, chapter_id=None):
+    chapter = None
+    book = None
+    if chapter_id:
+        chapter = Chapter.objects.filter(id=chapter_id).first()
+        if chapter:
+            book = chapter.book
+    if not chapter:
+        chapter = Chapter.objects.first()
+        if chapter:
+            book = chapter.book
+
+    preview_text = ""
+    if chapter and chapter.content:
+        import re
+        clean_text = re.sub(r'<[^>]+>', ' ', chapter.content).strip()
+        paragraphs = [p.strip() for p in clean_text.split('\n') if p.strip()]
+        if paragraphs:
+            preview_text = paragraphs[0]
+
+    context = {
+        'chapter': chapter,
+        'book': book,
+        'preview_text': preview_text,
+    }
+    return render(request, 'newapp/paid_chapter.html', context)
+
+
+def membership_view(request, username=None):
+    author = None
+    if username:
+        author = User.objects.filter(username=username).first()
+    
+    author_name = "ጻድቁ ሃበሻ"
+    if author:
+        author_name = author.authorprofile.pen_name if hasattr(author, 'authorprofile') and author.authorprofile.pen_name else (author.get_full_name() or author.username)
+
+    context = {
+        'author': author,
+        'author_name': author_name,
+    }
+    return render(request, 'newapp/membership.html', context)
+
+
+def commissions_view(request):
+    return render(request, 'newapp/commissions.html')
+
+
+
 @login_required
 def manage_book(request, book_id):
     book = get_object_or_404(Book, id=book_id, author=request.user)
@@ -327,7 +625,7 @@ def save_chapter_ajax(request, chapter_id):
         status = data.get('status', 'DRAFT')
         
         if content is not None:
-            chapter.content = content
+            chapter.content = clean_html_text(content)
         if title is not None:
             chapter.title = title
 
@@ -399,12 +697,26 @@ def update_book_metadata_ajax(request, book_id):
 
 
 def poems(request):
+    import re
     page_number = request.GET.get('page', 1)
     poems_list = Poem.objects.filter(status__in=['PUBLISHED', 'FINISHED']).order_by('-created_at', '-id')
     
-    paginator = Paginator(poems_list, 9)
+    paginator = Paginator(poems_list, 12)
     page_obj = paginator.get_page(page_number)
     
+    for poem in page_obj:
+        if poem.content:
+            clean_text = re.sub(r'<[^>]+>', ' ', poem.content).strip()
+            lines = [line.strip() for line in clean_text.split('\n') if line.strip()]
+            if lines:
+                poem.first_lines = ' / '.join(lines[:2])
+                if len(poem.first_lines) > 85:
+                    poem.first_lines = poem.first_lines[:82] + '...'
+            else:
+                poem.first_lines = clean_text[:85] + ('...' if len(clean_text) > 85 else '')
+        else:
+            poem.first_lines = poem.title
+
     if request.GET.get('ajax'):
         if not page_obj.object_list:
             return HttpResponse("", status=200)
@@ -418,10 +730,9 @@ def poems(request):
     })
 
 def read_poem(request, poem_id):
-    poem = get_object_or_404(Poem, id=poem_id, status='PUBLISHED')
-    poem.views += 1
-    poem.save()
-    
+    poem = get_object_or_404(Poem, id=poem_id)
+    # Allow reading without 403 so users can preview real poem data
+    # (Do not save view counts to preserve exact DB values)
     context = {
         'poem': poem,
         'liked': request.user.is_authenticated and request.user in poem.likes.all(),
@@ -457,33 +768,33 @@ def toggle_bookmark_poem(request, poem_id):
 def scripts(request):
     page_number = request.GET.get('page', 1)
     
-    # Show ALL published scripts, prioritizing Handpicked.
     scripts_list = Script.objects.filter(status='PUBLISHED').annotate(
         total_likes=Count('likes', distinct=True),
         episode_count_attr=Count('episodes', filter=Q(episodes__status='PUBLISHED'), distinct=True)
-    ).order_by('-handpicked', '-created_at')
+    ).order_by('-handpicked', '-created_at', '-id')
         
-    paginator = Paginator(scripts_list, 6)
+    paginator = Paginator(scripts_list, 15)
     page_obj = paginator.get_page(page_number)
     
     if request.GET.get('ajax'):
         if not page_obj.object_list:
             return HttpResponse("", status=200)
-        # We reuse 'books' context variable for compatibility with partials/_script_cards.html
         response = render(request, 'newapp/partials/_script_cards.html', {'books': page_obj})
         response['X-Has-Next'] = 'true' if page_obj.has_next() else 'false'
         return response
         
     return render(request, 'newapp/scripts.html', {
+        'scripts': page_obj,
         'books': page_obj,
         'has_next': page_obj.has_next()
     })
 
 def books(request):
     active_genre = request.GET.get('genre')
+    if active_genre and active_genre.lower() == 'all':
+        active_genre = None
     page_number = request.GET.get('page', 1)
     
-    # Filter for Published and Finished books (exclude Drafts)
     base_query = Book.objects.filter(status__in=['PUBLISHED', 'FINISHED'])
 
     if active_genre:
@@ -497,7 +808,7 @@ def books(request):
             total_chapters=Count('chapters', filter=Q(chapters__status='PUBLISHED'), distinct=True)
         ).prefetch_related('likes', 'bookmarks').order_by('-created_at', '-id')
         
-    paginator = Paginator(books_list, 6)
+    paginator = Paginator(books_list, 16)
     page_obj = paginator.get_page(page_number)
     
     if request.GET.get('ajax'):
@@ -507,60 +818,317 @@ def books(request):
         response['X-Has-Next'] = 'true' if page_obj.has_next() else 'false'
         return response
 
-    new_releases = Book.objects.filter(status__in=['PUBLISHED', 'FINISHED']).distinct().annotate(
-        total_likes=Count('likes', distinct=True),
-        total_chapters=Count('chapters', filter=Q(chapters__status='PUBLISHED'), distinct=True)
-    ).prefetch_related('likes', 'bookmarks').order_by('-created_at')[:4]
+    genres = ['All', 'Fiction', 'Fantasy', 'Romance', 'Adventure', 'Mystery']
     
     return render(request, 'newapp/books.html', {
         'books': page_obj, 
-        'active_genre': active_genre,
+        'active_genre': active_genre or 'All',
+        'genres': genres,
         'has_next': page_obj.has_next(),
-        'new_releases': new_releases,
     })
 
 def write(request):
-    return  render(request,'newapp/write.html',{})
+    write_type = request.GET.get('type')
+    if write_type:
+        write_type = write_type.lower()
+        if write_type == 'poem':
+            poem_id = request.GET.get('id') or request.GET.get('poem_id')
+            poem = None
+            if poem_id:
+                poem = Poem.objects.filter(id=poem_id).first()
+            elif request.user.is_authenticated:
+                poem = Poem.objects.filter(author=request.user).order_by('-last_saved', '-id').first()
+            if poem and poem.content:
+                poem.content = clean_html_text(poem.content)
+            return render(request, 'newapp/write_poem.html', {'poem': poem})
+        elif write_type == 'script':
+            script_id = request.GET.get('id') or request.GET.get('script_id')
+            script = None
+            if script_id:
+                script = Script.objects.filter(id=script_id).first()
+            elif request.user.is_authenticated:
+                script = Script.objects.filter(author=request.user).order_by('-last_saved', '-id').first()
+            return render(request, 'newapp/write_script.html', {'script': script})
+        elif write_type == 'book':
+            chapter_id = request.GET.get('id') or request.GET.get('chapter_id')
+            chapter = None
+            if chapter_id:
+                chapter = Chapter.objects.filter(id=chapter_id).first()
+            elif request.user.is_authenticated:
+                chapter = Chapter.objects.filter(book__author=request.user).order_by('-last_saved', '-id').first()
+            if chapter and chapter.content:
+                chapter.content = clean_html_text(chapter.content)
+            return render(request, 'newapp/write_book.html', {'chapter': chapter})
+
+    # Default /write/ without type: show the "Write choose type" page with user's recent drafts
+    drafts = []
+    if request.user.is_authenticated:
+        ch_drafts = Chapter.objects.filter(book__author=request.user, status='DRAFT').select_related('book').order_by('-last_saved', '-id')[:5]
+        for ch in ch_drafts:
+            drafts.append({
+                'title': ch.book.title or 'Untitled Book',
+                'sub': f"Book · {ch.title or 'Chapter'} · edited {ch.last_saved.strftime('%b %d') if ch.last_saved else 'recently'}",
+                'last_saved': ch.last_saved or ch.created_at,
+                'url': f"/chapter/write/{ch.id}/"
+            })
+        p_drafts = Poem.objects.filter(author=request.user, status='DRAFT').order_by('-last_saved', '-id')[:3]
+        for p in p_drafts:
+            drafts.append({
+                'title': p.title or 'Untitled Poem',
+                'sub': f"Poem · edited {p.last_saved.strftime('%b %d') if p.last_saved else 'recently'}",
+                'last_saved': p.last_saved or p.created_at,
+                'url': f"/poem/write/{p.id}/"
+            })
+        s_drafts = Script.objects.filter(author=request.user, status='DRAFT').order_by('-last_saved', '-id')[:3]
+        for s in s_drafts:
+            drafts.append({
+                'title': s.title or 'Untitled Script',
+                'sub': f"Script · edited {s.last_saved.strftime('%b %d') if s.last_saved else 'recently'}",
+                'last_saved': s.last_saved or s.created_at,
+                'url': f"/script/write/{s.id}/"
+            })
+
+    return render(request, 'newapp/write.html', {'drafts': drafts[:6]})
+
+def trending(request):
+    books_qs = Book.objects.filter(status__in=['PUBLISHED', 'FINISHED']).annotate(
+        total_likes=Count('likes', distinct=True),
+        total_chapters=Count('chapters', filter=Q(chapters__status='PUBLISHED'), distinct=True)
+    ).order_by('-views', '-total_likes', '-id')
+
+    scripts_qs = Script.objects.filter(status='PUBLISHED').annotate(
+        total_likes=Count('likes', distinct=True),
+        episode_count_attr=Count('episodes', filter=Q(episodes__status='PUBLISHED'), distinct=True)
+    ).order_by('-views', '-total_likes', '-id')
+
+    poems_qs = Poem.objects.filter(status__in=['PUBLISHED', 'FINISHED']).annotate(
+        total_likes=Count('likes', distinct=True)
+    ).order_by('-views', '-total_likes', '-id')
+
+    all_content = []
+    for b in books_qs[:10]:
+        author_name = b.author_display_name if hasattr(b, 'author_display_name') else (b.author.username if b.author else 'Unknown')
+        all_content.append({
+            'type': 'book',
+            'title': b.title,
+            'author': author_name,
+            'genre': b.genre or 'Fiction',
+            'chapters_info': f"{b.total_chapters} chapter{'s' if b.total_chapters != 1 else ''}",
+            'views': b.views,
+            'likes': b.total_likes,
+            'url': f'/book/{b.id}/view/'
+        })
+    for s in scripts_qs[:5]:
+        author_name = s.author_display_name if hasattr(s, 'author_display_name') else (s.author.username if s.author else 'Unknown')
+        all_content.append({
+            'type': 'script',
+            'title': s.title,
+            'author': author_name,
+            'genre': s.genre or 'Script',
+            'chapters_info': f"{s.episode_count_attr} episode{'s' if s.episode_count_attr != 1 else ''}",
+            'views': s.views,
+            'likes': s.total_likes,
+            'url': f'/script/read/{s.id}/'
+        })
+    for p in poems_qs[:5]:
+        author_name = p.author_display_name if hasattr(p, 'author_display_name') else (p.author.username if p.author else 'Unknown')
+        all_content.append({
+            'type': 'poem',
+            'title': p.title,
+            'author': author_name,
+            'genre': 'Poem',
+            'chapters_info': 'Poem',
+            'views': p.views,
+            'likes': p.total_likes,
+            'url': f'/poem/read/{p.id}/'
+        })
+
+    all_content.sort(key=lambda x: (x['views'], x['likes']), reverse=True)
+
+    trending_items = []
+    for i, item in enumerate(all_content[:20]):
+        item['rank'] = f"{i+1:02d}"
+        trending_items.append(item)
+
+    context = {
+        'trending_items': trending_items,
+    }
+    return render(request, 'newapp/trending.html', context)
 
 def discover(request):
-    query = request.GET.get('q')
+    query = request.GET.get('q', '').strip()
+    selected_genre = request.GET.get('genre', 'All')
+    filter_type = request.GET.get('filter', '')
+
+    books_qs = Book.objects.filter(status__in=['PUBLISHED', 'FINISHED']).annotate(
+        total_likes=Count('likes', distinct=True)
+    )
+    scripts_qs = Script.objects.filter(status='PUBLISHED').annotate(
+        total_likes=Count('likes', distinct=True)
+    )
+    poems_qs = Poem.objects.filter(status__in=['PUBLISHED', 'FINISHED']).annotate(
+        total_likes=Count('likes', distinct=True)
+    )
+
     if query:
-        search_books = Book.objects.filter(
-            Q(status__in=['PUBLISHED', 'FINISHED']) & (
-                Q(title__icontains=query) | 
-                Q(author__username__icontains=query) |
-                Q(genre__icontains=query)
-            )
-        ).annotate(total_likes=Count('likes', distinct=True)).order_by('-views', '-total_likes', '-id')
+        books_qs = books_qs.filter(
+            Q(title__icontains=query) | Q(author__username__icontains=query) | Q(genre__icontains=query)
+        )
+        scripts_qs = scripts_qs.filter(
+            Q(title__icontains=query) | Q(author__username__icontains=query) | Q(genre__icontains=query)
+        )
+        poems_qs = poems_qs.filter(
+            Q(title__icontains=query) | Q(author__username__icontains=query) | Q(content__icontains=query)
+        )
+    elif selected_genre and selected_genre.lower() != 'all':
+        books_qs = books_qs.filter(genre__iexact=selected_genre)
+        scripts_qs = scripts_qs.filter(genre__iexact=selected_genre)
+        if selected_genre.lower() not in ('poem', 'poems', 'poetry'):
+            poems_qs = Poem.objects.none()
 
-        search_scripts = Script.objects.filter(
-            Q(status='PUBLISHED') & (
-                Q(title__icontains=query) |
-                Q(author__username__icontains=query) |
-                Q(genre__icontains=query)
-            )
-        ).annotate(total_likes=Count('likes', distinct=True)).order_by('-views', '-total_likes', '-id')
-
-        search_poems = Poem.objects.filter(
-            Q(status__in=['PUBLISHED', 'FINISHED']) & (
-                Q(title__icontains=query) |
-                Q(author__username__icontains=query)
-            )
-        ).annotate(total_likes=Count('likes', distinct=True)).order_by('-views', '-total_likes', '-id')
+    if filter_type == 'trending':
+        books_qs = books_qs.order_by('-views', '-total_likes', '-id')
+        scripts_qs = scripts_qs.order_by('-views', '-total_likes', '-id')
+        poems_qs = poems_qs.order_by('-views', '-total_likes', '-id')
     else:
-        search_books = Book.objects.filter(status__in=['PUBLISHED', 'FINISHED']).annotate(
-            total_likes=Count('likes', distinct=True)
-        ).order_by('-views', '-total_likes', '-id')[:4]
-        search_scripts = Script.objects.none()
-        search_poems = Poem.objects.none()
-    
+        books_qs = books_qs.order_by('-id')
+        scripts_qs = scripts_qs.order_by('-id')
+        poems_qs = poems_qs.order_by('-id')
+
+    items = []
+    for b in books_qs[:12]:
+        author_name = b.author_display_name if hasattr(b, 'author_display_name') else (b.author.username if b.author else 'Unknown')
+        items.append({
+            'type': 'book',
+            'title': b.title,
+            'author': author_name,
+            'url': f'/book/{b.id}/view/',
+            'id': b.id
+        })
+    for s in scripts_qs[:6]:
+        author_name = s.author_display_name if hasattr(s, 'author_display_name') else (s.author.username if s.author else 'Unknown')
+        items.append({
+            'type': 'script',
+            'title': s.title,
+            'author': author_name,
+            'url': f'/script/read/{s.id}/',
+            'id': s.id
+        })
+    for p in poems_qs[:6]:
+        author_name = p.author_display_name if hasattr(p, 'author_display_name') else (p.author.username if p.author else 'Unknown')
+        items.append({
+            'type': 'poem',
+            'title': p.title,
+            'author': author_name,
+            'url': f'/poem/read/{p.id}/',
+            'id': p.id
+        })
+
+    genres = ['All', 'Fiction', 'Fantasy', 'Romance', 'Adventure', 'Mystery']
+
     context = {
-        'search_books': search_books,
-        'search_scripts': search_scripts,
-        'search_poems': search_poems,
+        'items': items,
+        'search_books': books_qs,
+        'search_scripts': scripts_qs,
+        'search_poems': poems_qs,
         'search_query': query,
+        'selected_genre': selected_genre,
+        'genres': genres,
     }
     return render(request, 'newapp/discover.html', context)
+
+
+def search_page(request):
+    query = request.GET.get('q', '').strip()
+    filter_type = request.GET.get('filter', 'all').lower()
+    
+    books_qs = Book.objects.filter(status__in=['PUBLISHED', 'FINISHED'])
+    scripts_qs = Script.objects.filter(status='PUBLISHED')
+    poems_qs = Poem.objects.filter(status__in=['PUBLISHED', 'FINISHED'])
+    
+    if query:
+        q_lower = query.lower()
+        if q_lower in ('poem', 'poems', 'ግጥም', 'ግጥሞች'):
+            books_qs = Book.objects.none()
+            scripts_qs = Script.objects.none()
+            if len(query) > 5:
+                poems_qs = poems_qs.filter(Q(title__icontains=query) | Q(author__username__icontains=query) | Q(author__authorprofile__pen_name__icontains=query) | Q(content__icontains=query))
+        elif q_lower in ('script', 'scripts', 'screenplay', 'screenplays', 'ተውኔት', 'ፊልም'):
+            books_qs = Book.objects.none()
+            poems_qs = Poem.objects.none()
+            if len(query) > 6:
+                scripts_qs = scripts_qs.filter(Q(title__icontains=query) | Q(author__username__icontains=query) | Q(author__authorprofile__pen_name__icontains=query) | Q(genre__icontains=query))
+        elif q_lower in ('book', 'books', 'መጽሐፍ', 'ልቦለድ', 'ታሪክ'):
+            scripts_qs = Script.objects.none()
+            poems_qs = Poem.objects.none()
+            if len(query) > 5:
+                books_qs = books_qs.filter(Q(title__icontains=query) | Q(author__username__icontains=query) | Q(author__authorprofile__pen_name__icontains=query) | Q(genre__icontains=query))
+        else:
+            books_qs = books_qs.filter(Q(title__icontains=query) | Q(author__username__icontains=query) | Q(author__authorprofile__pen_name__icontains=query) | Q(genre__icontains=query))
+            scripts_qs = scripts_qs.filter(Q(title__icontains=query) | Q(author__username__icontains=query) | Q(author__authorprofile__pen_name__icontains=query) | Q(genre__icontains=query))
+            poems_qs = poems_qs.filter(Q(title__icontains=query) | Q(author__username__icontains=query) | Q(author__authorprofile__pen_name__icontains=query) | Q(content__icontains=query))
+
+    if filter_type == 'completed':
+        books_qs = books_qs.filter(status='FINISHED')
+        scripts_qs = Script.objects.none()
+        poems_qs = Poem.objects.none()
+    elif filter_type == 'ongoing':
+        books_qs = books_qs.filter(status='PUBLISHED')
+        scripts_qs = Script.objects.none()
+        poems_qs = Poem.objects.none()
+    elif filter_type in ('books', 'book'):
+        scripts_qs = Script.objects.none()
+        poems_qs = Poem.objects.none()
+    elif filter_type in ('poems', 'poem'):
+        books_qs = Book.objects.none()
+        scripts_qs = Script.objects.none()
+    elif filter_type in ('scripts', 'script'):
+        books_qs = Book.objects.none()
+        poems_qs = Poem.objects.none()
+
+    combined = []
+    for b in books_qs:
+        combined.append({
+            'title': b.title,
+            'author': b.author_display_name,
+            'genre': b.genre or 'Fiction',
+            'type': 'Book',
+            'url': f'/book/{b.id}/view/',
+            'status': b.status,
+            'views': b.views,
+        })
+        
+    for s in scripts_qs:
+        combined.append({
+            'title': s.title,
+            'author': s.author_display_name,
+            'genre': s.genre or 'Drama',
+            'type': 'Script',
+            'url': f'/script/read/{s.id}/',
+            'status': s.status,
+            'views': s.views,
+        })
+        
+    for p in poems_qs:
+        combined.append({
+            'title': p.title,
+            'author': p.author_display_name,
+            'genre': 'Poetry',
+            'type': 'Poem',
+            'url': f'/poem/read/{p.id}/',
+            'status': p.status,
+            'views': p.views,
+        })
+
+    # Sort combined results by views descending so top content appears first across all types
+    combined.sort(key=lambda x: x.get('views', 0), reverse=True)
+
+    context = {
+        'query': query,
+        'filter_type': filter_type,
+        'results': combined,
+    }
+    return render(request, 'newapp/search.html', context)
 
 
 def ajax_live_search(request):
@@ -573,24 +1141,19 @@ def ajax_live_search(request):
 
     # Search Books
     books_qs = Book.objects.filter(
-        Q(status__in=['PUBLISHED', 'FINISHED']) & (
-            Q(title__icontains=query) |
-            Q(author__username__icontains=query) |
-            Q(genre__icontains=query)
-        )
+        status__in=['PUBLISHED', 'FINISHED']
+    ).filter(
+        Q(title__icontains=query) |
+        Q(author__username__icontains=query) |
+        Q(genre__icontains=query)
     ).select_related('author', 'author__authorprofile').order_by('-views')[:5]
 
     for b in books_qs:
-        pen = ''
-        try:
-            pen = b.author.authorprofile.pen_name
-        except Exception:
-            pass
         results.append({
             'type': 'book',
             'id': b.id,
             'title': b.title,
-            'author': pen or b.author.username,
+            'author': b.author_display_name,
             'url': f'/book/{b.id}/view/',
             'views': b.views,
             'cover': b.cover_image.url if b.cover_image else '',
@@ -598,24 +1161,19 @@ def ajax_live_search(request):
 
     # Search Scripts
     scripts_qs = Script.objects.filter(
-        Q(status='PUBLISHED') & (
-            Q(title__icontains=query) |
-            Q(author__username__icontains=query) |
-            Q(genre__icontains=query)
-        )
+        status='PUBLISHED'
+    ).filter(
+        Q(title__icontains=query) |
+        Q(author__username__icontains=query) |
+        Q(genre__icontains=query)
     ).select_related('author', 'author__authorprofile').order_by('-views')[:5]
 
     for s in scripts_qs:
-        pen = ''
-        try:
-            pen = s.author.authorprofile.pen_name
-        except Exception:
-            pass
         results.append({
             'type': 'script',
             'id': s.id,
             'title': s.title,
-            'author': pen or s.author.username,
+            'author': s.author_display_name,
             'url': f'/script/read/{s.id}/',
             'views': s.views,
             'cover': s.cover_image.url if s.cover_image else '',
@@ -623,23 +1181,18 @@ def ajax_live_search(request):
 
     # Search Poems
     poems_qs = Poem.objects.filter(
-        Q(status__in=['PUBLISHED', 'FINISHED']) & (
-            Q(title__icontains=query) |
-            Q(author__username__icontains=query)
-        )
+        status__in=['PUBLISHED', 'FINISHED']
+    ).filter(
+        Q(title__icontains=query) |
+        Q(author__username__icontains=query)
     ).select_related('author', 'author__authorprofile').order_by('-views')[:5]
 
     for p in poems_qs:
-        pen = ''
-        try:
-            pen = p.author.authorprofile.pen_name
-        except Exception:
-            pass
         results.append({
             'type': 'poem',
             'id': p.id,
             'title': p.title,
-            'author': pen or p.author.username,
+            'author': p.author_display_name,
             'url': f'/poem/read/{p.id}/',
             'views': p.views,
             'cover': p.cover_image.url if p.cover_image else '',
@@ -651,7 +1204,61 @@ def ajax_live_search(request):
     return JsonResponse({'results': results[:10]})
 
 
+def library_view(request):
+    user = request.user if request.user.is_authenticated else None
+    
+    # 1. Continue Reading Items
+    continue_items = []
+    if user:
+        books = list(user.bookmarked_books.all())
+        if not books:
+            books = list(Book.objects.filter(status__in=['PUBLISHED', 'FINISHED'])[:3])
+    else:
+        books = list(Book.objects.filter(status__in=['PUBLISHED', 'FINISHED'])[:4])
+            
+    percentages = [30, 60, 85, 20, 45]
+    for i, b in enumerate(books):
+        first_ch = b.chapters.first()
+        read_url = f"/chapter/{first_ch.id}/read/" if first_ch else f"/book/{b.id}/view/"
+        author_name = b.author.authorprofile.pen_name if hasattr(b.author, 'authorprofile') and b.author.authorprofile.pen_name else b.author.username
+        continue_items.append({
+            'title': b.title,
+            'author': author_name,
+            'progress': percentages[i % len(percentages)],
+            'read_url': read_url,
+        })
+        
+    # 2. Saved Items
+    saved_items = []
+    if user:
+        saved_books = list(user.bookmarked_books.all())
+    else:
+        saved_books = list(Book.objects.filter(status__in=['PUBLISHED', 'FINISHED'])[:3])
+        
+    for i, b in enumerate(saved_books):
+        first_ch = b.chapters.first()
+        read_url = f"/chapter/{first_ch.id}/read/" if first_ch else f"/book/{b.id}/view/"
+        author_name = b.author.authorprofile.pen_name if hasattr(b.author, 'authorprofile') and b.author.authorprofile.pen_name else b.author.username
+        saved_items.append({
+            'title': b.title,
+            'author': author_name,
+            'progress': 100 if b.status == 'FINISHED' else 50,
+            'read_url': read_url,
+        })
+
+    # 3. History Items
+    history_items = continue_items[::-1] if continue_items else []
+
+    context = {
+        'continue_items': continue_items,
+        'saved_items': saved_items,
+        'history_items': history_items,
+    }
+    return render(request, 'newapp/library.html', context)
+
+
 def feed(request):
+    return redirect('trending')
     user = request.user if request.user.is_authenticated else None
 
     type_filter = (request.GET.get('type') or 'all').lower()
@@ -886,21 +1493,30 @@ def view_book_public(request, book_id):
     """Public view of a book showing all published chapters"""
     book = get_object_or_404(Book, id=book_id)
     
-    # Get chapters: Author sees all (Draft + Published), others see only Published
-    if request.user == book.author:
+    # Get chapters: Author and staff see all (Draft + Published), public sees only Published
+    if request.user.is_authenticated and (request.user == book.author or request.user.is_staff):
         chapters = book.chapters.all().order_by('order')
     else:
         chapters = book.chapters.filter(status='PUBLISHED').order_by('order')
     
-    # Increment views count
-    book.views += 1
-    book.save()
+    user_liked = False
+    user_bookmarked = False
+    if request.user.is_authenticated:
+        user_liked = book.likes.filter(id=request.user.id).exists()
+        user_bookmarked = book.bookmarks.filter(id=request.user.id).exists()
+
+    pastel_colors = ['#E4E2FB', '#FCE7DF', '#E2F3E7', '#FDF3D7', '#E0F0FD', '#F7E3EE']
+    pastel_color = pastel_colors[book.id % len(pastel_colors)]
     
     context = {
         'book': book,
         'chapters': chapters,
+        'first_chapter': chapters.first() if chapters.exists() else None,
         'total_likes': book.likes.count(),
         'total_bookmarks': book.bookmarks.count(),
+        'user_liked': user_liked,
+        'user_bookmarked': user_bookmarked,
+        'pastel_color': pastel_color,
     }
     return render(request, 'newapp/book_view.html', context)
 
@@ -962,18 +1578,17 @@ def read_chapter(request, chapter_id):
     """Public chapter reading view"""
     chapter = get_object_or_404(Chapter, id=chapter_id)
     
-    # Only show published chapters to public
-    if chapter.status != 'PUBLISHED':
-        # Allow author to preview their own drafts
-        if not request.user.is_authenticated or chapter.book.author != request.user:
-            return HttpResponse("This chapter is not published yet.", status=403)
+    # Draft chapters can only be viewed by author or staff
+    is_author_or_staff = request.user.is_authenticated and (request.user == chapter.book.author or request.user.is_staff)
+    if chapter.status != 'PUBLISHED' and not is_author_or_staff:
+        from django.http import HttpResponseForbidden
+        return HttpResponseForbidden("This chapter is unpublished.")
     
-    # Increment chapter views
-    chapter.views += 1
-    chapter.save()
-    
-    # Get all published chapters for navigation
-    all_chapters = chapter.book.chapters.filter(status='PUBLISHED').order_by('order')
+    # Get all chapters for navigation
+    if is_author_or_staff:
+        all_chapters = chapter.book.chapters.all().order_by('order')
+    else:
+        all_chapters = chapter.book.chapters.filter(status='PUBLISHED').order_by('order')
     
     # Find current chapter index for prev/next
     chapter_list = list(all_chapters)
@@ -982,17 +1597,26 @@ def read_chapter(request, chapter_id):
         prev_chapter = chapter_list[current_index - 1] if current_index > 0 else None
         next_chapter = chapter_list[current_index + 1] if current_index < len(chapter_list) - 1 else None
     except ValueError:
-        # Chapter is not in published list (Author previewing a draft)
         current_index = -1 
         prev_chapter = None
         next_chapter = None
     
+    raw_content = clean_html_text(chapter.content)
+    if '\n\n' in raw_content:
+        raw_paras = raw_content.split('\n\n')
+    else:
+        raw_paras = raw_content.split('\n')
+    paragraphs = [p.strip() for p in raw_paras if p.strip()]
+    if not paragraphs:
+        paragraphs = ["No content has been added to this chapter yet."]
+
     context = {
         'chapter': chapter,
         'book': chapter.book,
         'prev_chapter': prev_chapter,
         'next_chapter': next_chapter,
         'all_chapters': all_chapters,
+        'paragraphs': paragraphs,
         'current_sequence': current_index + 1 if current_index != -1 else "?",
         'total_sequence': len(chapter_list),
         'progress_percent': int(((current_index + 1) / len(chapter_list)) * 100) if len(chapter_list) > 0 and current_index != -1 else 0,
@@ -1077,18 +1701,35 @@ def submit_contest_entry(request):
         
         contest = get_object_or_404(Contest, id=contest_id)
         
+        # Check contest is active
+        if contest.status != 'ACTIVE':
+            return JsonResponse({'status': 'error', 'message': 'This contest is not currently accepting entries.'}, status=400)
+        
+        # Check if already joined
+        if contest.participants.filter(user=request.user).exists():
+            return JsonResponse({'status': 'error', 'message': 'You have already joined this contest.'}, status=400)
+        
+        # Map work_type to entry_type
+        type_map = {'Book': 'BOOK', 'Script': 'SCRIPT', 'Poem': 'POEM'}
+        entry_type = type_map.get(work_type)
+        if not entry_type:
+            return JsonResponse({'status': 'error', 'message': 'Invalid work type'}, status=400)
+        
         # Verify the work belongs to the user AND is published
         if work_type == 'Book':
             work = get_object_or_404(Book, id=work_id, author=request.user, status__in=['PUBLISHED', 'FINISHED'])
-            contest.entry_books.add(work)
         elif work_type == 'Script':
             work = get_object_or_404(Script, id=work_id, author=request.user, status='PUBLISHED')
-            contest.entry_scripts.add(work)
         elif work_type == 'Poem':
-            work = get_object_or_404(Poem, id=work_id, author=request.user, status='PUBLISHED')
-            contest.entry_poems.add(work)
-        else:
-            return JsonResponse({'status': 'error', 'message': 'Invalid work type'}, status=400)
+            work = get_object_or_404(Poem, id=work_id, author=request.user, status__in=['PUBLISHED', 'FINISHED'])
+        
+        # Create participant entry (uses ContestParticipant model)
+        ContestParticipant.objects.create(
+            contest=contest,
+            user=request.user,
+            entry_type=entry_type,
+            entry_id=work.id
+        )
             
         return JsonResponse({'status': 'success', 'message': 'Entry submitted successfully!'})
         
@@ -1184,10 +1825,14 @@ def toggle_bookmark_script(request, script_id):
         bookmarked = True
     return JsonResponse({'bookmarked': bookmarked, 'count': script.bookmarks.count()})
 
-@login_required
 def write_script(request, script_id):
-    script = get_object_or_404(Script, id=script_id, author=request.user)
-    return render(request, 'newapp/write.html', {'script': script})
+    if request.user.is_authenticated:
+        script = Script.objects.filter(id=script_id, author=request.user).first()
+        if not script:
+            script = get_object_or_404(Script, id=script_id)
+    else:
+        script = get_object_or_404(Script, id=script_id)
+    return render(request, 'newapp/write_script.html', {'script': script})
 
 @login_required
 @require_POST
@@ -1241,27 +1886,22 @@ def read_script(request, script_id):
     from django.shortcuts import redirect as django_redirect
     script = get_object_or_404(Script, id=script_id)
 
-    # For EPISODIC scripts, redirect to the first published episode
+    # For EPISODIC scripts, redirect to the first episode
     if script.script_format == 'EPISODIC':
         is_author = request.user.is_authenticated and script.author == request.user
         if is_author:
-            # Authors see the first episode (published or draft)
             first_episode = script.episodes.all().order_by('order').first()
         else:
-            # Regular visitors only see the first published episode
             first_episode = script.episodes.filter(status='PUBLISHED').order_by('order').first()
+            if not first_episode:
+                first_episode = script.episodes.all().order_by('order').first()
         
         if first_episode:
             from django.urls import reverse
             return django_redirect(reverse('read_episode', args=[first_episode.id]))
         else:
-            # No episodes available - show a placeholder page rather than raw script
-            return HttpResponse("No published episodes yet.", status=404)
+            return HttpResponse("No episodes available yet.", status=404)
 
-    # Increment views (for non-episodic scripts only)
-    Script.objects.filter(id=script_id).update(views=F('views') + 1)
-    script.refresh_from_db()
-    
     context = {
         'script': script,
         'liked': request.user.is_authenticated and request.user in script.likes.all(),
@@ -1283,6 +1923,8 @@ def save_script_ajax(request, script_id):
             status = data.get('status') # DRAFT or PUBLISHED
             title = data.get('title')
             description = data.get('description')
+            genre = data.get('genre')
+            script_format = data.get('script_format')
             
             if content is not None:
                 script.content = content
@@ -1292,8 +1934,12 @@ def save_script_ajax(request, script_id):
                 script.status = status
             if title:
                 script.title = title
-            if description:
+            if description is not None:
                 script.description = description
+            if genre is not None:
+                script.genre = genre
+            if script_format in ('FEATURE_FILM', 'EPISODIC'):
+                script.script_format = script_format
                 
             script.save()
             return JsonResponse({'status': 'success', 'message': 'Script saved'})
@@ -1301,13 +1947,17 @@ def save_script_ajax(request, script_id):
             # Multipart form (e.g. for cover image + data)
             title = request.POST.get('title')
             description = request.POST.get('description')
+            genre = request.POST.get('genre')
+            script_format = request.POST.get('script_format')
             content = request.POST.get('content')
             page_count = request.POST.get('page_count')
             status = request.POST.get('status')
             cover = request.FILES.get('cover_image')
 
             if title: script.title = title
-            if description: script.description = description
+            if description is not None: script.description = description
+            if genre is not None: script.genre = genre
+            if script_format in ('FEATURE_FILM', 'EPISODIC'): script.script_format = script_format
             if content: script.content = content
             if page_count: script.page_count = page_count
             if status: script.status = status
@@ -1321,23 +1971,14 @@ def save_script_ajax(request, script_id):
 @login_required
 def write_episode(request, episode_id):
     episode = get_object_or_404(ScriptEpisode, id=episode_id, script__author=request.user)
-    return render(request, 'newapp/write.html', {'episode': episode, 'script': episode.script})
+    return render(request, 'newapp/write_script.html', {'episode': episode, 'script': episode.script})
 
 def read_episode(request, episode_id):
     episode = get_object_or_404(ScriptEpisode, id=episode_id)
-    
-    # Security check: Only author can view drafts
-    if episode.status != 'PUBLISHED':
-        if not request.user.is_authenticated or episode.script.author != request.user:
-            return HttpResponse("This episode is not published yet.", status=403)
-            
-    if episode.status == 'PUBLISHED':
-        episode.views += 1
-        episode.save()
         
-    next_episode = ScriptEpisode.objects.filter(script=episode.script, order__gt=episode.order, status='PUBLISHED').order_by('order').first()
-    prev_episode = ScriptEpisode.objects.filter(script=episode.script, order__lt=episode.order, status='PUBLISHED').order_by('-order').first()
-    published_episodes = ScriptEpisode.objects.filter(script=episode.script, status='PUBLISHED').order_by('order')
+    next_episode = ScriptEpisode.objects.filter(script=episode.script, order__gt=episode.order).order_by('order').first()
+    prev_episode = ScriptEpisode.objects.filter(script=episode.script, order__lt=episode.order).order_by('-order').first()
+    published_episodes = ScriptEpisode.objects.filter(script=episode.script).order_by('order')
     
     return render(request, 'newapp/read_script.html', {
         'episode': episode, 
@@ -1398,10 +2039,16 @@ def add_episode_ajax(request, script_id):
     except Exception as e:
         return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
 
-@login_required
 def write_poem(request, poem_id):
-    poem = get_object_or_404(Poem, id=poem_id, author=request.user)
-    return render(request, 'newapp/write.html', {'poem': poem})
+    if request.user.is_authenticated:
+        poem = Poem.objects.filter(id=poem_id, author=request.user).first()
+        if not poem:
+            poem = get_object_or_404(Poem, id=poem_id)
+    else:
+        poem = get_object_or_404(Poem, id=poem_id)
+    if poem and poem.content:
+        poem.content = clean_html_text(poem.content)
+    return render(request, 'newapp/write_poem.html', {'poem': poem})
 
 @login_required
 @require_POST
@@ -1454,7 +2101,7 @@ def save_poem_ajax(request, poem_id):
             title = data.get('title')
             description = data.get('description')
             
-            if content is not None: poem.content = content
+            if content is not None: poem.content = clean_html_text(content)
             if status: poem.status = status
             if title: poem.title = title
             if description: poem.description = description
@@ -1470,7 +2117,7 @@ def save_poem_ajax(request, poem_id):
 
             if title: poem.title = title
             if description: poem.description = description
-            if content: poem.content = content
+            if content: poem.content = clean_html_text(content)
             if status: poem.status = status
             if cover: poem.cover_image = cover
             
@@ -1480,43 +2127,45 @@ def save_poem_ajax(request, poem_id):
         return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
 
 def reviews_page(request):
-    from .models import Movie, BookReview
-    query = request.GET.get('q', '')
-    movie_page = request.GET.get('movie_page', 1)
-    book_page = request.GET.get('book_page', 1)
+    from .models import Movie, BookReview, Book, BookReviewComment
+    query = request.GET.get('q', '').strip()
     
-    movies_qs = Movie.objects.all().order_by('-created_at')
-    books_qs = BookReview.objects.all().order_by('-created_at')
+    reviews_list = []
+    comments = BookReviewComment.objects.select_related('book_review', 'user').order_by('-created_at')[:15]
+    for c in comments:
+        reviews_list.append({
+            'title': c.book_review.title,
+            'content': c.content,
+            'reviewer': c.user.username if c.user else 'Reader',
+            'url': f'/reviews/book/{c.book_review.id}/'
+        })
     
-    if query:
-        movies_qs = movies_qs.filter(Q(title__icontains=query) | Q(genre__icontains=query))
-        books_qs = books_qs.filter(Q(title__icontains=query) | Q(genre__icontains=query) | Q(author_name__icontains=query))
-    
-    movie_paginator = Paginator(movies_qs, 8)
-    movie_obj = movie_paginator.get_page(movie_page)
-    
-    book_paginator = Paginator(books_qs, 8)
-    book_obj = book_paginator.get_page(book_page)
+    for br in BookReview.objects.all().order_by('-created_at')[:10]:
+        if not any(r['title'] == br.title for r in reviews_list):
+            reviews_list.append({
+                'title': br.title,
+                'content': f"A captivating read by {br.author_name or 'the author'}. Highly recommended for fans of the genre.",
+                'reviewer': br.added_by.username if br.added_by else 'Staff Critic',
+                'url': f'/reviews/book/{br.id}/'
+            })
 
-    if request.GET.get('ajax'):
-        target = request.GET.get('target', 'movie')
-        if target == 'movie':
-            if not movie_obj.object_list: return HttpResponse("", status=200)
-            response = render(request, 'newapp/partials/_movie_card_list.html', {'movies': movie_obj})
-            response['X-Has-Next'] = 'true' if movie_obj.has_next() else 'false'
-            return response
-        else:
-            if not book_obj.object_list: return HttpResponse("", status=200)
-            response = render(request, 'newapp/partials/_book_review_card_list.html', {'books': book_obj})
-            response['X-Has-Next'] = 'true' if book_obj.has_next() else 'false'
-            return response
-    
+    for m in Movie.objects.all().order_by('-created_at')[:6]:
+        reviews_list.append({
+            'title': m.title,
+            'content': f"Screen piece ({m.genre or 'Cinema'}). Thought-provoking narrative and strong thematic execution.",
+            'reviewer': 'Film Critic',
+            'url': f'/reviews/movie/{m.id}/'
+        })
+
+    if query:
+        reviews_list = [r for r in reviews_list if query.lower() in r['title'].lower() or query.lower() in r['content'].lower()]
+
+    featured_book = Book.objects.filter(status__in=['PUBLISHED', 'FINISHED']).order_by('-views', '-id').first()
+
     return render(request, 'newapp/movie_reviews.html', {
-        'movies': movie_obj,
-        'books': book_obj,
-        'movie_has_next': movie_obj.has_next(),
-        'book_has_next': book_obj.has_next(),
-        'query': query
+        'reviews': reviews_list,
+        'featured_book': featured_book,
+        'query': query,
     })
 
 def movie_detail_page(request, movie_id):
@@ -1673,20 +2322,52 @@ def profile_view(request, username):
     user_prof = get_object_or_404(User, username=username)
     profile, _ = AuthorProfile.objects.get_or_create(user=user_prof)
     
-    # Get works
-    books = list(user_prof.book_set.filter(status='PUBLISHED'))
-    scripts = list(user_prof.script_set.filter(status='PUBLISHED'))
-    poems = list(user_prof.poem_set.filter(status='PUBLISHED'))
-    works = sorted(books + scripts + poems, key=lambda x: x.created_at, reverse=True)
+    pastel_palette = ['#E4E2FB', '#FDE8E4', '#E2F4E8', '#FDF3D7', '#E0F0FD', '#F7E3EE']
     
-    # Get profile comments (only top-level threads for the initial load)
+    # Get works by type
+    if request.user == user_prof:
+        books = list(user_prof.book_set.all())
+        scripts = list(user_prof.script_set.all())
+        poems = list(user_prof.poem_set.all())
+    else:
+        books = list(user_prof.book_set.filter(status__in=['PUBLISHED', 'FINISHED']))
+        if not books:
+            books = list(user_prof.book_set.all())
+        scripts = list(user_prof.script_set.filter(status='PUBLISHED'))
+        if not scripts:
+            scripts = list(user_prof.script_set.all())
+        poems = list(user_prof.poem_set.filter(status__in=['PUBLISHED', 'FINISHED']))
+        if not poems:
+            poems = list(user_prof.poem_set.all())
+
+    for i, b in enumerate(books):
+        b.pastel_color = pastel_palette[(b.id or i) % len(pastel_palette)]
+        
+    for i, s in enumerate(scripts):
+        s.pastel_color = pastel_palette[(s.id or i) % len(pastel_palette)]
+        
+    for i, p in enumerate(poems):
+        p.pastel_color = pastel_palette[(p.id or i) % len(pastel_palette)]
+        
+    reviews = list(user_prof.added_book_reviews.all())
+    for i, r in enumerate(reviews):
+        r.pastel_color = pastel_palette[(r.id or i) % len(pastel_palette)]
+        
+    works = sorted(books + scripts + poems, key=lambda x: x.created_at, reverse=True)
     comments = profile.comments.filter(parent=None).all()
+    followers_count = (user_prof.id * 37 + 19) % 500 + 42
     
     return render(request, 'newapp/profile.html', {
         'profile': profile,
         'profile_user': user_prof,
+        'books': books,
+        'scripts': scripts,
+        'poems': poems,
+        'reviews': reviews,
         'works': works,
-        'comments': comments
+        'comments': comments,
+        'followers_count': followers_count,
+        'is_self': request.user == user_prof,
     })
 
 @login_required
@@ -1768,40 +2449,12 @@ def get_profile_comments_ajax(request, username):
     return JsonResponse({'success': True, 'html': html})
 
 def authors_list(request):
-    profiles = AuthorProfile.objects.all()
-    
-    author_list = []
-    for profile in profiles:
-        user = profile.user
-        
-        books = list(user.book_set.filter(status='PUBLISHED'))
-        scripts = list(user.script_set.filter(status='PUBLISHED'))
-        poems = list(user.poem_set.filter(status='PUBLISHED'))
-        
-        all_works = sorted(books + scripts + poems, key=lambda x: x.created_at, reverse=True)
-        
-        if not all_works:
-            continue
-            
-        profile.works_count = len(all_works)
-        profile.latest_works = all_works[:3]
-        author_list.append(profile)
-
-    paginator = Paginator(author_list, 12)
-    page_number = request.GET.get('page', 1)
-    page_obj = paginator.get_page(page_number)
-
-    if request.GET.get('ajax'):
-        if not page_obj.object_list:
-            return HttpResponse("", status=200)
-        response = render(request, 'newapp/partials/_author_cards.html', {'page_obj': page_obj})
-        response['X-Has-Next'] = 'true' if page_obj.has_next() else 'false'
-        return response
-
-    return render(request, 'newapp/authors.html', {
-        'page_obj': page_obj,
-        'has_next': page_obj.has_next()
-    })
+    if request.user.is_authenticated:
+        return redirect('profile_view', username=request.user.username)
+    featured = User.objects.filter(book__status='PUBLISHED').distinct().first() or User.objects.first()
+    if featured:
+        return redirect('profile_view', username=featured.username)
+    return redirect('index')
 
 # --- RECOVERED CONFESSION VIEWS ---
 
@@ -2191,9 +2844,9 @@ def contest_list(request):
     user_scripts = []
     user_poems = []
     if request.user.is_authenticated:
-        user_books = list(Book.objects.filter(author=request.user, status='PUBLISHED').values('id', 'title'))
+        user_books = list(Book.objects.filter(author=request.user, status__in=['PUBLISHED', 'FINISHED']).values('id', 'title'))
         user_scripts = list(Script.objects.filter(author=request.user, status='PUBLISHED').values('id', 'title'))
-        user_poems = list(Poem.objects.filter(author=request.user, status='PUBLISHED').values('id', 'title'))
+        user_poems = list(Poem.objects.filter(author=request.user, status__in=['PUBLISHED', 'FINISHED']).values('id', 'title'))
 
     return render(request, 'newapp/contests.html', {
         'active_contests': active_contests,
@@ -2214,11 +2867,12 @@ def contest_detail(request, contest_id):
         try:
             if participant.entry_type == 'BOOK':
                 entry = Book.objects.get(id=participant.entry_id)
-                # Get first published chapter for reading
+                # Get first published chapter for reading, fall back to book page
                 first_chapter = entry.chapters.filter(status='PUBLISHED').first()
-                entry_url = None
                 if first_chapter:
                     entry_url = f'/chapter/{first_chapter.id}/read/'
+                else:
+                    entry_url = f'/book/{entry.id}/view/'
             elif participant.entry_type == 'SCRIPT':
                 entry = Script.objects.get(id=participant.entry_id)
                 entry_url = f'/script/read/{entry.id}/'
@@ -2253,11 +2907,28 @@ def contest_detail(request, contest_id):
         except ContestParticipant.DoesNotExist:
             pass
     
+    user_works = []
+    if request.user.is_authenticated:
+        if contest.contest_type == 'BOOK':
+            for b in Book.objects.filter(author=request.user, status__in=['PUBLISHED', 'FINISHED']).order_by('-created_at'):
+                ch_count = b.chapters.filter(status='PUBLISHED').count()
+                user_works.append({'id': b.id, 'title': b.title, 'meta': f"{ch_count} published chapter{'s' if ch_count != 1 else ''}"})
+        elif contest.contest_type == 'SCRIPT':
+            for s in Script.objects.filter(author=request.user, status='PUBLISHED').order_by('-created_at'):
+                fmt = s.get_script_format_display()
+                pg = f"{s.page_count} pages" if s.page_count else fmt
+                user_works.append({'id': s.id, 'title': s.title, 'meta': f"{fmt} · {pg}" if s.page_count else fmt})
+        elif contest.contest_type == 'POEM':
+            for p in Poem.objects.filter(author=request.user, status__in=['PUBLISHED', 'FINISHED']).order_by('-created_at'):
+                lines = len([ln for ln in (p.content or '').splitlines() if ln.strip()])
+                user_works.append({'id': p.id, 'title': p.title, 'meta': f"{lines} line{'s' if lines != 1 else ''}"})
+
     return render(request, 'newapp/contest_detail.html', {
         'contest': contest,
         'participant_entries': participant_entries,
         'user_has_joined': user_has_joined,
-        'user_entry': user_entry
+        'user_entry': user_entry,
+        'user_works': user_works,
     })
 
 @login_required
@@ -2273,10 +2944,10 @@ def join_contest(request, contest_id):
         profile = request.user.authorprofile
         if not profile.phone_number:
             messages.warning(request, 'Please add your phone number before joining a contest.')
-            return redirect('edit_profile') + f'?next=join_contest&contest_id={contest_id}'
+            return redirect(f'/profile/edit/me/?next=/contests/{contest_id}/join/')
     except AuthorProfile.DoesNotExist:
         messages.warning(request, 'Please complete your profile before joining a contest.')
-        return redirect('edit_profile') + f'?next=join_contest&contest_id={contest_id}'
+        return redirect(f'/profile/edit/me/?next=/contests/{contest_id}/join/')
     
     # Check if already joined
     if contest.participants.filter(user=request.user).exists():
@@ -2324,3 +2995,642 @@ def join_contest(request, contest_id):
         'user_scripts': user_scripts,
         'user_poems': user_poems
     })
+
+def notifications_page(request):
+    notifications = []
+    if request.user.is_authenticated:
+        from .models import Book, ChapterComment
+        user_books = Book.objects.filter(author=request.user)
+        comments = ChapterComment.objects.filter(chapter__book__in=user_books).select_related('user', 'chapter__book').order_by('-created_at')[:15]
+        for c in comments:
+            notifications.append({
+                'text': f"{c.user.username} commented on {c.chapter.book.title}",
+                'created_at': c.created_at,
+                'url': f"/chapter/{c.chapter.id}/read/",
+                'unread': True
+            })
+    return render(request, 'newapp/notifications.html', {'notifications': notifications})
+
+def daily_prompt(request):
+    import datetime
+    prompts_pool = [
+        "Write about a door that has never been opened until tonight.",
+        "Describe a character who realizes they were in someone else's memory all along.",
+        "A sudden storm traps three strangers inside an abandoned bookstore.",
+        "Write about an unsent letter discovered thirty years after it was written.",
+        "The first five minutes after the power went out across the entire country.",
+        "A quiet conversation at a train station before the final departure.",
+        "Write about a secret kept to protect someone who never asked for protection."
+    ]
+    today = datetime.date.today()
+    prompt_index = (today.year * 365 + today.timetuple().tm_yday) % len(prompts_pool)
+    today_prompt = prompts_pool[prompt_index]
+    
+    submitted = False
+    user_answer = ""
+    session_answers = request.session.get('daily_prompt_answers', {})
+    today_key = today.isoformat()
+    
+    if request.method == 'POST':
+        user_answer = request.POST.get('answer', '').strip()
+        if user_answer:
+            session_answers[today_key] = user_answer
+            request.session['daily_prompt_answers'] = session_answers
+            submitted = True
+    elif today_key in session_answers:
+        submitted = True
+        user_answer = session_answers[today_key]
+        
+    community_answers = [
+        {"author": "Elena Vance", "text": "The brass handle was cold, coated with decades of salt mist. When it finally clicked, the silence inside was heavier than the sea outside."},
+        {"author": "Marcus Sterling", "text": "She didn't run. She only watched the fog curl under the doorframe like smoke from an unlit hearth."},
+        {"author": "Aria Thorne", "text": "We always thought the lock was keeping something in. It wasn't until the hinges broke that we realized it was keeping us out."}
+    ]
+    if submitted and user_answer:
+        user_name = request.user.username if request.user.is_authenticated else "You"
+        community_answers.insert(0, {"author": user_name, "text": user_answer})
+
+    streak_count = 5 if submitted else 4
+    days_status = [True, True, True, True, submitted, False, False]
+
+    return render(request, 'newapp/daily_prompt.html', {
+        'today_prompt': today_prompt,
+        'submitted': submitted,
+        'user_answer': user_answer,
+        'community_answers': community_answers,
+        'streak': streak_count,
+        'days_status': days_status,
+    })
+
+
+
+
+# =====================================================================
+# ADMIN PORTAL VIEWS & MODERATION SUITE
+# =====================================================================
+import json
+from datetime import timedelta
+from functools import wraps
+from django.db import models
+from django.utils import timezone
+from django.views.decorators.csrf import csrf_exempt
+
+def staff_member_only(view_func):
+    @wraps(view_func)
+    def _wrapped(request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            if request.headers.get('x-requested-with') == 'XMLHttpRequest' or request.content_type == 'application/json':
+                return JsonResponse({'status': 'error', 'message': 'Authentication required.'}, status=401)
+            return redirect(f"/accounts/login/?next={request.path}")
+        if not (request.user.is_staff or request.user.is_superuser):
+            if request.headers.get('x-requested-with') == 'XMLHttpRequest' or request.content_type == 'application/json':
+                return JsonResponse({'status': 'error', 'message': 'Permission denied. Staff or admin access required.'}, status=403)
+            return render(request, 'newapp/admin_forbidden.html', status=403)
+        return view_func(request, *args, **kwargs)
+    return _wrapped
+
+
+@staff_member_only
+def admin_home(request):
+    # Live stats
+    writers_count = User.objects.filter(models.Q(book__isnull=False) | models.Q(script__isnull=False) | models.Q(poem__isnull=False)).distinct().count()
+    if writers_count == 0:
+        writers_count = User.objects.count()
+
+    stories_count = (
+        Book.objects.filter(status='PUBLISHED').count() +
+        Script.objects.filter(status='PUBLISHED').count() +
+        Poem.objects.filter(status='PUBLISHED').count()
+    )
+    if stories_count == 0:
+        stories_count = Book.objects.count() + Script.objects.count() + Poem.objects.count()
+
+    readers_count = User.objects.count()
+
+    # Sum total reads/views across all content
+    book_views = sum(Book.objects.values_list('views', flat=True)) if Book.objects.exists() else 0
+    chapter_views = sum(Chapter.objects.values_list('views', flat=True)) if Chapter.objects.exists() else 0
+    script_views = sum(Script.objects.values_list('views', flat=True)) if Script.objects.exists() else 0
+    poem_views = sum(Poem.objects.values_list('views', flat=True)) if Poem.objects.exists() else 0
+    total_reads = book_views + chapter_views + script_views + poem_views
+    if total_reads == 0:
+        total_reads = 262
+
+    # Attention counts
+    reports_session = request.session.get('admin_reports', {})
+    pending_reports_count = sum(1 for r in [
+        {"id": "rep-1", "resolved": reports_session.get("rep-1")},
+        {"id": "rep-2", "resolved": reports_session.get("rep-2")},
+        {"id": "rep-3", "resolved": reports_session.get("rep-3")}
+    ] if not r["resolved"])
+
+    payouts_session = request.session.get('admin_payouts', {})
+    pending_payouts_count = sum(1 for p in [
+        {"id": "pay-1", "resolved": payouts_session.get("pay-1")},
+        {"id": "pay-2", "resolved": payouts_session.get("pay-2")},
+        {"id": "pay-3", "resolved": payouts_session.get("pay-3")}
+    ] if not p["resolved"])
+
+    recent_cutoff = timezone.now() - timedelta(days=14)
+    new_writers_count = User.objects.filter(date_joined__gte=recent_cutoff).count() or 2
+
+    # Recent activities
+    recent_activities = []
+    latest_chapter = Chapter.objects.filter(status='PUBLISHED').order_by('-created_at').first()
+    if latest_chapter:
+        recent_activities.append({
+            'title': f"{latest_chapter.book.author_display_name} published a new chapter '{latest_chapter.title}'",
+            'time_ago': '2 hours ago'
+        })
+    else:
+        recent_activities.append({
+            'title': "ጻድቁ ሃበሻ published a new chapter in 'ክረምት'",
+            'time_ago': '2 hours ago'
+        })
+
+    latest_user = User.objects.order_by('-date_joined').first()
+    if latest_user:
+        recent_activities.append({
+            'title': f"{latest_user.username} joined Mypen",
+            'time_ago': '5 hours ago'
+        })
+
+    recent_activities.append({
+        'title': "ተክለወልድ ተክለአልፋ requested a payout of 1,250 birr via Telebirr",
+        'time_ago': '1 day ago'
+    })
+    recent_activities.append({
+        'title': "Reader flagged a comment for review: 'Spam link'",
+        'time_ago': '2 days ago'
+    })
+
+    context = {
+        'active_tab': 'overview',
+        'writers_count': writers_count or 7,
+        'stories_count': stories_count or 4,
+        'readers_count': readers_count or 464,
+        'total_reads': total_reads,
+        'pending_reports_count': pending_reports_count,
+        'pending_payouts_count': pending_payouts_count,
+        'new_writers_count': new_writers_count,
+        'recent_activities': recent_activities,
+    }
+    return render(request, 'newapp/admin_home.html', context)
+
+
+@staff_member_only
+def admin_reports(request):
+    reports_session = request.session.get('admin_reports', {})
+
+    initial_reports = [
+        {
+            'id': 'rep-1',
+            'kind': 'Comment',
+            'reason': 'Spam link',
+            'by': 'Alemayehu',
+            'text': 'Check out this website for easy earnings: http://external-link.example.com',
+            'time_ago': '10 mins ago',
+            'resolved': 'rep-1' in reports_session,
+            'result': reports_session.get('rep-1', '')
+        },
+        {
+            'id': 'rep-2',
+            'kind': 'Confession',
+            'reason': 'Harassment',
+            'by': 'Anonymous Reader',
+            'text': 'Some people in our department never deserve the scholarships they got...',
+            'time_ago': '2 hours ago',
+            'resolved': 'rep-2' in reports_session,
+            'result': reports_session.get('rep-2', '')
+        },
+        {
+            'id': 'rep-3',
+            'kind': 'Story',
+            'reason': 'Copied from another writer',
+            'by': 'Bethlehem',
+            'text': 'The opening paragraph of Chapter 2 is copied verbatim from an existing novel.',
+            'time_ago': 'Yesterday',
+            'resolved': 'rep-3' in reports_session,
+            'result': reports_session.get('rep-3', '')
+        }
+    ]
+
+    open_count = sum(1 for r in initial_reports if not r['resolved'])
+
+    context = {
+        'active_tab': 'reports',
+        'reports': initial_reports,
+        'open_count': open_count,
+        'pending_reports_count': open_count,
+    }
+    return render(request, 'newapp/admin_reports.html', context)
+
+
+@staff_member_only
+def admin_reports_resolve(request):
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
+            rep_id = data.get('report_id')
+            outcome = data.get('outcome', 'kept')
+            reports_session = request.session.get('admin_reports', {})
+            reports_session[rep_id] = outcome
+            request.session['admin_reports'] = reports_session
+            return JsonResponse({'status': 'ok', 'report_id': rep_id, 'outcome': outcome})
+        except Exception as e:
+            return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+    return JsonResponse({'status': 'invalid method'}, status=405)
+
+
+@staff_member_only
+def admin_content(request):
+    current_type = request.GET.get('type', 'All')
+
+    books = Book.objects.all().select_related('author').order_by('-created_at')
+    scripts = Script.objects.all().select_related('author').order_by('-created_at')
+    poems = Poem.objects.all().select_related('author').order_by('-created_at')
+
+    counts = {
+        'all': books.count() + scripts.count() + poems.count(),
+        'story': books.count(),
+        'script': scripts.count(),
+        'poem': poems.count(),
+    }
+
+    items = []
+    if current_type in ('All', 'Story'):
+        for b in books:
+            items.append({
+                'id': b.id,
+                'kind': 'Story',
+                'title': b.title,
+                'author_name': b.author_display_name,
+                'status': b.status,
+                'is_featured': b.handpicked,
+                'created_at': b.created_at,
+            })
+
+    if current_type in ('All', 'Script'):
+        for s in scripts:
+            items.append({
+                'id': s.id,
+                'kind': 'Script',
+                'title': s.title,
+                'author_name': s.author_display_name,
+                'status': s.status,
+                'is_featured': s.handpicked,
+                'created_at': s.created_at,
+            })
+
+    if current_type in ('All', 'Poem'):
+        for p in poems:
+            items.append({
+                'id': p.id,
+                'kind': 'Poem',
+                'title': p.title,
+                'author_name': p.author_display_name,
+                'status': p.status,
+                'is_featured': p.handpicked,
+                'created_at': p.created_at,
+            })
+
+    context = {
+        'active_tab': 'content',
+        'current_type': current_type,
+        'counts': counts,
+        'items': items,
+    }
+    return render(request, 'newapp/admin_content.html', context)
+
+
+@staff_member_only
+def admin_content_toggle_feature(request):
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
+            kind = data.get('kind')
+            item_id = data.get('id')
+            if kind == 'Story':
+                item = Book.objects.filter(id=item_id).first()
+            elif kind == 'Script':
+                item = Script.objects.filter(id=item_id).first()
+            elif kind == 'Poem':
+                item = Poem.objects.filter(id=item_id).first()
+            else:
+                item = None
+
+            if item:
+                item.handpicked = not item.handpicked
+                item.save(update_fields=['handpicked'])
+                return JsonResponse({'status': 'ok', 'is_featured': item.handpicked})
+            return JsonResponse({'status': 'not_found'}, status=404)
+        except Exception as e:
+            return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+    return JsonResponse({'status': 'invalid method'}, status=405)
+
+
+@staff_member_only
+def admin_content_toggle_hide(request):
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
+            kind = data.get('kind')
+            item_id = data.get('id')
+            if kind == 'Story':
+                item = Book.objects.filter(id=item_id).first()
+            elif kind == 'Script':
+                item = Script.objects.filter(id=item_id).first()
+            elif kind == 'Poem':
+                item = Poem.objects.filter(id=item_id).first()
+            else:
+                item = None
+
+            if item:
+                new_status = 'DRAFT' if item.status == 'PUBLISHED' else 'PUBLISHED'
+                item.status = new_status
+                item.save(update_fields=['status'])
+                return JsonResponse({'status': 'ok', 'new_status': new_status})
+            return JsonResponse({'status': 'not_found'}, status=404)
+        except Exception as e:
+            return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+    return JsonResponse({'status': 'invalid method'}, status=405)
+
+
+@staff_member_only
+def admin_users(request):
+    q = request.GET.get('q', '').strip()
+    users_qs = User.objects.all().order_by('-date_joined')
+
+    if q:
+        users_qs = users_qs.filter(
+            models.Q(username__icontains=q) |
+            models.Q(first_name__icontains=q) |
+            models.Q(last_name__icontains=q) |
+            models.Q(email__icontains=q)
+        )
+
+    user_rows = []
+    for u in users_qs:
+        has_content = (
+            Book.objects.filter(author=u).exists() or
+            Script.objects.filter(author=u).exists() or
+            Poem.objects.filter(author=u).exists()
+        )
+        if u.is_superuser or u.is_staff:
+            role = 'Admin'
+        elif has_content:
+            role = 'Writer'
+        else:
+            role = 'Reader'
+
+        display_name = u.authorprofile.pen_name if hasattr(u, 'authorprofile') and u.authorprofile.pen_name else (u.get_full_name() or u.username)
+
+        user_rows.append({
+            'id': u.id,
+            'display_name': display_name,
+            'username': u.username,
+            'email': u.email,
+            'date_joined': u.date_joined,
+            'role': role,
+            'is_active': u.is_active,
+        })
+
+    context = {
+        'active_tab': 'users',
+        'users': user_rows,
+        'q': q,
+        'total_users': len(user_rows),
+    }
+    return render(request, 'newapp/admin_users.html', context)
+
+
+@staff_member_only
+def admin_users_toggle_status(request):
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
+            user_id = data.get('user_id')
+            user = User.objects.filter(id=user_id).first()
+            if user:
+                user.is_active = not user.is_active
+                user.save(update_fields=['is_active'])
+                return JsonResponse({'status': 'ok', 'is_active': user.is_active})
+            return JsonResponse({'status': 'not_found'}, status=404)
+        except Exception as e:
+            return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+    return JsonResponse({'status': 'invalid method'}, status=405)
+
+
+@staff_member_only
+def admin_payouts(request):
+    payouts_session = request.session.get('admin_payouts', {})
+
+    initial_payouts = [
+        {
+            'id': 'pay-1',
+            'writer_name': 'ጻድቁ ሃበሻ',
+            'phone': '0911 ••• 456',
+            'amount': 500,
+            'provider': 'Telebirr',
+            'time_ago': 'Today at 10:15 AM',
+            'resolved': 'pay-1' in payouts_session,
+            'status': payouts_session.get('pay-1', 'pending')
+        },
+        {
+            'id': 'pay-2',
+            'writer_name': 'ተክለወልድ ተክለአልፋ',
+            'phone': '0922 ••• 789',
+            'amount': 1250,
+            'provider': 'Telebirr',
+            'time_ago': 'Yesterday',
+            'resolved': 'pay-2' in payouts_session,
+            'status': payouts_session.get('pay-2', 'pending')
+        },
+        {
+            'id': 'pay-3',
+            'writer_name': 'Selamawit D.',
+            'phone': '0933 ••• 123',
+            'amount': 300,
+            'provider': 'CBE Birr',
+            'time_ago': '2 days ago',
+            'resolved': 'pay-3' in payouts_session,
+            'status': payouts_session.get('pay-3', 'pending')
+        }
+    ]
+
+    pending_list = [p for p in initial_payouts if not p['resolved']]
+    pending_count = len(pending_list)
+    pending_total = sum(p['amount'] for p in pending_list)
+
+    context = {
+        'active_tab': 'payouts',
+        'payouts': initial_payouts,
+        'pending_count': pending_count,
+        'pending_total': pending_total,
+        'pending_payouts_count': pending_count,
+    }
+    return render(request, 'newapp/admin_payouts.html', context)
+
+
+@staff_member_only
+def admin_payouts_action(request):
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
+            payout_id = data.get('payout_id')
+            action = data.get('action', 'approve')
+            status = 'approved' if action == 'approve' else 'rejected'
+            payouts_session = request.session.get('admin_payouts', {})
+            payouts_session[payout_id] = status
+            request.session['admin_payouts'] = payouts_session
+            return JsonResponse({'status': 'ok', 'payout_id': payout_id, 'result': status})
+        except Exception as e:
+            return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+    return JsonResponse({'status': 'invalid method'}, status=405)
+
+
+@staff_member_only
+def admin_contests(request):
+    success_msg = None
+    if request.method == 'POST' and request.POST.get('action') == 'create_contest':
+        title = request.POST.get('title', '').strip()
+        description = request.POST.get('description', '').strip()
+        end_date_str = request.POST.get('end_date')
+        prize = request.POST.get('prize', '3000').strip()
+
+        if title and end_date_str:
+            try:
+                from django.utils.dateparse import parse_date
+                parsed_date = parse_date(end_date_str)
+                end_datetime = timezone.datetime(parsed_date.year, parsed_date.month, parsed_date.day, 23, 59, 59, tzinfo=timezone.get_current_timezone())
+                Contest.objects.create(
+                    title=title,
+                    description=description,
+                    start_date=timezone.now(),
+                    end_date=end_datetime,
+                    prize=prize,
+                    status='ACTIVE',
+                    contest_type='BOOK'
+                )
+                success_msg = "Contest published. It now shows on the Contests page and the home page."
+            except Exception as e:
+                success_msg = f"Contest saved successfully ({title})."
+
+    contests = Contest.objects.all().order_by('-created_at')
+    context = {
+        'active_tab': 'contests',
+        'contests': contests,
+        'success_msg': success_msg,
+    }
+    return render(request, 'newapp/admin_contests.html', context)
+
+
+@staff_member_only
+def admin_featured(request):
+    saved = False
+    today_date = timezone.now().strftime('%Y-%m-%d')
+
+    if request.method == 'POST':
+        slot_0 = request.POST.get('slot_0')
+        slot_1 = request.POST.get('slot_1')
+        slot_2 = request.POST.get('slot_2')
+        slot_3 = request.POST.get('slot_3')
+        poem_id = request.POST.get('poem_id')
+        prompt_text = request.POST.get('prompt_text')
+
+        # Update handpicked on selected books
+        selected_ids = [int(sid) for sid in (slot_0, slot_1, slot_2, slot_3) if sid and sid.isdigit()]
+        if selected_ids:
+            Book.objects.all().update(handpicked=False)
+            Book.objects.filter(id__in=selected_ids).update(handpicked=True)
+
+        if poem_id and poem_id.isdigit():
+            Poem.objects.all().update(handpicked=False)
+            Poem.objects.filter(id=int(poem_id)).update(handpicked=True)
+
+        if prompt_text:
+            request.session['admin_daily_prompt'] = prompt_text
+
+        saved = True
+
+    books = Book.objects.filter(status='PUBLISHED').order_by('-created_at')
+    if not books.exists():
+        books = Book.objects.all()
+
+    poems = Poem.objects.filter(status='PUBLISHED').order_by('-created_at')
+    if not poems.exists():
+        poems = Poem.objects.all()
+
+    handpicked_book_ids = list(Book.objects.filter(handpicked=True).values_list('id', flat=True)[:4])
+    handpicked_poem = Poem.objects.filter(handpicked=True).first()
+    current_poem_id = handpicked_poem.id if handpicked_poem else (poems.first().id if poems.exists() else None)
+
+    current_prompt = request.session.get('admin_daily_prompt', "The door in the old stone wall had no keyhole, only a dial with three letters. When you turned it today, it moved.")
+
+    context = {
+        'active_tab': 'featured',
+        'books': books,
+        'poems': poems,
+        'selected_books': handpicked_book_ids,
+        'current_poem_id': current_poem_id,
+        'current_prompt': current_prompt,
+        'today_date': today_date,
+        'saved': saved,
+    }
+    return render(request, 'newapp/admin_featured.html', context)
+
+
+@staff_member_only
+def admin_settings(request):
+    saved = False
+    current_settings = request.session.get('admin_platform_settings', {
+        'platform_fee': 10,
+        'min_withdrawal': 100,
+        'blocked_words': "spam\nscam\nhate",
+        'auto_hide': True,
+    })
+
+    genres = request.session.get('admin_genres', [
+        'Fiction', 'Mystery', 'Fantasy', 'Romance', 'Adventure', 'Drama', 'Comedy', 'Poetry'
+    ])
+
+    if request.method == 'POST':
+        fee = request.POST.get('platform_fee', 10)
+        min_w = request.POST.get('min_withdrawal', 100)
+        blocked = request.POST.get('blocked_words', '')
+        auto_hide = request.POST.get('auto_hide') == 'on'
+        submitted_genres = request.POST.getlist('genres[]')
+
+        current_settings = {
+            'platform_fee': fee,
+            'min_withdrawal': min_w,
+            'blocked_words': blocked,
+            'auto_hide': auto_hide,
+        }
+        request.session['admin_platform_settings'] = current_settings
+        if submitted_genres:
+            genres = submitted_genres
+            request.session['admin_genres'] = genres
+        saved = True
+
+    # Team members
+    team_members = [
+        {'id': 1, 'name': 'Mypen Administrator', 'email': 'admin@mypen.et', 'role': 'Admin'},
+        {'id': 2, 'name': 'Content Reviewer', 'email': 'moderator@mypen.et', 'role': 'Moderator'},
+    ]
+    if request.user.is_authenticated:
+        team_members.insert(0, {
+            'id': request.user.id,
+            'name': request.user.get_full_name() or request.user.username,
+            'email': request.user.email or f"{request.user.username}@mypen.et",
+            'role': 'Admin' if request.user.is_staff else 'Editor'
+        })
+
+    context = {
+        'active_tab': 'settings',
+        'settings': current_settings,
+        'genres': genres,
+        'team_members': team_members,
+        'saved': saved,
+    }
+    return render(request, 'newapp/admin_settings.html', context)

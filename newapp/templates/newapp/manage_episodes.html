@@ -1,69 +1,567 @@
-{% extends "newapp/_base.html" %}
 {% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage {{ script.title }} - Mypen</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #fff;
+            color: #111;
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: inherit; }
+        .mypen-layout {
+            display: flex;
+            flex-wrap: wrap;
+            width: 100%;
+            min-height: 100vh;
+            background: #fff;
+        }
+        .mypen-sidebar {
+            flex: 0 0 240px;
+            width: 240px;
+            padding: 32px 20px;
+            border-right: 1px solid #ECECEC;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: #fff;
+        }
+        .mypen-logo {
+            font: 600 30px 'Newsreader', serif;
+            color: #111;
+            text-decoration: none;
+            padding-left: 14px;
+            display: block;
+        }
+        .nav-section { display: flex; flex-direction: column; gap: 2px; }
+        .nav-label {
+            padding: 14px 14px 4px;
+            font-size: 12px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #6B6B6B;
+            font-weight: 600;
+        }
+        .nav-link {
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            text-decoration: none;
+            color: #555;
+            background: transparent;
+            font-weight: 400;
+            transition: all 0.15s ease;
+            display: block;
+        }
+        .nav-link:hover { color: #111; background: #F8F8FC; }
+        .nav-link.active { color: #111; background: #F1F0FB; font-weight: 600; }
+        .btn-start-writing {
+            text-align: center;
+            background: #3B3BDB;
+            color: #fff !important;
+            padding: 13px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            display: block;
+            transition: background 0.15s ease;
+        }
+        .btn-start-writing:hover { background: #2E2EC2; }
+        .btn-auth {
+            text-align: center;
+            color: #111;
+            padding: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            border: 1px solid #E2E2E2;
+            border-radius: 12px;
+            display: block;
+        }
+        .sidebar-footer { font-size: 13px; line-height: 2; padding-left: 14px; }
+        .sidebar-footer a { color: #555; text-decoration: none; }
+        .sidebar-footer a:hover { color: #111; text-decoration: underline; }
+        .mypen-main {
+            flex: 999 1 560px;
+            min-width: 0;
+            padding: 48px 56px;
+            background: #fff;
+        }
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            color: #555;
+            text-decoration: none;
+            margin-bottom: 20px;
+            font-weight: 500;
+            transition: color 0.15s ease;
+        }
+        .btn-back:hover { color: #111; }
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+        .page-title {
+            margin: 0 0 6px;
+            font: 600 38px 'Newsreader', serif;
+            color: #111;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        .status-pill {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 12px;
+            border-radius: 999px;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+        .status-pill.published { background: #DDF1E8; color: #0E6245; }
+        .status-pill.draft { background: #F1F0FB; color: #555; }
+        .page-sub {
+            margin: 0;
+            color: #555;
+            font-size: 16px;
+        }
+        .btn-primary-action {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #3B3BDB;
+            color: #fff !important;
+            padding: 12px 22px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            border: 0;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+        .btn-primary-action:hover { background: #2E2EC2; }
+        .episodes-container {
+            border: 1px solid #ECECEC;
+            border-radius: 16px;
+            overflow: hidden;
+            background: #fff;
+            margin-top: 24px;
+        }
+        .episode-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 24px;
+            border-bottom: 1px solid #ECECEC;
+            gap: 16px;
+            transition: background 0.15s ease;
+        }
+        .episode-row:last-child { border-bottom: none; }
+        .episode-row:hover { background: #FAFAFC; }
+        .episode-info {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            flex: 1 1 300px;
+        }
+        .episode-num {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: #DDF1E8;
+            color: #0E6245;
+            font-weight: 600;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .episode-title-box { display: flex; flex-direction: column; gap: 4px; }
+        .episode-title {
+            font: 600 18px 'Newsreader', serif;
+            color: #111;
+            text-decoration: none;
+        }
+        .episode-title:hover { color: #3B3BDB; }
+        .episode-meta {
+            font-size: 13px;
+            color: #777;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .episode-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .action-pill {
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.15s ease;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+        .action-pill-edit { background: #F1F0FB; color: #3B3BDB; }
+        .action-pill-edit:hover { background: #E4E2FB; }
+        .action-pill-preview { background: #fff; border-color: #ECECEC; color: #333; }
+        .action-pill-preview:hover { border-color: #111; color: #111; }
+        .empty-episodes {
+            padding: 48px 24px;
+            text-align: center;
+            color: #777;
+        }
+        @media (max-width: 900px) {
+            .mypen-sidebar {
+                flex: 0 0 100%;
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #ECECEC;
+            }
+            .mypen-main { padding: 32px 20px; }
+            .episode-row { flex-direction: column; align-items: flex-start; }
+            .episode-actions { width: 100%; justify-content: flex-end; }
+        }
+    
+        .mp-mob {
+            display: none;
+            flex: 1 1 100%;
+            box-sizing: border-box;
+            padding: 10px 16px;
+            border-bottom: 1px solid #ECECEC;
+            background: #fff;
+        }
+        .mp-mob summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            list-style: none;
+            cursor: pointer;
+            min-height: 44px;
+        }
+        .mp-mob summary::marker,
+        .mp-mob summary::-webkit-details-marker {
+            display: none;
+            content: "";
+        }
+        .mp-mob .mp-btn {
+            padding: 10px 18px;
+            border: 1px solid #D4D4D4;
+            border-radius: 10px;
+            font: 600 14px Inter, sans-serif;
+            color: #111;
+        }
+        .mp-mob nav {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding: 12px 0;
+        }
+        .mp-mob .nav-label {
+            padding: 12px 14px 4px;
+            font-size: 12px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #6B6B6B;
+            font-weight: 600;
+        }
+        .mp-mob .nav-link {
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            text-decoration: none;
+            color: #555;
+            display: block;
+        }
+        @media (max-width: 900px) {
+            .mypen-layout { display: flex !important; flex-direction: column !important; flex-wrap: nowrap !important; }
+            .mypen-sidebar { display: none !important; }
+            .mp-mob { display: block !important; flex: 0 0 auto !important; width: 100% !important; }
+            .mypen-main, main { flex: 1 1 auto !important; width: 100% !important; padding: 28px 20px !important; min-width: 0 !important; max-width: 100% !important; }
+            .mypen-main h1, main h1 { font-size: 34px !important; line-height: 1.1 !important; letter-spacing: 0 !important; }
+            .mypen-main h2, main h2 { font-size: 24px !important; }
+        }
 
-{% block title %} Manage {{ script.title }} - Mypen {% endblock %}
+    </style>
+</head>
+<body>
 
-{% block content %}
-<main class="manage-book-page">
-    <section class="dashboard-header">
-        <div class="dashboard-container">
-            <div class="header-with-back">
-                <a href="{% url 'dashboard' %}" class="btn-back"><i class="fa-solid fa-arrow-left"></i> Back to
-                    Dashboard</a>
-                <div style="display: flex; align-items: center; gap: 10px;">
-                    <h1>{{ script.title }}</h1>
-                    {% if script.status == 'PUBLISHED' %}
-                    <span class="status-badge published"
-                        style="background: #007bff; color: white; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600;">Published</span>
+<div class="mypen-layout">
+    <!-- Sidebar -->
+    <header class="mp-mob">
+        <details>
+            <summary>
+                <span style="font:600 28px Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif;color:#111">Mypen</span>
+                <span class="mp-btn">Menu</span>
+            </summary>
+            <nav>
+                <span class="nav-label">Explore</span>
+                <a href="{% url 'index' %}" class="nav-link">Home</a>
+                <a href="{% url 'discover' %}" class="nav-link">Discover</a>
+                <a href="{% url 'trending' %}" class="nav-link">Trending</a>
+                <a href="{% url 'poems' %}" class="nav-link">Poems</a>
+                <a href="{% url 'scripts' %}" class="nav-link">Scripts</a>
+                <a href="{% url 'books' %}" class="nav-link">Books</a>
+                <a href="{% url 'confessions' %}" class="nav-link">Confessions</a>
+                <a href="{% url 'movie_reviews' %}" class="nav-link">Reviews</a>
+                <a href="{% url 'search' %}" class="nav-link">Search</a>
+                <span class="nav-label">You</span>
+                <a href="{% url 'library' %}" class="nav-link">Library</a>
+                <a href="{% url 'write' %}" class="nav-link">Write</a>
+                <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+                <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
+                <span class="nav-label">Community</span>
+                <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+                <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
+                <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
+            </nav>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;padding-bottom:12px">
+                <a href="{% url 'write' %}" style="flex:1;text-align:center;background:#3B3BDB;color:#fff;padding:12px 16px;border-radius:12px;text-decoration:none;font-size:15px;font-weight:500">Start writing</a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'account_logout' %}" style="flex:1;text-align:center;color:#111;padding:10px 16px;border:1px solid #E2E2E2;border-radius:12px;text-decoration:none;font-size:14px">Sign out</a>
+                {% else %}
+                <a href="{% url 'account_login' %}" style="flex:1;text-align:center;color:#111;padding:10px 16px;border:1px solid #E2E2E2;border-radius:12px;text-decoration:none;font-size:14px">Sign in</a>
+                {% endif %}
+            </div>
+        </details>
+    </header>
+    <aside class="mypen-sidebar">
+        <a href="{% url 'index' %}" class="mypen-logo">Mypen</a>
+        
+        <nav class="nav-section">
+            <span class="nav-label">Explore</span>
+            <a href="{% url 'index' %}" class="nav-link">Home</a>
+            <a href="{% url 'discover' %}" class="nav-link">Discover</a>
+            <a href="{% url 'trending' %}" class="nav-link">Trending</a>
+            <a href="{% url 'poems' %}" class="nav-link">Poems</a>
+            <a href="{% url 'scripts' %}" class="nav-link">Scripts</a>
+            <a href="{% url 'books' %}" class="nav-link">Books</a>
+            <a href="{% url 'confessions' %}" class="nav-link">Confessions</a>
+            <a href="{% url 'movie_reviews' %}" class="nav-link">Reviews</a>
+            <a href="{% url 'search' %}" class="nav-link">Search</a>
+            
+            <span class="nav-label">You</span>
+            <a href="{% url 'library' %}" class="nav-link">Library</a>
+            <a href="{% url 'write' %}" class="nav-link">Write</a>
+            <a href="{% url 'dashboard' %}" class="nav-link active">Dashboard</a>
+            <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'edit_profile' %}" class="nav-link">Settings</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="nav-link">Settings</a>
+            {% endif %}
+            
+            <span class="nav-label">Community</span>
+            <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+            <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
+            <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
+            {% if user.is_authenticated %}
+            <a href="{% url 'profile_view' user.username %}" class="nav-link">Author profile</a>
+            {% else %}
+            <a href="{% url 'account_login' %}" class="nav-link">Author profile</a>
+            {% endif %}
+        </nav>
+        
+        <a href="{% url 'write' %}" class="btn-start-writing">Start writing</a>
+        
+        {% if user.is_authenticated %}
+        <a href="{% url 'account_logout' %}" class="btn-auth">Sign out</a>
+        {% else %}
+        <a href="{% url 'account_login' %}" class="btn-auth">Sign in</a>
+        {% endif %}
+        
+        <div class="sidebar-footer">
+            <a href="{% url 'about' %}">About</a><br>
+            <a href="{% url 'privacy' %}">Privacy &amp; terms</a><br>
+            <a href="{% url 'contact' %}">Contact</a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="mypen-main">
+        <a href="{% url 'dashboard' %}" class="btn-back">&larr; Back to Dashboard</a>
+        
+        <div class="page-header">
+            <div>
+                <h1 class="page-title">
+                    {{ script.title }}
+                    {% if script.script_format == 'EPISODIC' %}
+                    <span class="status-pill" style="background:#F1F0FB;color:#3B3BDB;">Series</span>
                     {% else %}
-                    <span class="status-badge draft"
-                        style="background: #6c757d; color: white; padding: 4px 10px; border-radius: 12px; font-size: 12px; font-weight: 600;">Draft</span>
+                    <span class="status-pill" style="background:#F1F0FB;color:#3B3BDB;">Feature Film</span>
+                    {% endif %}
+                    {% if script.status == 'PUBLISHED' %}
+                    <span class="status-pill published">Published</span>
+                    {% else %}
+                    <span class="status-pill draft">Draft</span>
+                    {% endif %}
+                </h1>
+                {% if script.script_format == 'EPISODIC' %}
+                <p class="page-sub">Manage episodes and track progress for this screenplay series.</p>
+                {% else %}
+                <p class="page-sub">Screenplay overview &bull; {{ script.page_count|default:"0" }} pages &bull; {{ script.genre|default:"Feature Film" }}</p>
+                {% endif %}
+            </div>
+            
+            {% if script.script_format == 'EPISODIC' %}
+            <button type="button" onclick="addEpisode({{ script.id }})" class="btn-primary-action">+ Add New Episode</button>
+            {% else %}
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                <a href="{% url 'read_script' script.id %}" class="action-pill action-pill-preview" style="padding:12px 18px;font-size:14px;border-radius:12px;text-decoration:none;">Preview Screenplay</a>
+                <a href="{% url 'write_script' script.id %}" class="btn-primary-action">Edit Screenplay &rarr;</a>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if script.script_format == 'EPISODIC' %}
+        <div class="episodes-container">
+            {% for episode in episodes %}
+            <div class="episode-row" id="episode-row-{{ episode.id }}">
+                <div class="episode-info">
+                    <span class="episode-num">{{ forloop.counter }}</span>
+                    <div class="episode-title-box">
+                        <a href="{% url 'write_episode' episode.id %}" class="episode-title">{{ episode.title }}</a>
+                        <div class="episode-meta">
+                            <span>Saved {{ episode.last_saved|timesince }} ago</span>
+                            <span class="status-pill {% if episode.status == 'PUBLISHED' %}published{% else %}draft{% endif %}" style="font-size:11px;padding:2px 8px;">{{ episode.status }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="episode-actions">
+                    <a href="{% url 'write_episode' episode.id %}" class="action-pill action-pill-edit">Edit episode</a>
+                    <a href="{% url 'read_episode' episode.id %}" class="action-pill action-pill-preview">Preview</a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-episodes">
+                <p style="font: 600 20px 'Newsreader', serif; color: #111; margin: 0 0 8px;">No episodes yet</p>
+                <p style="margin: 0 0 20px; font-size: 14px; color: #666;">Start writing Episode 1 to bring your screenplay to life.</p>
+                <button type="button" onclick="addEpisode({{ script.id }})" class="btn-primary-action">+ Create Episode 1</button>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <!-- Feature Film Management Card -->
+        <div style="display: flex; flex-direction: column; gap: 24px; margin-top: 24px;">
+            <div style="border: 1px solid #ECECEC; border-radius: 16px; padding: 32px; background: #fff;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; flex-wrap: wrap;">
+                    <div style="flex: 1 1 360px;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+                            <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #3B3BDB; background: #F1F0FB; padding: 4px 10px; border-radius: 6px;">Feature Film</span>
+                            {% if script.genre %}
+                            <span style="font-size: 12px; font-weight: 500; color: #666; background: #FAFAFC; border: 1px solid #ECECEC; padding: 4px 10px; border-radius: 6px;">{{ script.genre }}</span>
+                            {% endif %}
+                        </div>
+                        <h2 style="font: 600 24px 'Newsreader', serif; margin: 0 0 10px; color: #111;">Screenplay Overview</h2>
+                        <p style="color: #555; font-size: 15px; line-height: 1.6; margin: 0 0 20px;">
+                            {{ script.description|default:"No logline or synopsis provided yet." }}
+                        </p>
+                        
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 16px; padding: 20px; background: #F8F8FC; border-radius: 12px; margin-bottom: 24px;">
+                            <div>
+                                <div style="font-size: 12px; color: #777; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px;">Pages</div>
+                                <div style="font: 600 22px 'Newsreader', serif; color: #111;">{{ script.page_count|default:"0" }}</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 12px; color: #777; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px;">Reads</div>
+                                <div style="font: 600 22px 'Newsreader', serif; color: #111;">{{ script.views }}</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 12px; color: #777; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px;">Likes</div>
+                                <div style="font: 600 22px 'Newsreader', serif; color: #111;">{{ script.likes.count }}</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 12px; color: #777; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px;">Bookmarks</div>
+                                <div style="font: 600 22px 'Newsreader', serif; color: #111;">{{ script.bookmarks.count }}</div>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                            <a href="{% url 'write_script' script.id %}" class="btn-primary-action" style="padding: 12px 24px;">
+                                Edit Screenplay Content &rarr;
+                            </a>
+                            <a href="{% url 'read_script' script.id %}" class="action-pill action-pill-preview" style="padding: 12px 20px; font-size: 14px; border-radius: 12px; display: inline-flex; align-items: center; gap: 8px; text-decoration: none;">
+                                Reader View
+                            </a>
+                            {% if script.script_file %}
+                            <a href="{{ script.script_file.url }}" target="_blank" class="action-pill action-pill-preview" style="padding: 12px 20px; font-size: 14px; border-radius: 12px; display: inline-flex; align-items: center; gap: 8px; text-decoration: none;">
+                                View PDF Document
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if script.cover_image %}
+                    <div style="flex: 0 0 160px; width: 160px; height: 230px; border-radius: 12px; overflow: hidden; border: 1px solid #ECECEC;">
+                        <img src="{{ script.cover_image.url }}" alt="{{ script.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
                     {% endif %}
                 </div>
             </div>
-            <p class="subtitle">Manage episodes and track progress for this series.</p>
-        </div>
-    </section>
 
-    <section class="chapters-section">
-        <div class="dashboard-container">
-            <div class="section-header">
-                <h2>Episodes</h2>
-                <a href="#" class="btn-primary" onclick="addEpisode({{ script.id }})"><i class="fa-solid fa-plus"></i>
-                    Add New
-                    Episode</a>
-            </div>
+            <!-- Screenplay Settings Form -->
+            <div style="border: 1px solid #ECECEC; border-radius: 16px; padding: 32px; background: #fff;">
+                <h3 style="font: 600 20px 'Newsreader', serif; margin: 0 0 6px; color: #111;">Screenplay Settings</h3>
+                <p style="color: #666; font-size: 14px; margin: 0 0 20px;">Manage metadata, genre, and format for this movie script.</p>
+                
+                <form id="featureScriptSettingsForm" onsubmit="event.preventDefault(); saveFeatureScriptSettings();" style="display: flex; flex-direction: column; gap: 16px;">
+                    {% csrf_token %}
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+                        <div>
+                            <label style="display: block; font-size: 13px; font-weight: 500; color: #333; margin-bottom: 6px;">Title</label>
+                            <input type="text" id="scriptTitleInput" value="{{ script.title }}" style="width: 100%; padding: 11px 14px; border: 1px solid #D4D4D4; border-radius: 10px; font-size: 14px; box-sizing: border-box;">
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 13px; font-weight: 500; color: #333; margin-bottom: 6px;">Format</label>
+                            <select id="scriptFormatInput" style="width: 100%; padding: 11px 14px; border: 1px solid #D4D4D4; border-radius: 10px; font-size: 14px; box-sizing: border-box; background: #fff;">
+                                <option value="FEATURE_FILM" {% if script.script_format == 'FEATURE_FILM' %}selected{% endif %}>Feature Film</option>
+                                <option value="EPISODIC" {% if script.script_format == 'EPISODIC' %}selected{% endif %}>Series (Episodic)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 13px; font-weight: 500; color: #333; margin-bottom: 6px;">Genre</label>
+                            <input type="text" id="scriptGenreInput" value="{{ script.genre|default:'' }}" placeholder="e.g. Epic Drama, Sci-Fi" style="width: 100%; padding: 11px 14px; border: 1px solid #D4D4D4; border-radius: 10px; font-size: 14px; box-sizing: border-box;">
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 13px; font-weight: 500; color: #333; margin-bottom: 6px;">Page Count</label>
+                            <input type="number" id="scriptPageCountInput" value="{{ script.page_count|default:0 }}" min="0" style="width: 100%; padding: 11px 14px; border: 1px solid #D4D4D4; border-radius: 10px; font-size: 14px; box-sizing: border-box;">
+                        </div>
+                    </div>
 
-            <div class="stories-list">
-                {% for episode in episodes %}
-                <div class="dashboard-story-card" id="episode-card-{{ episode.id }}">
-                    <div class="chapter-order">{{ forloop.counter }}</div>
-                    <div class="story-details">
-                        <h3>{{ episode.title }}</h3>
-                        <p class="story-meta">
-                            <span><i class="fa-solid fa-clock"></i> Last saved {{ episode.last_saved|timesince }}
-                                ago</span>
-                            <span class="status-badge {{ episode.status|lower }}">{{ episode.status }}</span>
-                        </p>
+                    <div>
+                        <label style="display: block; font-size: 13px; font-weight: 500; color: #333; margin-bottom: 6px;">Logline / Synopsis</label>
+                        <textarea id="scriptDescInput" rows="3" placeholder="A brief premise or summary of this screenplay" style="width: 100%; padding: 11px 14px; border: 1px solid #D4D4D4; border-radius: 10px; font-size: 14px; font-family: Inter, sans-serif; resize: vertical; box-sizing: border-box;">{{ script.description|default:'' }}</textarea>
                     </div>
-                    <div class="story-actions">
-                        <a href="{% url 'write_episode' episode.id %}" class="btn-icon" title="Edit Episode"><i
-                                class="fa-solid fa-pen-to-square"></i></a>
-                        <a href="{% url 'read_episode' episode.id %}" class="btn-icon" title="Preview"><i
-                                class="fa-solid fa-eye"></i></a>
+
+                    <div style="display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 8px;">
+                        <span id="saveStatusMsg" style="font-size: 14px; color: #0E6245; display: none;">Saved successfully!</span>
+                        <button type="submit" id="saveSettingsBtn" class="btn-primary-action" style="padding: 10px 22px; font-size: 14px;">Save Settings</button>
                     </div>
-                </div>
-                {% empty %}
-                <div class="empty-state">
-                    <i class="fa-solid fa-file-signature"></i>
-                    <p>This script has no episodes yet. Let's start writing!</p>
-                    <a href="#" onclick="addEpisode({{ script.id }})" class="btn-primary">Create Your First Episode</a>
-                </div>
-                {% endfor %}
+                </form>
             </div>
         </div>
-    </section>
-</main>
+        {% endif %}
+    </main>
+</div>
 
 <script>
     function addEpisode(scriptId) {
@@ -77,9 +575,57 @@
                 if (data.status === 'success') {
                     window.location.reload();
                 } else {
-                    alert('Error creating episode: ' + data.message);
+                    alert('Error creating episode: ' + (data.message || 'Unknown error'));
                 }
-            });
+            })
+            .catch(() => alert('Network error creating episode.'));
+    }
+
+    function saveFeatureScriptSettings() {
+        const btn = document.getElementById('saveSettingsBtn');
+        const msg = document.getElementById('saveStatusMsg');
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+
+        const payload = {
+            title: document.getElementById('scriptTitleInput').value.trim(),
+            genre: document.getElementById('scriptGenreInput').value.trim(),
+            page_count: parseInt(document.getElementById('scriptPageCountInput').value) || 0,
+            description: document.getElementById('scriptDescInput').value.trim(),
+            script_format: document.getElementById('scriptFormatInput').value
+        };
+
+        fetch('/ajax/save-script/{{ script.id }}/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify(payload)
+        }).then(res => res.json())
+          .then(data => {
+              btn.disabled = false;
+              btn.textContent = 'Save Settings';
+              if (data.status === 'success') {
+                  if (msg) {
+                      msg.style.display = 'inline';
+                      setTimeout(() => { msg.style.display = 'none'; }, 2500);
+                  }
+                  // If format changed, reload page
+                  if (payload.script_format !== '{{ script.script_format }}') {
+                      window.location.reload();
+                  }
+              } else {
+                  alert('Error: ' + (data.message || 'Failed to save settings'));
+              }
+          })
+          .catch(() => {
+              btn.disabled = false;
+              btn.textContent = 'Save Settings';
+              alert('Network error saving settings.');
+          });
     }
 </script>
-{% endblock %}
+
+</body>
+</html>

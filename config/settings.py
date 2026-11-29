@@ -14,11 +14,12 @@ load_dotenv(BASE_DIR / '.env')
 
 # SECURITY
 SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-fallback-key-change-in-production')
-DEBUG = False
+DEBUG = os.getenv('DEBUG', 'True').lower() in ('true', '1', 't')
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 ALLOWED_HOSTS = [
+    '*',
     'localhost',
     '127.0.0.1',
     '.vercel.app',
@@ -139,12 +140,8 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [
     os.path.join(BASE_DIR, 'static'),
 ]
-# Use hashed manifest storage only when the manifest exists (production / after collectstatic).
-# Plain storage keeps local dev working without running collectstatic first.
-# WHITENOISE_MANIFEST_STRICT = False ensures missing static assets never crash the production site.
-WHITENOISE_MANIFEST_STRICT = False
-_manifest_path = BASE_DIR / 'staticfiles' / 'staticfiles.json'
-_use_manifest_static = bool(os.getenv('VERCEL') or _manifest_path.exists())
+# Plain storage keeps local dev working without running collectstatic or using stale manifests.
+_use_manifest_static = bool(os.getenv('VERCEL'))
 STORAGES = {
     "staticfiles": {
         "BACKEND": (
@@ -227,6 +224,7 @@ ACCOUNT_SIGNUP_FIELDS = ['email*', 'username*', 'password1*', 'password2*']
 ACCOUNT_EMAIL_REQUIRED = True
 ACCOUNT_EMAIL_VERIFICATION = "none"  # Google already verifies emails
 ACCOUNT_CONFIRM_EMAIL_ON_GET = True
+ACCOUNT_LOGOUT_ON_GET = True
 ACCOUNT_LOGIN_ON_EMAIL_CONFIRMATION = True
 ACCOUNT_EMAIL_CONFIRMATION_ANONYMOUS_REDIRECT_URL = '/'
 ACCOUNT_EMAIL_CONFIRMATION_AUTHENTICATED_REDIRECT_URL = '/'

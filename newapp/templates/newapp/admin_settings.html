@@ -1,0 +1,115 @@
+{% extends 'newapp/admin_base.html' %}
+
+{% block title %}Mypen Admin Settings{% endblock %}
+
+{% block admin_content %}
+<h1 class="page-title">Settings</h1>
+<p class="page-sub">Rules for the whole platform</p>
+
+{% if saved %}
+<div style="max-width: 640px; padding: 16px 20px; border-radius: 12px; background: #DDF1E8; color: #1E5A3A; font-size: 15px; margin-bottom: 24px;">
+  Settings saved successfully.
+</div>
+{% endif %}
+
+<form method="POST" action="{% url 'admin_settings' %}" style="max-width: 640px; display: flex; flex-direction: column; gap: 32px;">
+  {% csrf_token %}
+
+  <!-- Money Section -->
+  <div style="display: flex; flex-direction: column; gap: 16px;">
+    <b style="font: 600 22px Newsreader, 'Noto Serif Ethiopic', 'Nyala', 'Abyssinica SIL', serif; color: #111;">Money</b>
+    
+    <label for="fee" style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #333; font-weight: 500;">
+      Platform fee (%)
+      <input id="fee" name="platform_fee" type="number" min="0" max="100" value="{{ settings.platform_fee|default:10 }}" style="padding: 12px 14px; border: 1px solid #D4D4D4; border-radius: 10px; font: 400 15px Inter, sans-serif; outline: none;">
+    </label>
+
+    <label for="mw" style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #333; font-weight: 500;">
+      Minimum withdrawal (birr)
+      <input id="mw" name="min_withdrawal" type="number" min="10" value="{{ settings.min_withdrawal|default:100 }}" style="padding: 12px 14px; border: 1px solid #D4D4D4; border-radius: 10px; font: 400 15px Inter, sans-serif; outline: none;">
+    </label>
+  </div>
+
+  <!-- Genres Section -->
+  <div style="display: flex; flex-direction: column; gap: 16px;">
+    <b style="font: 600 22px Newsreader, 'Noto Serif Ethiopic', 'Nyala', 'Abyssinica SIL', serif; color: #111;">Genres</b>
+    
+    <div id="genrePills" style="display: flex; flex-wrap: wrap; gap: 8px;">
+      {% for g in genres %}
+      <span class="genre-pill" style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 1px solid #D4D4D4; border-radius: 999px; font-size: 14px; background: #fff;">
+        <span>{{ g }}</span>
+        <button type="button" onclick="removeGenre(this)" style="background: none; border: none; cursor: pointer; color: #888; font-size: 16px; line-height: 1; padding: 0;">×</button>
+        <input type="hidden" name="genres[]" value="{{ g }}">
+      </span>
+      {% endfor %}
+    </div>
+
+    <div style="display: flex; gap: 8px;">
+      <input id="ng" type="text" placeholder="Add a new genre" style="flex: 1; padding: 12px 14px; border: 1px solid #D4D4D4; border-radius: 10px; font: 400 15px Inter, sans-serif; outline: none;">
+      <button type="button" onclick="addGenre()" class="btn-action">Add</button>
+    </div>
+  </div>
+
+  <!-- Moderation Section -->
+  <div style="display: flex; flex-direction: column; gap: 16px;">
+    <b style="font: 600 22px Newsreader, 'Noto Serif Ethiopic', 'Nyala', 'Abyssinica SIL', serif; color: #111;">Moderation</b>
+    
+    <label for="bw" style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #333; font-weight: 500;">
+      Blocked words
+      <textarea id="bw" name="blocked_words" placeholder="One word per line" style="min-height: 100px; padding: 12px 14px; border: 1px solid #D4D4D4; border-radius: 10px; font: 400 15px Inter, sans-serif; outline: none; resize: vertical;">{{ settings.blocked_words|default:'' }}</textarea>
+    </label>
+
+    <label style="display: flex; gap: 10px; align-items: center; font-size: 15px; cursor: pointer; user-select: none;">
+      <input type="checkbox" name="auto_hide" {% if settings.auto_hide or settings.auto_hide is None %}checked{% endif %} style="width: 18px; height: 18px; accent-color: #3B3BDB;">
+      <span>Hide a comment automatically after 3 reports</span>
+    </label>
+  </div>
+
+  <!-- Team Roles Section -->
+  <div style="display: flex; flex-direction: column; gap: 16px;">
+    <b style="font: 600 22px Newsreader, 'Noto Serif Ethiopic', 'Nyala', 'Abyssinica SIL', serif; color: #111;">Team</b>
+    
+    {% for member in team_members %}
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 14px 0; border-bottom: 1px solid #ECECEC;">
+      <span style="flex: 1; min-width: 180px;">
+        <b style="font-size: 15px; color: #111;">{{ member.name }}</b><br>
+        <span style="font-size: 13px; color: #666;">{{ member.email }}</span>
+      </span>
+      <select name="role_{{ member.id }}" style="padding: 10px 14px; border: 1px solid #D4D4D4; border-radius: 10px; font: 400 14px Inter, sans-serif; background: #fff; outline: none;">
+        <option value="Admin" {% if member.role == 'Admin' %}selected{% endif %}>Admin</option>
+        <option value="Moderator" {% if member.role == 'Moderator' %}selected{% endif %}>Moderator</option>
+        <option value="Editor" {% if member.role == 'Editor' %}selected{% endif %}>Editor</option>
+      </select>
+    </div>
+    {% endfor %}
+  </div>
+
+  <button type="submit" class="btn-action btn-primary" style="align-self: flex-start; padding: 12px 26px;">
+    Save settings
+  </button>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function removeGenre(btn) {
+    const pill = btn.closest('.genre-pill');
+    if (pill) pill.remove();
+  }
+
+  function addGenre() {
+    const input = document.getElementById('ng');
+    const val = input.value.trim();
+    if (!val) return;
+
+    const container = document.getElementById('genrePills');
+    const pill = document.createElement('span');
+    pill.className = 'genre-pill';
+    pill.style.cssText = 'display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 1px solid #D4D4D4; border-radius: 999px; font-size: 14px; background: #fff;';
+    pill.innerHTML = `<span>${val}</span><button type="button" onclick="removeGenre(this)" style="background: none; border: none; cursor: pointer; color: #888; font-size: 16px; line-height: 1; padding: 0;">×</button><input type="hidden" name="genres[]" value="${val}">`;
+    container.appendChild(pill);
+
+    input.value = '';
+  }
+</script>
+{% endblock %}

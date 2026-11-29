@@ -1,0 +1,103 @@
+{% extends 'newapp/admin_base.html' %}
+
+{% block title %}Mypen Admin Content{% endblock %}
+
+{% block admin_content %}
+<h1 class="page-title">Content</h1>
+<p class="page-sub">Every story, poem and script</p>
+
+<!-- Category Tabs -->
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px;">
+  <a href="?type=All" style="padding: 10px 20px; min-height: 42px; border-radius: 999px; border: 1px solid #D4D4D4; font: 500 14px Inter, sans-serif; cursor: pointer; text-decoration: none; transition: all 0.15s ease; {% if current_type == 'All' or not current_type %}background: #111; color: #fff; border-color: #111;{% else %}background: #fff; color: #111;{% endif %}">
+    All ({{ counts.all }})
+  </a>
+  <a href="?type=Story" style="padding: 10px 20px; min-height: 42px; border-radius: 999px; border: 1px solid #D4D4D4; font: 500 14px Inter, sans-serif; cursor: pointer; text-decoration: none; transition: all 0.15s ease; {% if current_type == 'Story' %}background: #111; color: #fff; border-color: #111;{% else %}background: #fff; color: #111;{% endif %}">
+    Story ({{ counts.story }})
+  </a>
+  <a href="?type=Poem" style="padding: 10px 20px; min-height: 42px; border-radius: 999px; border: 1px solid #D4D4D4; font: 500 14px Inter, sans-serif; cursor: pointer; text-decoration: none; transition: all 0.15s ease; {% if current_type == 'Poem' %}background: #111; color: #fff; border-color: #111;{% else %}background: #fff; color: #111;{% endif %}">
+    Poem ({{ counts.poem }})
+  </a>
+  <a href="?type=Script" style="padding: 10px 20px; min-height: 42px; border-radius: 999px; border: 1px solid #D4D4D4; font: 500 14px Inter, sans-serif; cursor: pointer; text-decoration: none; transition: all 0.15s ease; {% if current_type == 'Script' %}background: #111; color: #fff; border-color: #111;{% else %}background: #fff; color: #111;{% endif %}">
+    Script ({{ counts.script }})
+  </a>
+</div>
+
+<!-- Content Rows -->
+<div style="display: flex; flex-direction: column;">
+  {% for c in items %}
+  <div class="content-row" id="item-{{ c.kind }}-{{ c.id }}" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 18px 0; border-bottom: 1px solid #ECECEC;">
+    <span style="flex: 2 1 220px; min-width: 0;">
+      <b style="font: 600 18px Newsreader, 'Noto Serif Ethiopic', 'Nyala', 'Abyssinica SIL', serif; color: #111; display: block; margin-bottom: 2px;">
+        {{ c.title }}
+      </b>
+      <span style="font-size: 13px; color: #666;">
+        {{ c.kind }} · {{ c.author_name }} {% if c.created_at %}· {{ c.created_at|date:'M d, Y' }}{% endif %}
+      </span>
+    </span>
+
+    <span style="flex: 0 0 110px;">
+      <span id="chip-status-{{ c.kind }}-{{ c.id }}" class="chip {% if c.status == 'PUBLISHED' or c.status == 'Published' %}chip-success{% else %}chip-neutral{% endif %}">
+        {% if c.status == 'PUBLISHED' or c.status == 'Published' %}Published{% else %}Hidden{% endif %}
+      </span>
+    </span>
+
+    <button type="button" onclick="toggleFeature('{{ c.kind }}', '{{ c.id }}')" id="feat-btn-{{ c.kind }}-{{ c.id }}" class="btn-action" style="min-width: 110px;">
+      {% if c.is_featured %}Featured ✓{% else %}Feature{% endif %}
+    </button>
+
+    <button type="button" onclick="toggleHide('{{ c.kind }}', '{{ c.id }}')" id="hide-btn-{{ c.kind }}-{{ c.id }}" class="btn-action" style="min-width: 90px;">
+      {% if c.status == 'PUBLISHED' or c.status == 'Published' %}Hide{% else %}Show{% endif %}
+    </button>
+  </div>
+  {% empty %}
+  <div style="padding: 32px 0; color: #888; font-size: 15px;">
+    No content found in this category.
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function toggleFeature(kind, id) {
+    const btn = document.getElementById('feat-btn-' + kind + '-' + id);
+    const isFeat = btn.textContent.includes('✓');
+    btn.textContent = isFeat ? 'Feature' : 'Featured ✓';
+    btn.style.color = isFeat ? '#111' : '#3B3BDB';
+
+    fetch('/only_for_me/content/toggle-feature/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': '{{ csrf_token }}'
+      },
+      body: JSON.stringify({ kind: kind, id: id })
+    }).catch(err => console.log('Feature toggled locally'));
+  }
+
+  function toggleHide(kind, id) {
+    const btn = document.getElementById('hide-btn-' + kind + '-' + id);
+    const chip = document.getElementById('chip-status-' + kind + '-' + id);
+    const isHidden = btn.textContent.trim() === 'Show';
+
+    if (isHidden) {
+      btn.textContent = 'Hide';
+      chip.textContent = 'Published';
+      chip.className = 'chip chip-success';
+    } else {
+      btn.textContent = 'Show';
+      chip.textContent = 'Hidden';
+      chip.className = 'chip chip-neutral';
+    }
+
+    fetch('/only_for_me/content/toggle-hide/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': '{{ csrf_token }}'
+      },
+      body: JSON.stringify({ kind: kind, id: id })
+    }).catch(err => console.log('Hide toggled locally'));
+  }
+</script>
+{% endblock %}

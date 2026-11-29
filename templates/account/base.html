@@ -1,4 +1,5 @@
 {% extends "newapp/_base.html" %}
+{% load i18n %}
 
 {% block content %}
 <div class="account_body_wrapper">
@@ -11,14 +12,10 @@
             {% if user.is_authenticated %}
             <div class="account-nav">
                 <ul>
-                    <li><a href="{% url 'account_email' %}"><i class="fa-solid fa-envelope"></i> {% trans "Change Email"
-                            %}</a></li>
-                    <li><a href="{% url 'account_change_password' %}"><i class="fa-solid fa-lock"></i> {% trans "Change
-                            Password" %}</a></li>
-                    <li><a href="{% url 'socialaccount_connections' %}"><i class="fa-solid fa-link"></i> {% trans
-                            "Account Connections" %}</a></li>
-                    <li><a href="{% url 'account_logout' %}"><i class="fa-solid fa-right-from-bracket"></i> {% trans
-                            "Sign Out" %}</a></li>
+                    <li><a href="{% url 'account_email' %}"><i class="fa-solid fa-envelope"></i> {% trans "Change Email" %}</a></li>
+                    <li><a href="{% url 'account_change_password' %}"><i class="fa-solid fa-lock"></i> {% trans "Change Password" %}</a></li>
+                    <li><a href="{% url 'socialaccount_connections' %}"><i class="fa-solid fa-link"></i> {% trans "Account Connections" %}</a></li>
+                    <li><a href="{% url 'account_logout' %}"><i class="fa-solid fa-right-from-bracket"></i> {% trans "Sign Out" %}</a></li>
                 </ul>
             </div>
             {% endif %}

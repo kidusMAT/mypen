@@ -1,0 +1,661 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mypen Commissions - Paid Writing Jobs</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #fff;
+            color: #111;
+            -webkit-font-smoothing: antialiased;
+        }
+        a {
+            color: inherit;
+        }
+        .mypen-layout {
+            display: flex;
+            flex-wrap: wrap;
+            width: 100%;
+            min-height: 100vh;
+            background: #fff;
+        }
+        .mypen-sidebar {
+            flex: 0 0 240px;
+            width: 240px;
+            padding: 32px 20px;
+            border-right: 1px solid #ECECEC;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: #fff;
+        }
+        .mypen-logo {
+            font: 600 30px 'Newsreader', serif;
+            color: #111;
+            text-decoration: none;
+            padding-left: 14px;
+            display: block;
+        }
+        .nav-section {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .nav-label {
+            padding: 14px 14px 4px;
+            font-size: 12px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #6B6B6B;
+            font-weight: 600;
+        }
+        .nav-link {
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            text-decoration: none;
+            color: #555;
+            background: transparent;
+            font-weight: 400;
+            transition: all 0.15s ease;
+            display: block;
+        }
+        .nav-link:hover {
+            color: #111;
+            background: #F8F8FC;
+        }
+        .nav-link.active {
+            color: #111;
+            background: #F1F0FB;
+            font-weight: 600;
+        }
+        .btn-start-writing {
+            text-align: center;
+            background: #3B3BDB;
+            color: #fff !important;
+            padding: 13px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            display: block;
+            transition: background 0.15s ease;
+        }
+        .btn-start-writing:hover {
+            background: #2E2EC2;
+        }
+        .btn-auth {
+            text-align: center;
+            color: #111;
+            padding: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            border: 1px solid #E2E2E2;
+            border-radius: 12px;
+            display: block;
+            transition: background 0.15s ease;
+        }
+        .sidebar-footer {
+            font-size: 13px;
+            line-height: 2;
+            padding-left: 14px;
+        }
+        .sidebar-footer a {
+            color: #555;
+            text-decoration: none;
+        }
+        .mp-mob {
+            display: none;
+            flex: 1 1 100%;
+            padding: 10px 16px;
+            border-bottom: 1px solid #ECECEC;
+            background: #fff;
+        }
+        .mp-mob summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            list-style: none;
+            cursor: pointer;
+            min-height: 44px;
+        }
+        .mp-mob summary::-webkit-details-marker {
+            display: none;
+        }
+        .mp-mob .mp-btn {
+            padding: 8px 16px;
+            border: 1px solid #D4D4D4;
+            border-radius: 10px;
+            font: 600 14px Inter, sans-serif;
+            color: #111;
+        }
+        .mypen-main {
+            flex: 999 1 560px;
+            min-width: 0;
+            padding: 48px 56px;
+            background: #fff;
+        }
+        .page-header {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .page-title {
+            flex: 1 1 240px;
+            margin: 0;
+            font: 600 44px 'Newsreader', serif;
+            color: #111;
+        }
+        .btn-post-job {
+            display: inline-block;
+            background: #3B3BDB;
+            color: #fff !important;
+            padding: 13px 24px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            border: 0;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+        .btn-post-job:hover {
+            background: #2E2EC2;
+        }
+        .page-sub {
+            margin: 0 0 24px;
+            color: #555;
+            font-size: 16px;
+        }
+        .filter-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+        .filter-pill {
+            padding: 9px 18px;
+            border-radius: 999px;
+            font-size: 14px;
+            text-decoration: none;
+            border: 1px solid #DADADA;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .filter-pill.active {
+            background: #111;
+            color: #fff;
+            border-color: #111;
+        }
+        .job-card {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px 24px;
+            padding: 24px 0;
+            border-bottom: 1px solid #ECECEC;
+        }
+        .job-main-info {
+            flex: 2 1 260px;
+        }
+        .job-title {
+            font: 600 22px 'Newsreader', serif;
+            color: #111;
+            display: block;
+            margin-bottom: 4px;
+        }
+        .job-meta {
+            font-size: 14px;
+            color: #555;
+        }
+        .format-badge {
+            flex: 0 0 90px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: #F1F0FB;
+            color: #3B3BDB;
+            font-size: 13px;
+            font-weight: 500;
+            text-align: center;
+        }
+        .budget-amount {
+            flex: 0 0 120px;
+            font-size: 16px;
+            color: #111;
+        }
+        .btn-apply {
+            padding: 12px 22px;
+            border-radius: 10px;
+            background: #111;
+            color: #fff;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            border: 0;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+        .btn-apply:hover {
+            background: #3B3BDB;
+        }
+        .promo-banner {
+            margin-top: 36px;
+            padding: 28px 32px;
+            border-radius: 16px;
+            background: #FFE7D6;
+        }
+        .promo-title {
+            font: 600 22px 'Newsreader', serif;
+            color: #111;
+            display: block;
+            margin-bottom: 6px;
+        }
+        .promo-desc {
+            margin: 0;
+            color: #444;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            backdrop-filter: blur(2px);
+        }
+        .modal-overlay.active {
+            display: flex;
+        }
+        .modal-box {
+            background: #fff;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 100%;
+            padding: 32px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+        }
+        .modal-title {
+            font: 600 28px 'Newsreader', serif;
+            margin: 0 0 6px;
+            color: #111;
+        }
+        .modal-sub {
+            color: #666;
+            font-size: 14px;
+            margin: 0 0 20px;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #D8D8E0;
+            border-radius: 10px;
+            font-size: 15px;
+            font-family: inherit;
+            color: #111;
+            outline: none;
+        }
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            border-color: #3B3BDB;
+        }
+        .form-textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+        .btn-cancel {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #E2E2E2;
+            border-radius: 10px;
+            background: transparent;
+            color: #444;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        .btn-confirm {
+            flex: 1;
+            padding: 12px;
+            border: 0;
+            border-radius: 10px;
+            background: #3B3BDB;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        /* Toast */
+        .toast-msg {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #111;
+            color: #fff;
+            padding: 14px 22px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            box-shadow: 0 10px 24px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 1100;
+        }
+
+        @media (max-width: 900px) {
+            .mypen-sidebar {
+                display: none;
+            }
+            .mp-mob {
+                display: block;
+            }
+            .mypen-main {
+                padding: 28px 20px;
+            }
+            .page-title {
+                font-size: 34px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="mypen-layout">
+    <!-- Mobile Header -->
+    <header class="mp-mob">
+        <details>
+            <summary>
+                <span style="font:600 28px 'Newsreader',serif;color:#111">Mypen</span>
+                <span class="mp-btn">Menu</span>
+            </summary>
+            <nav class="nav-section" style="padding-top:12px;">
+                <span class="nav-label">Explore</span>
+                <a href="{% url 'index' %}" class="nav-link">Home</a>
+                <a href="{% url 'discover' %}" class="nav-link">Discover</a>
+                <a href="{% url 'trending' %}" class="nav-link">Trending</a>
+                <a href="{% url 'poems' %}" class="nav-link">Poems</a>
+                <a href="{% url 'scripts' %}" class="nav-link">Scripts</a>
+                <a href="{% url 'books' %}" class="nav-link">Books</a>
+                <a href="{% url 'confessions' %}" class="nav-link">Confessions</a>
+                <a href="{% url 'movie_reviews' %}" class="nav-link">Reviews</a>
+                <a href="{% url 'search' %}" class="nav-link">Search</a>
+                
+                <span class="nav-label">You</span>
+                <a href="{% url 'library' %}" class="nav-link">Library</a>
+                <a href="{% url 'write' %}" class="nav-link">Write</a>
+                <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+                <a href="{% url 'earnings' %}" class="nav-link">Earnings</a>
+                <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
+                
+                <span class="nav-label">Community</span>
+                <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+                <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
+                <a href="{% url 'commissions' %}" class="nav-link active">Commissions</a>
+                <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
+            </nav>
+        </details>
+    </header>
+
+    <!-- Desktop Sidebar -->
+    <aside class="mypen-sidebar">
+        <a href="{% url 'index' %}" class="mypen-logo">Mypen</a>
+        
+        <nav class="nav-section">
+            <span class="nav-label">Explore</span>
+            <a href="{% url 'index' %}" class="nav-link">Home</a>
+            <a href="{% url 'discover' %}" class="nav-link">Discover</a>
+            <a href="{% url 'trending' %}" class="nav-link">Trending</a>
+            <a href="{% url 'poems' %}" class="nav-link">Poems</a>
+            <a href="{% url 'scripts' %}" class="nav-link">Scripts</a>
+            <a href="{% url 'books' %}" class="nav-link">Books</a>
+            <a href="{% url 'confessions' %}" class="nav-link">Confessions</a>
+            <a href="{% url 'movie_reviews' %}" class="nav-link">Reviews</a>
+            <a href="{% url 'search' %}" class="nav-link">Search</a>
+            
+            <span class="nav-label">You</span>
+            <a href="{% url 'library' %}" class="nav-link">Library</a>
+            <a href="{% url 'write' %}" class="nav-link">Write</a>
+            <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+            <a href="{% url 'earnings' %}" class="nav-link">Earnings</a>
+            <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
+            
+            <span class="nav-label">Community</span>
+            <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+            <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
+            <a href="{% url 'commissions' %}" class="nav-link active">Commissions</a>
+            <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
+        </nav>
+        
+        <a href="{% url 'write' %}" class="btn-start-writing">Start writing</a>
+        
+        <div class="sidebar-footer">
+            <a href="{% url 'about' %}">About</a><br>
+            <a href="{% url 'privacy' %}">Privacy &amp; terms</a><br>
+            <a href="{% url 'contact' %}">Contact</a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="mypen-main">
+        <div class="page-header">
+            <h1 class="page-title">Commissions</h1>
+            <button class="btn-post-job" id="openPostJobModal">Post a job</button>
+        </div>
+        <p class="page-sub">Paid writing jobs from readers, brands and clubs.</p>
+
+        <!-- Category Filters -->
+        <div class="filter-row">
+            <button class="filter-pill active" onclick="filterJobs('all')">All</button>
+            <button class="filter-pill" onclick="filterJobs('story')">Stories</button>
+            <button class="filter-pill" onclick="filterJobs('script')">Scripts</button>
+            <button class="filter-pill" onclick="filterJobs('poem')">Poems</button>
+            <button class="filter-pill" onclick="filterJobs('translation')">Translation</button>
+        </div>
+
+        <!-- Job Listings -->
+        <div id="jobListings">
+            <!-- Job 1 -->
+            <div class="job-card" data-category="script">
+                <div class="job-main-info">
+                    <b class="job-title">Historical Short Film Screenplay</b>
+                    <span class="job-meta">A 15-minute dialogue-driven drama set in 1970s Addis Ababa · Deadline Dec 15</span>
+                </div>
+                <span class="format-badge">Script</span>
+                <b class="budget-amount">3,500 birr</b>
+                <button class="btn-apply" onclick="openApplyModal('Historical Short Film Screenplay')">Apply</button>
+            </div>
+
+            <!-- Job 2 -->
+            <div class="job-card" data-category="story">
+                <div class="job-main-info">
+                    <b class="job-title">Sci-Fi Anthology Chapter</b>
+                    <span class="job-meta">Futuristic mystery narrative exploring memory-sharing technology · Deadline Nov 30</span>
+                </div>
+                <span class="format-badge">Story</span>
+                <b class="budget-amount">2,800 birr</b>
+                <button class="btn-apply" onclick="openApplyModal('Sci-Fi Anthology Chapter')">Apply</button>
+            </div>
+
+            <!-- Job 3 -->
+            <div class="job-card" data-category="poem">
+                <div class="job-main-info">
+                    <b class="job-title">Ceremonial Ode for Cultural Festival</b>
+                    <span class="job-meta">Rhymed ceremonial poem celebrating Ethiopian coffee heritage · Deadline Dec 5</span>
+                </div>
+                <span class="format-badge">Poem</span>
+                <b class="budget-amount">1,500 birr</b>
+                <button class="btn-apply" onclick="openApplyModal('Ceremonial Ode for Cultural Festival')">Apply</button>
+            </div>
+
+            <!-- Job 4 -->
+            <div class="job-card" data-category="translation">
+                <div class="job-main-info">
+                    <b class="job-title">Literary English-to-Amharic Translation</b>
+                    <span class="job-meta">Translating three celebrated classic short stories with authentic prose nuance · Deadline Jan 10</span>
+                </div>
+                <span class="format-badge">Translation</span>
+                <b class="budget-amount">4,200 birr</b>
+                <button class="btn-apply" onclick="openApplyModal('Literary English-to-Amharic Translation')">Apply</button>
+            </div>
+        </div>
+
+        <!-- Banner for Commissioners -->
+        <div class="promo-banner">
+            <b class="promo-title">Need a writer?</b>
+            <p class="promo-desc">
+                Post what you need and your budget. Writers on Mypen apply, and you pick the perfect author for your project.
+            </p>
+        </div>
+    </main>
+</div>
+
+<!-- Post Job Modal -->
+<div class="modal-overlay" id="postJobModal">
+    <div class="modal-box">
+        <h3 class="modal-title">Post a Commission</h3>
+        <p class="modal-sub">Hire talented writers across stories, screenplays, and poetry.</p>
+        
+        <form id="postJobForm" onsubmit="handlePostJob(event)">
+            <div class="form-group">
+                <label class="form-label">Job Title</label>
+                <input type="text" class="form-input" id="newJobTitle" placeholder="e.g. Mystery Short Story for Podcast" required>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Category</label>
+                <select class="form-select" id="newJobCategory" required>
+                    <option value="story">Story</option>
+                    <option value="script">Script</option>
+                    <option value="poem">Poem</option>
+                    <option value="translation">Translation</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Description &amp; Requirements</label>
+                <textarea class="form-textarea" id="newJobDesc" placeholder="Describe the plot, length, and requirements..." required></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Budget (birr)</label>
+                <input type="number" class="form-input" id="newJobBudget" placeholder="e.g. 2500" min="200" required>
+            </div>
+            
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeModal('postJobModal')">Cancel</button>
+                <button type="submit" class="btn-confirm">Publish Job</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Apply Modal -->
+<div class="modal-overlay" id="applyModal">
+    <div class="modal-box">
+        <h3 class="modal-title">Apply for Job</h3>
+        <p class="modal-sub" id="applyModalJobName">Job Title</p>
+        
+        <form id="applyJobForm" onsubmit="handleApplySubmit(event)">
+            <div class="form-group">
+                <label class="form-label">Your Pitch &amp; Portfolio Links</label>
+                <textarea class="form-textarea" placeholder="Introduce yourself and link to your published works on Mypen..." required></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Proposed Delivery Date</label>
+                <input type="date" class="form-input" required>
+            </div>
+            
+            <div class="modal-actions">
+                <button type="button" class="btn-cancel" onclick="closeModal('applyModal')">Cancel</button>
+                <button type="submit" class="btn-confirm">Submit Application</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="toast-msg" id="toastMsg">Action completed successfully!</div>
+
+<script>
+    function closeModal(id) {
+        document.getElementById(id).classList.remove('active');
+    }
+
+    document.getElementById('openPostJobModal').addEventListener('click', () => {
+        document.getElementById('postJobModal').classList.add('active');
+    });
+
+    function openApplyModal(title) {
+        document.getElementById('applyModalJobName').textContent = title;
+        document.getElementById('applyModal').classList.add('active');
+    }
+
+    function showToast(msg) {
+        const toast = document.getElementById('toastMsg');
+        toast.textContent = msg;
+        toast.style.display = 'block';
+        setTimeout(() => { toast.style.display = 'none'; }, 4000);
+    }
+
+    function handlePostJob(e) {
+        e.preventDefault();
+        closeModal('postJobModal');
+        showToast('Commission job posted successfully! Writers can now apply.');
+    }
+
+    function handleApplySubmit(e) {
+        e.preventDefault();
+        closeModal('applyModal');
+        showToast('Application sent to commissioner successfully!');
+    }
+
+    function filterJobs(cat) {
+        document.querySelectorAll('.filter-pill').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+        
+        const cards = document.querySelectorAll('.job-card');
+        cards.forEach(card => {
+            if (cat === 'all' || card.getAttribute('data-category') === cat) {
+                card.style.display = 'flex';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+</script>
+
+</body>
+</html>
