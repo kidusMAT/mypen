@@ -41,7 +41,7 @@ urlpatterns = [
     path('only_for_me/settings/', admin_settings, name='admin_settings'),
     path('only_for_me/', admin.site.urls),
     path('', index, name='index'),
-    path('favicon.ico', RedirectView.as_view(url='/static/newapp/images/favicon.svg', permanent=True)),
+    path('favicon.ico', RedirectView.as_view(url='/static/newapp/images/favicon.svg?v=2', permanent=False)),
     path('discover/', discover, name='discover'),
     path('trending/', trending, name='trending'),
     path('library/', library_view, name='library'),
