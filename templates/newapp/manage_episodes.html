@@ -240,12 +240,109 @@
             .episode-row { flex-direction: column; align-items: flex-start; }
             .episode-actions { width: 100%; justify-content: flex-end; }
         }
+    
+        .mp-mob {
+            display: none;
+            flex: 1 1 100%;
+            box-sizing: border-box;
+            padding: 10px 16px;
+            border-bottom: 1px solid #ECECEC;
+            background: #fff;
+        }
+        .mp-mob summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            list-style: none;
+            cursor: pointer;
+            min-height: 44px;
+        }
+        .mp-mob summary::marker,
+        .mp-mob summary::-webkit-details-marker {
+            display: none;
+            content: "";
+        }
+        .mp-mob .mp-btn {
+            padding: 10px 18px;
+            border: 1px solid #D4D4D4;
+            border-radius: 10px;
+            font: 600 14px Inter, sans-serif;
+            color: #111;
+        }
+        .mp-mob nav {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding: 12px 0;
+        }
+        .mp-mob .nav-label {
+            padding: 12px 14px 4px;
+            font-size: 12px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #6B6B6B;
+            font-weight: 600;
+        }
+        .mp-mob .nav-link {
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            text-decoration: none;
+            color: #555;
+            display: block;
+        }
+        @media (max-width: 900px) {
+            .mypen-layout { display: flex !important; flex-direction: column !important; flex-wrap: nowrap !important; }
+            .mypen-sidebar { display: none !important; }
+            .mp-mob { display: block !important; flex: 0 0 auto !important; width: 100% !important; }
+            .mypen-main, main { flex: 1 1 auto !important; width: 100% !important; padding: 28px 20px !important; min-width: 0 !important; max-width: 100% !important; }
+            .mypen-main h1, main h1 { font-size: 34px !important; line-height: 1.1 !important; letter-spacing: 0 !important; }
+            .mypen-main h2, main h2 { font-size: 24px !important; }
+        }
+
     </style>
 </head>
 <body>
 
 <div class="mypen-layout">
     <!-- Sidebar -->
+    <header class="mp-mob">
+        <details>
+            <summary>
+                <span style="font:600 28px Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif;color:#111">Mypen</span>
+                <span class="mp-btn">Menu</span>
+            </summary>
+            <nav>
+                <span class="nav-label">Explore</span>
+                <a href="{% url 'index' %}" class="nav-link">Home</a>
+                <a href="{% url 'discover' %}" class="nav-link">Discover</a>
+                <a href="{% url 'trending' %}" class="nav-link">Trending</a>
+                <a href="{% url 'poems' %}" class="nav-link">Poems</a>
+                <a href="{% url 'scripts' %}" class="nav-link">Scripts</a>
+                <a href="{% url 'books' %}" class="nav-link">Books</a>
+                <a href="{% url 'confessions' %}" class="nav-link">Confessions</a>
+                <a href="{% url 'movie_reviews' %}" class="nav-link">Reviews</a>
+                <a href="{% url 'search' %}" class="nav-link">Search</a>
+                <span class="nav-label">You</span>
+                <a href="{% url 'library' %}" class="nav-link">Library</a>
+                <a href="{% url 'write' %}" class="nav-link">Write</a>
+                <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+                <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
+                <span class="nav-label">Community</span>
+                <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+                <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
+                <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
+            </nav>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;padding-bottom:12px">
+                <a href="{% url 'write' %}" style="flex:1;text-align:center;background:#3B3BDB;color:#fff;padding:12px 16px;border-radius:12px;text-decoration:none;font-size:15px;font-weight:500">Start writing</a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'account_logout' %}" style="flex:1;text-align:center;color:#111;padding:10px 16px;border:1px solid #E2E2E2;border-radius:12px;text-decoration:none;font-size:14px">Sign out</a>
+                {% else %}
+                <a href="{% url 'account_login' %}" style="flex:1;text-align:center;color:#111;padding:10px 16px;border:1px solid #E2E2E2;border-radius:12px;text-decoration:none;font-size:14px">Sign in</a>
+                {% endif %}
+            </div>
+        </details>
+    </header>
     <aside class="mypen-sidebar">
         <a href="{% url 'index' %}" class="mypen-logo">Mypen</a>
         
@@ -306,18 +403,35 @@
             <div>
                 <h1 class="page-title">
                     {{ script.title }}
+                    {% if script.script_format == 'EPISODIC' %}
+                    <span class="status-pill" style="background:#F1F0FB;color:#3B3BDB;">Series</span>
+                    {% else %}
+                    <span class="status-pill" style="background:#F1F0FB;color:#3B3BDB;">Feature Film</span>
+                    {% endif %}
                     {% if script.status == 'PUBLISHED' %}
                     <span class="status-pill published">Published</span>
                     {% else %}
                     <span class="status-pill draft">Draft</span>
                     {% endif %}
                 </h1>
+                {% if script.script_format == 'EPISODIC' %}
                 <p class="page-sub">Manage episodes and track progress for this screenplay series.</p>
+                {% else %}
+                <p class="page-sub">Screenplay overview &bull; {{ script.page_count|default:"0" }} pages &bull; {{ script.genre|default:"Feature Film" }}</p>
+                {% endif %}
             </div>
             
+            {% if script.script_format == 'EPISODIC' %}
             <button type="button" onclick="addEpisode({{ script.id }})" class="btn-primary-action">+ Add New Episode</button>
+            {% else %}
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                <a href="{% url 'read_script' script.id %}" class="action-pill action-pill-preview" style="padding:12px 18px;font-size:14px;border-radius:12px;text-decoration:none;">Preview Screenplay</a>
+                <a href="{% url 'write_script' script.id %}" class="btn-primary-action">Edit Screenplay &rarr;</a>
+            </div>
+            {% endif %}
         </div>
 
+        {% if script.script_format == 'EPISODIC' %}
         <div class="episodes-container">
             {% for episode in episodes %}
             <div class="episode-row" id="episode-row-{{ episode.id }}">
@@ -345,6 +459,107 @@
             </div>
             {% endfor %}
         </div>
+        {% else %}
+        <!-- Feature Film Management Card -->
+        <div style="display: flex; flex-direction: column; gap: 24px; margin-top: 24px;">
+            <div style="border: 1px solid #ECECEC; border-radius: 16px; padding: 32px; background: #fff;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; flex-wrap: wrap;">
+                    <div style="flex: 1 1 360px;">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+                            <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #3B3BDB; background: #F1F0FB; padding: 4px 10px; border-radius: 6px;">Feature Film</span>
+                            {% if script.genre %}
+                            <span style="font-size: 12px; font-weight: 500; color: #666; background: #FAFAFC; border: 1px solid #ECECEC; padding: 4px 10px; border-radius: 6px;">{{ script.genre }}</span>
+                            {% endif %}
+                        </div>
+                        <h2 style="font: 600 24px 'Newsreader', serif; margin: 0 0 10px; color: #111;">Screenplay Overview</h2>
+                        <p style="color: #555; font-size: 15px; line-height: 1.6; margin: 0 0 20px;">
+                            {{ script.description|default:"No logline or synopsis provided yet." }}
+                        </p>
+                        
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 16px; padding: 20px; background: #F8F8FC; border-radius: 12px; margin-bottom: 24px;">
+                            <div>
+                                <div style="font-size: 12px; color: #777; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px;">Pages</div>
+                                <div style="font: 600 22px 'Newsreader', serif; color: #111;">{{ script.page_count|default:"0" }}</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 12px; color: #777; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px;">Reads</div>
+                                <div style="font: 600 22px 'Newsreader', serif; color: #111;">{{ script.views }}</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 12px; color: #777; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px;">Likes</div>
+                                <div style="font: 600 22px 'Newsreader', serif; color: #111;">{{ script.likes.count }}</div>
+                            </div>
+                            <div>
+                                <div style="font-size: 12px; color: #777; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px;">Bookmarks</div>
+                                <div style="font: 600 22px 'Newsreader', serif; color: #111;">{{ script.bookmarks.count }}</div>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                            <a href="{% url 'write_script' script.id %}" class="btn-primary-action" style="padding: 12px 24px;">
+                                Edit Screenplay Content &rarr;
+                            </a>
+                            <a href="{% url 'read_script' script.id %}" class="action-pill action-pill-preview" style="padding: 12px 20px; font-size: 14px; border-radius: 12px; display: inline-flex; align-items: center; gap: 8px; text-decoration: none;">
+                                Reader View
+                            </a>
+                            {% if script.script_file %}
+                            <a href="{{ script.script_file.url }}" target="_blank" class="action-pill action-pill-preview" style="padding: 12px 20px; font-size: 14px; border-radius: 12px; display: inline-flex; align-items: center; gap: 8px; text-decoration: none;">
+                                View PDF Document
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if script.cover_image %}
+                    <div style="flex: 0 0 160px; width: 160px; height: 230px; border-radius: 12px; overflow: hidden; border: 1px solid #ECECEC;">
+                        <img src="{{ script.cover_image.url }}" alt="{{ script.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Screenplay Settings Form -->
+            <div style="border: 1px solid #ECECEC; border-radius: 16px; padding: 32px; background: #fff;">
+                <h3 style="font: 600 20px 'Newsreader', serif; margin: 0 0 6px; color: #111;">Screenplay Settings</h3>
+                <p style="color: #666; font-size: 14px; margin: 0 0 20px;">Manage metadata, genre, and format for this movie script.</p>
+                
+                <form id="featureScriptSettingsForm" onsubmit="event.preventDefault(); saveFeatureScriptSettings();" style="display: flex; flex-direction: column; gap: 16px;">
+                    {% csrf_token %}
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+                        <div>
+                            <label style="display: block; font-size: 13px; font-weight: 500; color: #333; margin-bottom: 6px;">Title</label>
+                            <input type="text" id="scriptTitleInput" value="{{ script.title }}" style="width: 100%; padding: 11px 14px; border: 1px solid #D4D4D4; border-radius: 10px; font-size: 14px; box-sizing: border-box;">
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 13px; font-weight: 500; color: #333; margin-bottom: 6px;">Format</label>
+                            <select id="scriptFormatInput" style="width: 100%; padding: 11px 14px; border: 1px solid #D4D4D4; border-radius: 10px; font-size: 14px; box-sizing: border-box; background: #fff;">
+                                <option value="FEATURE_FILM" {% if script.script_format == 'FEATURE_FILM' %}selected{% endif %}>Feature Film</option>
+                                <option value="EPISODIC" {% if script.script_format == 'EPISODIC' %}selected{% endif %}>Series (Episodic)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 13px; font-weight: 500; color: #333; margin-bottom: 6px;">Genre</label>
+                            <input type="text" id="scriptGenreInput" value="{{ script.genre|default:'' }}" placeholder="e.g. Epic Drama, Sci-Fi" style="width: 100%; padding: 11px 14px; border: 1px solid #D4D4D4; border-radius: 10px; font-size: 14px; box-sizing: border-box;">
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 13px; font-weight: 500; color: #333; margin-bottom: 6px;">Page Count</label>
+                            <input type="number" id="scriptPageCountInput" value="{{ script.page_count|default:0 }}" min="0" style="width: 100%; padding: 11px 14px; border: 1px solid #D4D4D4; border-radius: 10px; font-size: 14px; box-sizing: border-box;">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label style="display: block; font-size: 13px; font-weight: 500; color: #333; margin-bottom: 6px;">Logline / Synopsis</label>
+                        <textarea id="scriptDescInput" rows="3" placeholder="A brief premise or summary of this screenplay" style="width: 100%; padding: 11px 14px; border: 1px solid #D4D4D4; border-radius: 10px; font-size: 14px; font-family: Inter, sans-serif; resize: vertical; box-sizing: border-box;">{{ script.description|default:'' }}</textarea>
+                    </div>
+
+                    <div style="display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 8px;">
+                        <span id="saveStatusMsg" style="font-size: 14px; color: #0E6245; display: none;">Saved successfully!</span>
+                        <button type="submit" id="saveSettingsBtn" class="btn-primary-action" style="padding: 10px 22px; font-size: 14px;">Save Settings</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% endif %}
     </main>
 </div>
 
@@ -364,6 +579,51 @@
                 }
             })
             .catch(() => alert('Network error creating episode.'));
+    }
+
+    function saveFeatureScriptSettings() {
+        const btn = document.getElementById('saveSettingsBtn');
+        const msg = document.getElementById('saveStatusMsg');
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+
+        const payload = {
+            title: document.getElementById('scriptTitleInput').value.trim(),
+            genre: document.getElementById('scriptGenreInput').value.trim(),
+            page_count: parseInt(document.getElementById('scriptPageCountInput').value) || 0,
+            description: document.getElementById('scriptDescInput').value.trim(),
+            script_format: document.getElementById('scriptFormatInput').value
+        };
+
+        fetch('/ajax/save-script/{{ script.id }}/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify(payload)
+        }).then(res => res.json())
+          .then(data => {
+              btn.disabled = false;
+              btn.textContent = 'Save Settings';
+              if (data.status === 'success') {
+                  if (msg) {
+                      msg.style.display = 'inline';
+                      setTimeout(() => { msg.style.display = 'none'; }, 2500);
+                  }
+                  // If format changed, reload page
+                  if (payload.script_format !== '{{ script.script_format }}') {
+                      window.location.reload();
+                  }
+              } else {
+                  alert('Error: ' + (data.message || 'Failed to save settings'));
+              }
+          })
+          .catch(() => {
+              btn.disabled = false;
+              btn.textContent = 'Save Settings';
+              alert('Network error saving settings.');
+          });
     }
 </script>
 

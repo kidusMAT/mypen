@@ -1,0 +1,424 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ chapter.title|default:"Chapter 5" }} - {{ book.title|default:"ክረምት" }} - Mypen</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #fff;
+            color: #111;
+            -webkit-font-smoothing: antialiased;
+        }
+        a {
+            color: inherit;
+        }
+        .mypen-layout {
+            display: flex;
+            flex-wrap: wrap;
+            width: 100%;
+            min-height: 100vh;
+            background: #fff;
+        }
+        .mypen-sidebar {
+            flex: 0 0 240px;
+            width: 240px;
+            padding: 32px 20px;
+            border-right: 1px solid #ECECEC;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: #fff;
+        }
+        .mypen-logo {
+            font: 600 30px 'Newsreader', serif;
+            color: #111;
+            text-decoration: none;
+            padding-left: 14px;
+            display: block;
+        }
+        .nav-section {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .nav-label {
+            padding: 14px 14px 4px;
+            font-size: 12px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            color: #6B6B6B;
+            font-weight: 600;
+        }
+        .nav-link {
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 15px;
+            text-decoration: none;
+            color: #555;
+            background: transparent;
+            font-weight: 400;
+            transition: all 0.15s ease;
+            display: block;
+        }
+        .nav-link:hover {
+            color: #111;
+            background: #F8F8FC;
+        }
+        .btn-start-writing {
+            text-align: center;
+            background: #3B3BDB;
+            color: #fff !important;
+            padding: 13px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            display: block;
+            transition: background 0.15s ease;
+        }
+        .btn-start-writing:hover {
+            background: #2E2EC2;
+        }
+        .btn-auth {
+            text-align: center;
+            color: #111;
+            padding: 10px;
+            text-decoration: none;
+            font-size: 14px;
+            border: 1px solid #E2E2E2;
+            border-radius: 12px;
+            display: block;
+            transition: background 0.15s ease;
+        }
+        .sidebar-footer {
+            font-size: 13px;
+            line-height: 2;
+            padding-left: 14px;
+        }
+        .sidebar-footer a {
+            color: #555;
+            text-decoration: none;
+        }
+        .mp-mob {
+            display: none;
+            flex: 1 1 100%;
+            padding: 10px 16px;
+            border-bottom: 1px solid #ECECEC;
+            background: #fff;
+        }
+        .mp-mob summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            list-style: none;
+            cursor: pointer;
+            min-height: 44px;
+        }
+        .mp-mob summary::-webkit-details-marker {
+            display: none;
+        }
+        .mp-mob .mp-btn {
+            padding: 8px 16px;
+            border: 1px solid #D4D4D4;
+            border-radius: 10px;
+            font: 600 14px Inter, sans-serif;
+            color: #111;
+        }
+        .mypen-main {
+            flex: 999 1 560px;
+            min-width: 0;
+            padding: 48px 56px;
+            background: #fff;
+        }
+        .reader-container {
+            max-width: 660px;
+            margin: 0 auto;
+        }
+        .back-link {
+            color: #555;
+            font-size: 14px;
+            text-decoration: none;
+            display: inline-block;
+            transition: color 0.15s ease;
+        }
+        .back-link:hover {
+            color: #111;
+        }
+        .chapter-heading {
+            margin: 12px 0 28px;
+            font: 600 40px 'Newsreader', serif;
+            color: #111;
+        }
+        .reader-prose {
+            font: 400 20px/1.8 'Newsreader', serif;
+            color: #222;
+            margin: 0 0 24px;
+        }
+        .skeleton-line {
+            height: 14px;
+            border-radius: 7px;
+            background: #ECECEC;
+            margin-bottom: 14px;
+        }
+        .paywall-card {
+            margin-top: 28px;
+            padding: 32px;
+            border: 1px solid #ECECEC;
+            border-radius: 20px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            background: #FAFAFA;
+        }
+        .paywall-title {
+            font: 600 26px 'Newsreader', serif;
+            color: #111;
+        }
+        .paywall-desc {
+            color: #555;
+            font-size: 15px;
+        }
+        .btn-unlock-chapter {
+            background: #3B3BDB;
+            color: #fff;
+            padding: 16px;
+            border-radius: 12px;
+            border: 0;
+            font: 600 16px Inter, sans-serif;
+            cursor: pointer;
+            transition: background 0.15s ease;
+        }
+        .btn-unlock-chapter:hover {
+            background: #2E2EC2;
+        }
+        .btn-unlock-book {
+            background: #fff;
+            color: #111;
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid #D4D4D4;
+            font: 600 16px Inter, sans-serif;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .btn-unlock-book:hover {
+            border-color: #111;
+        }
+        .membership-link {
+            color: #3B3BDB;
+            font-size: 14px;
+            text-decoration: none;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+        .membership-link:hover {
+            text-decoration: underline;
+        }
+        .unlocked-banner {
+            padding: 14px 20px;
+            border-radius: 12px;
+            background: #DDF1E8;
+            color: #1B5E38;
+            font-size: 15px;
+            font-weight: 500;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        @media (max-width: 900px) {
+            .mypen-sidebar {
+                display: none;
+            }
+            .mp-mob {
+                display: block;
+            }
+            .mypen-main {
+                padding: 28px 20px;
+            }
+            .chapter-heading {
+                font-size: 32px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="mypen-layout">
+    <!-- Mobile Header -->
+    <header class="mp-mob">
+        <details>
+            <summary>
+                <span style="font:600 28px 'Newsreader',serif;color:#111">Mypen</span>
+                <span class="mp-btn">Menu</span>
+            </summary>
+            <nav class="nav-section" style="padding-top:12px;">
+                <span class="nav-label">Explore</span>
+                <a href="{% url 'index' %}" class="nav-link">Home</a>
+                <a href="{% url 'discover' %}" class="nav-link">Discover</a>
+                <a href="{% url 'trending' %}" class="nav-link">Trending</a>
+                <a href="{% url 'poems' %}" class="nav-link">Poems</a>
+                <a href="{% url 'scripts' %}" class="nav-link">Scripts</a>
+                <a href="{% url 'books' %}" class="nav-link">Books</a>
+                <a href="{% url 'confessions' %}" class="nav-link">Confessions</a>
+                <a href="{% url 'movie_reviews' %}" class="nav-link">Reviews</a>
+                <a href="{% url 'search' %}" class="nav-link">Search</a>
+                
+                <span class="nav-label">You</span>
+                <a href="{% url 'library' %}" class="nav-link">Library</a>
+                <a href="{% url 'write' %}" class="nav-link">Write</a>
+                <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+                <a href="{% url 'earnings' %}" class="nav-link">Earnings</a>
+                <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
+                
+                <span class="nav-label">Community</span>
+                <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+                <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
+                <a href="{% url 'commissions' %}" class="nav-link">Commissions</a>
+                <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
+            </nav>
+        </details>
+    </header>
+
+    <!-- Desktop Sidebar -->
+    <aside class="mypen-sidebar">
+        <a href="{% url 'index' %}" class="mypen-logo">Mypen</a>
+        
+        <nav class="nav-section">
+            <span class="nav-label">Explore</span>
+            <a href="{% url 'index' %}" class="nav-link">Home</a>
+            <a href="{% url 'discover' %}" class="nav-link">Discover</a>
+            <a href="{% url 'trending' %}" class="nav-link">Trending</a>
+            <a href="{% url 'poems' %}" class="nav-link">Poems</a>
+            <a href="{% url 'scripts' %}" class="nav-link">Scripts</a>
+            <a href="{% url 'books' %}" class="nav-link">Books</a>
+            <a href="{% url 'confessions' %}" class="nav-link">Confessions</a>
+            <a href="{% url 'movie_reviews' %}" class="nav-link">Reviews</a>
+            <a href="{% url 'search' %}" class="nav-link">Search</a>
+            
+            <span class="nav-label">You</span>
+            <a href="{% url 'library' %}" class="nav-link">Library</a>
+            <a href="{% url 'write' %}" class="nav-link">Write</a>
+            <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+            <a href="{% url 'earnings' %}" class="nav-link">Earnings</a>
+            <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
+            
+            <span class="nav-label">Community</span>
+            <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+            <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
+            <a href="{% url 'commissions' %}" class="nav-link">Commissions</a>
+            <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
+        </nav>
+        
+        <a href="{% url 'write' %}" class="btn-start-writing">Start writing</a>
+        
+        <div class="sidebar-footer">
+            <a href="{% url 'about' %}">About</a><br>
+            <a href="{% url 'privacy' %}">Privacy &amp; terms</a><br>
+            <a href="{% url 'contact' %}">Contact</a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="mypen-main">
+        <div class="reader-container">
+            <a href="{% if book %}{% url 'view_book_public' book.id %}{% else %}{% url 'books' %}{% endif %}" class="back-link">
+                &larr; {{ book.title|default:"ክረምት" }}
+            </a>
+            
+            <h1 class="chapter-heading">{{ chapter.title|default:"Chapter 5" }}</h1>
+            
+            <!-- Free Preview Paragraph -->
+            <p class="reader-prose">
+                {{ preview_text|default:"ዝናቡ አሁንም እንደ ወረደ ነው። የመንገዱ ጭቃ እግሬን እየጎተተኝ ወደፊት መራመዴን ቀጥያለሁ። ከሩቅ የሚታየው ብርሃን ብቻ ነበር ተስፋዬ..." }}
+            </p>
+
+            <!-- Locked Paywall Section -->
+            <div id="lockedPaywallSection">
+                <div class="skeleton-line" style="width:100%"></div>
+                <div class="skeleton-line" style="width:96%"></div>
+                <div class="skeleton-line" style="width:100%"></div>
+                <div class="skeleton-line" style="width:88%"></div>
+                <div class="skeleton-line" style="width:100%"></div>
+                <div class="skeleton-line" style="width:72%"></div>
+
+                <div class="paywall-card">
+                    <b class="paywall-title">This is a paid chapter</b>
+                    <span class="paywall-desc">Support the writer to keep reading.</span>
+                    
+                    <button class="btn-unlock-chapter" id="unlockChapterBtn">
+                        Unlock this chapter · 10 birr
+                    </button>
+                    
+                    <button class="btn-unlock-book" id="unlockBookBtn">
+                        Unlock the whole book · 40 birr
+                    </button>
+                    
+                    <a href="{% url 'membership' %}" class="membership-link">
+                        Or read everything with a membership &rarr;
+                    </a>
+                </div>
+            </div>
+
+            <!-- Unlocked Content Section (revealed on unlock) -->
+            <div id="unlockedContentSection" style="display:none;">
+                <div class="unlocked-banner">
+                    ✓ Unlocked. Thank you for supporting the writer!
+                </div>
+                
+                <p class="reader-prose">
+                    ቤቱን ስደርስ በሩ በትንሹ ተከፍቶ ነበር። በውስጥ ያለው የሻማ ብርሃን ግድግዳው ላይ ረጅም ጥላዎችን ፈጥሯል። አንዳች ድምፅ ሳላሰማ ወደ ውስጥ ዘለቅሁ። 
+                </p>
+                <p class="reader-prose">
+                    ጠረጴዛው ላይ የተተወው ወረቀት የተፃፈው በችኮላ ይመስላል። ቃላቶቹ ግን ግልጽ ነበሩ—"የጀመርከውን አታቋርጥ፤ ታሪኩ የአንተ ብቻ አይደለም..."
+                </p>
+                <p class="reader-prose">
+                    በዚያች ቅጽበት ሁሉ ነገር ተቀየረ። ከአሁን በኋላ ወደ ኋላ መመለስ እንደሌለ ገባኝ።
+                </p>
+
+                <div style="margin-top:40px;padding-top:20px;border-top:1px solid #ECECEC;display:flex;justify-content:space-between;align-items:center;">
+                    <a href="{% if book %}{% url 'view_book_public' book.id %}{% else %}{% url 'books' %}{% endif %}" class="back-link">
+                        &larr; Table of contents
+                    </a>
+                    <a href="{% url 'support_writer' %}" style="display:inline-block;padding:10px 18px;border-radius:10px;background:#F1F0FB;color:#3B3BDB;text-decoration:none;font-size:14px;font-weight:600;">
+                        Support writer with a tip &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script>
+    const unlockChapterBtn = document.getElementById('unlockChapterBtn');
+    const unlockBookBtn = document.getElementById('unlockBookBtn');
+    const lockedSection = document.getElementById('lockedPaywallSection');
+    const unlockedSection = document.getElementById('unlockedContentSection');
+
+    function performUnlock(msg) {
+        lockedSection.style.display = 'none';
+        unlockedSection.style.display = 'block';
+        window.scrollTo({ top: 300, behavior: 'smooth' });
+    }
+
+    unlockChapterBtn.addEventListener('click', () => {
+        performUnlock('Chapter unlocked successfully!');
+    });
+
+    unlockBookBtn.addEventListener('click', () => {
+        performUnlock('Full book unlocked successfully!');
+    });
+</script>
+
+</body>
+</html>

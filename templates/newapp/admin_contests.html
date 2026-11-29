@@ -1,0 +1,76 @@
+{% extends 'newapp/admin_base.html' %}
+
+{% block title %}Mypen Admin Contests{% endblock %}
+
+{% block admin_content %}
+<h1 class="page-title">Contests</h1>
+<p class="page-sub">Create and manage writing contests</p>
+
+{% if success_msg %}
+<div style="padding: 16px 20px; border-radius: 12px; background: #DDF1E8; color: #1E5A3A; font-size: 15px; margin-bottom: 28px; display: flex; align-items: center; justify-content: space-between;">
+  <span>{{ success_msg }}</span>
+</div>
+{% endif %}
+
+<div style="display: flex; flex-wrap: wrap; gap: 48px;">
+  <!-- Left Column: New Contest Form -->
+  <div style="flex: 1 1 360px; max-width: 520px; display: flex; flex-direction: column; gap: 18px;">
+    <b style="font: 600 22px Newsreader, 'Noto Serif Ethiopic', 'Nyala', 'Abyssinica SIL', serif; color: #111;">New contest</b>
+
+    <form method="POST" action="{% url 'admin_contests' %}" style="display: flex; flex-direction: column; gap: 16px;">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="create_contest">
+
+      <label for="th" style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #333; font-weight: 500;">
+        Theme
+        <input id="th" name="title" type="text" required placeholder="Theme of the contest (e.g. የፍቅር ቃል)" style="padding: 12px 14px; border: 1px solid #D4D4D4; border-radius: 10px; font: 400 15px Inter, sans-serif; outline: none;">
+      </label>
+
+      <label for="dl" style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #333; font-weight: 500;">
+        Deadline
+        <input id="dl" name="end_date" type="date" required style="padding: 12px 14px; border: 1px solid #D4D4D4; border-radius: 10px; font: 400 15px Inter, sans-serif; outline: none;">
+      </label>
+
+      <label for="pr" style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #333; font-weight: 500;">
+        Prize (birr)
+        <input id="pr" name="prize" type="number" value="3000" style="padding: 12px 14px; border: 1px solid #D4D4D4; border-radius: 10px; font: 400 15px Inter, sans-serif; outline: none;">
+      </label>
+
+      <label for="ru" style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #333; font-weight: 500;">
+        Rules & Guidelines
+        <textarea id="ru" name="description" placeholder="Word limit, who can enter, how winners are chosen" style="min-height: 110px; padding: 12px 14px; border: 1px solid #D4D4D4; border-radius: 10px; font: 400 15px Inter, sans-serif; outline: none; resize: vertical;"></textarea>
+      </label>
+
+      <button type="submit" class="btn-action btn-primary" style="align-self: flex-start; padding: 12px 24px;">
+        Publish contest
+      </button>
+    </form>
+  </div>
+
+  <!-- Right Column: All Contests -->
+  <div style="flex: 1 1 320px;">
+    <b style="font: 600 22px Newsreader, 'Noto Serif Ethiopic', 'Nyala', 'Abyssinica SIL', serif; color: #111;">All contests</b>
+
+    <div style="display: flex; flex-direction: column; margin-top: 12px;">
+      {% for c in contests %}
+      <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 18px 0; border-bottom: 1px solid #ECECEC;">
+        <span style="flex: 1; min-width: 180px;">
+          <a href="{% url 'contest_detail' c.id %}" style="font-weight: 600; font-size: 16px; color: #111; text-decoration: none;">{{ c.title }}</a><br>
+          <span style="font-size: 13px; color: #666;">
+            Deadline {{ c.end_date|date:'M d, Y' }} · {{ c.participants.count }} entries {% if c.prize %}· {{ c.prize }} birr{% endif %}
+          </span>
+        </span>
+
+        <span class="chip {% if c.status == 'ACTIVE' %}chip-success{% elif c.status == 'COMPLETED' or c.status == 'Ended' %}chip-accent{% else %}chip-neutral{% endif %}">
+          {% if c.status == 'ACTIVE' %}Active{% elif c.status == 'COMPLETED' or c.status == 'Ended' %}Ended{% else %}Draft{% endif %}
+        </span>
+      </div>
+      {% empty %}
+      <div style="padding: 24px 0; color: #888; font-size: 14px;">
+        No contests created yet.
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

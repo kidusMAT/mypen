@@ -1,189 +1,324 @@
 {% extends "newapp/_base.html" %}
+{% load i18n %}
 
 {% block content %}
-<div class="account-container">
-    <div class="account-card">
-        {% block account_content %}
-        {% endblock %}
+<div class="account_body_wrapper">
+    <div class="account-container">
+        <div class="account-card">
+            <div class="auth-header">
+                <i class="fa-solid fa-book-open"></i>
+                <span>Mypen</span>
+            </div>
+            {% if user.is_authenticated %}
+            <div class="account-nav">
+                <ul>
+                    <li><a href="{% url 'account_email' %}"><i class="fa-solid fa-envelope"></i> {% trans "Change Email" %}</a></li>
+                    <li><a href="{% url 'account_change_password' %}"><i class="fa-solid fa-lock"></i> {% trans "Change Password" %}</a></li>
+                    <li><a href="{% url 'socialaccount_connections' %}"><i class="fa-solid fa-link"></i> {% trans "Account Connections" %}</a></li>
+                    <li><a href="{% url 'account_logout' %}"><i class="fa-solid fa-right-from-bracket"></i> {% trans "Sign Out" %}</a></li>
+                </ul>
+            </div>
+            {% endif %}
+
+            <div class="account-inner-content">
+                {% block account_content %}
+                {% endblock %}
+            </div>
+        </div>
     </div>
 </div>
 
 <style>
+    .account_body_wrapper {
+        background: radial-gradient(circle at top right, #fdfbfb 0%, #ebedee 100%);
+        min-height: 85vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 60px 20px;
+    }
+
     .account-container {
         display: flex;
         justify-content: center;
         align-items: center;
-        min-height: 80vh;
-        background: radial-gradient(circle at top right, #fdfbfb 0%, #ebedee 100%);
-        padding: 2rem;
+        width: 100%;
+        max-width: 480px;
+        /* Narrower for better focus and standard auth look */
     }
 
     .account-card {
-        background: rgba(255, 255, 255, 0.8);
-        backdrop-filter: blur(10px);
-        padding: 3rem;
-        border-radius: 20px;
-        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.05);
+        background: #fff;
+        padding: 0;
+        /* Remove default padding for internal layout */
+        border-radius: 24px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
         width: 100%;
-        max-width: 450px;
-        border: 1px solid rgba(255, 255, 255, 0.3);
-    }
-
-    .account-card h1 {
-        font-size: 2rem;
-        color: #302419;
-        margin-bottom: 1rem;
-        text-align: center;
-        font-weight: 700;
-    }
-
-    .account-card p {
-        color: #666;
-        text-align: center;
-        margin-bottom: 2rem;
-    }
-
-    .account-card form {
+        border: 1px solid rgba(212, 140, 17, 0.1);
+        position: relative;
+        overflow: hidden;
         display: flex;
         flex-direction: column;
-        gap: 1.5rem;
     }
 
-    .account-card input[type="text"],
-    .account-card input[type="email"],
-    .account-card input[type="password"] {
-        padding: 12px 18px 12px 55px !important;
-        border: 1px solid rgba(0, 0, 0, 0.1);
-        border-radius: 8px;
-        font-size: 1rem;
-        transition: border-color 0.3s, box-shadow 0.3s;
-        box-sizing: border-box;
+    /* Top accent line */
+    .account-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 6px;
+        background: linear-gradient(90deg, #D48C11, #f3c677);
+        z-index: 10;
     }
 
-    .account-card input:focus {
-        outline: none;
-        border-color: #8B5CF6;
-        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
-    }
-
-    .account-card button {
-        padding: 14px;
-        background: linear-gradient(135deg, #8B5CF6 0%, #d946ef 100%);
-        color: white;
-        border: none;
-        border-radius: 8px;
-        font-size: 1rem;
-        font-weight: 600;
-        cursor: pointer;
-        transition: transform 0.2s, box-shadow 0.2s;
-    }
-
-    .account-card button:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 5px 15px rgba(139, 92, 246, 0.3);
-    }
-
-    .account-links {
-        margin-top: 2rem;
-        text-align: center;
-        font-size: 0.9rem;
-        color: #777;
-    }
-
-    .account-links a {
-        color: #8B5CF6;
-        text-decoration: none;
-        font-weight: 600;
-    }
-
-    .account-links a:hover {
-        text-decoration: underline;
-    }
-
-    .socialaccount_ballot {
-        margin-bottom: 2rem;
-        position: relative;
-    }
-
-    .socialaccount_providers {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-    }
-
-    .socialaccount_providers li a {
+    .auth-header {
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 0.5rem;
-        padding: 12px;
-        border: 1px solid rgba(0, 0, 0, 0.1);
-        border-radius: 8px;
-        text-decoration: none;
+        gap: 12px;
+        padding: 30px 40px 10px;
+        font-family: Georgia, serif;
+        font-size: 28px;
+        font-weight: 700;
         color: #302419;
-        font-weight: 500;
-        transition: background 0.2s;
     }
 
-    .socialaccount_providers li a:hover {
-        background: #f8f9fa;
+    .auth-header i {
+        color: #D48C11;
+        font-size: 24px;
     }
 
-    .login-or {
+    /* Account Navigation Styling */
+    .account-nav {
+        background: #fbf9f6;
+        border-bottom: 1px solid #ebedee;
+        padding: 10px 40px;
+    }
+
+    .account-nav ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        gap: 20px;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .account-nav ul::-webkit-scrollbar {
+        display: none;
+    }
+
+    .account-nav li a {
         display: flex;
         align-items: center;
-        margin: 1.5rem 0;
-        color: #aaa;
-        font-size: 0.8rem;
+        gap: 8px;
+        padding: 12px 0;
+        color: #7a736d;
+        text-decoration: none;
+        font-size: 0.9rem;
+        font-weight: 600;
+        transition: all 0.3s;
+        white-space: nowrap;
+        border-bottom: 2px solid transparent;
     }
 
-    .login-or::before,
-    .login-or::after {
-        content: "";
-        flex: 1;
-        height: 1px;
-        background: #eee;
-        margin: 0 10px;
+    .account-nav li a:hover,
+    .account-nav li a.active {
+        color: #D48C11;
+        border-bottom-color: #D48C11;
     }
 
-    .form-field {
+    .account-inner-content {
+        padding: 40px;
+        text-align: center;
+    }
+
+    .account-inner-content h1 {
+        font-family: Georgia, serif;
+        color: #302419;
+        font-size: 2.2rem;
+        margin-bottom: 0.75rem;
+        font-weight: 800;
+    }
+
+    .account-inner-content p {
+        color: #7a736d;
+        margin-bottom: 2rem;
+        font-family: system-ui, sans-serif;
+        line-height: 1.5;
+    }
+
+    .account-inner-content form {
         display: flex;
         flex-direction: column;
-        gap: 0.5rem;
+        gap: 1.25rem;
+        text-align: left;
+        max-width: 450px;
+        margin: 0 auto;
     }
 
-    .form-field label {
+    .account-inner-content label {
+        font-family: system-ui, sans-serif;
         font-weight: 600;
         color: #302419;
         font-size: 0.95rem;
+        display: block;
+        margin-bottom: 0.5rem;
     }
 
-    .remember-field label {
-        flex-direction: row;
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        font-weight: 500;
+    .account-inner-content input[type="text"],
+    .account-inner-content input[type="password"],
+    .account-inner-content input[type="email"],
+    .account-inner-content input[type="url"] {
+        width: 100%;
+        padding: 14px 18px 14px 40px !important;
+        border-radius: 12px;
+        border: 2px solid #ebedee;
+        background: #fbf9f6;
+        font-family: system-ui, sans-serif;
+        font-size: 1rem;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        box-sizing: border-box;
+        text-indent: 0 !important;
+    }
+
+    .account-inner-content input:focus {
+        outline: none;
+        border-color: #D48C11;
+        background: #fff;
+        box-shadow: 0 0 0 4px rgba(212, 140, 17, 0.1);
+    }
+
+    .account-inner-content button,
+    .account-inner-content input[type="submit"] {
+        background: #D48C11;
+        color: #fff;
+        padding: 16px;
+        border-radius: 12px;
+        border: none;
+        font-weight: 700;
+        font-size: 1.05rem;
         cursor: pointer;
+        transition: all 0.2s ease;
+        margin-top: 1.5rem;
+        width: 100%;
+        box-shadow: 0 4px 6px rgba(212, 140, 17, 0.2);
     }
 
-    .form-errors {
-        background: rgba(239, 68, 68, 0.08);
-        border: 1px solid rgba(239, 68, 68, 0.2);
+    .account-card button:hover,
+    .account-card input[type="submit"]:hover {
+        background: #b87a0f;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 15px rgba(212, 140, 17, 0.3);
+    }
+
+    .account-links {
+        margin-top: 2.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid #ebedee;
+        font-family: system-ui, sans-serif;
+        font-size: 0.95rem;
+        color: #7a736d;
+    }
+
+    .account-links a {
+        color: #D48C11;
+        text-decoration: none;
+        font-weight: 700;
+        transition: color 0.2s;
+    }
+
+    .account-links a:hover {
+        color: #302419;
+        text-decoration: underline;
+    }
+
+    .errorlist {
+        background: #fce8e6;
+        color: #c5221f;
+        list-style: none;
+        padding: 10px 15px;
         border-radius: 8px;
-        padding: 0.75rem 1rem;
-    }
-
-    .error-msg {
-        color: #dc2626;
-        font-size: 0.85rem;
-        margin: 0;
+        margin-bottom: 1rem;
+        font-size: 0.9rem;
+        border-left: 4px solid #c5221f;
         text-align: left;
     }
 
-    .field-error {
-        color: #dc2626;
-        font-size: 0.8rem;
+    /* Social List Styling */
+    .socialaccount_providers {
+        list-style: none;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin-bottom: 2rem;
+    }
+
+    .socialaccount_providers a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 14px;
+        border-radius: 10px;
+        background: #fff;
+        border: 2px solid #ebedee;
+        color: #302419;
+        text-decoration: none;
+        font-weight: 700;
+        transition: all 0.2s;
+        font-family: system-ui, sans-serif;
+    }
+
+    .socialaccount_providers a:hover {
+        background: #fbf9f6;
+        border-color: #D48C11;
+        transform: translateY(-1px);
+    }
+
+    /* Hide Password Help Text */
+    .account-card .helptext {
+        display: none !important;
+    }
+
+    /* Only hide specific lists, not error lists or socialaccount providers */
+    .account-card .account-inner-content > ul:not(.errorlist):not(.socialaccount_providers):not(.auth-field-errors) {
+        display: none !important;
+    }
+
+    /* Make sure form fields are visible */
+    .account-card form input,
+    .account-card form button {
+        display: block !important;
+    }
+
+    .account-card form .auth-field {
+        display: flex !important;
+    }
+
+    /* Checkbox Styling (Remember Me) */
+    .account-card form p:has(input[type="checkbox"]) {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-direction: row;
+        width: 100%;
+    }
+
+    .account-card form p:has(input[type="checkbox"]) label {
+        margin-bottom: 0;
+        width: auto;
+    }
+
+    .account-card input[type="checkbox"] {
+        width: 20px !important;
+        height: 20px;
+        accent-color: #D48C11;
+        margin: 0;
     }
 </style>
 {% endblock %}

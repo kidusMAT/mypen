@@ -1,0 +1,102 @@
+{% extends 'newapp/admin_base.html' %}
+
+{% block title %}Mypen Admin Featured{% endblock %}
+
+{% block admin_content %}
+<h1 class="page-title">Featured</h1>
+<p class="page-sub">Choose what shows on the home page</p>
+
+{% if saved %}
+<div style="max-width: 640px; padding: 16px 20px; border-radius: 12px; background: #DDF1E8; color: #1E5A3A; font-size: 15px; margin-bottom: 24px;">
+  Saved. The home page now shows your picks.
+</div>
+{% endif %}
+
+<form method="POST" action="{% url 'admin_featured' %}" style="max-width: 640px; display: flex; flex-direction: column; gap: 32px;">
+  {% csrf_token %}
+  
+  <!-- Featured Books -->
+  <div style="display: flex; flex-direction: column; gap: 14px;">
+    <b style="font: 600 22px Newsreader, 'Noto Serif Ethiopic', 'Nyala', 'Abyssinica SIL', serif; color: #111;">Featured books</b>
+    
+    <label for="fb0" style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #333; font-weight: 500;">
+      Slot 1
+      <select id="fb0" name="slot_0" style="padding: 12px 14px; border: 1px solid #D4D4D4; border-radius: 10px; font: 400 15px Inter, sans-serif; background: #fff; outline: none;">
+        <option value="">-- Select a story --</option>
+        {% for b in books %}
+        <option value="{{ b.id }}" {% if selected_books.0 == b.id or b.handpicked and forloop.first %}selected{% endif %}>{{ b.title }} ({{ b.author_display_name }})</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label for="fb1" style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #333; font-weight: 500;">
+      Slot 2
+      <select id="fb1" name="slot_1" style="padding: 12px 14px; border: 1px solid #D4D4D4; border-radius: 10px; font: 400 15px Inter, sans-serif; background: #fff; outline: none;">
+        <option value="">-- Select a story --</option>
+        {% for b in books %}
+        <option value="{{ b.id }}" {% if selected_books.1 == b.id or forloop.counter == 2 %}selected{% endif %}>{{ b.title }} ({{ b.author_display_name }})</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label for="fb2" style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #333; font-weight: 500;">
+      Slot 3
+      <select id="fb2" name="slot_2" style="padding: 12px 14px; border: 1px solid #D4D4D4; border-radius: 10px; font: 400 15px Inter, sans-serif; background: #fff; outline: none;">
+        <option value="">-- Select a story --</option>
+        {% for b in books %}
+        <option value="{{ b.id }}" {% if selected_books.2 == b.id or forloop.counter == 3 %}selected{% endif %}>{{ b.title }} ({{ b.author_display_name }})</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label for="fb3" style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #333; font-weight: 500;">
+      Slot 4
+      <select id="fb3" name="slot_3" style="padding: 12px 14px; border: 1px solid #D4D4D4; border-radius: 10px; font: 400 15px Inter, sans-serif; background: #fff; outline: none;">
+        <option value="">-- Select a story --</option>
+        {% for b in books %}
+        <option value="{{ b.id }}" {% if selected_books.3 == b.id or forloop.counter == 4 %}selected{% endif %}>{{ b.title }} ({{ b.author_display_name }})</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+
+  <!-- Poem of the Day -->
+  <div style="display: flex; flex-direction: column; gap: 14px;">
+    <b style="font: 600 22px Newsreader, 'Noto Serif Ethiopic', 'Nyala', 'Abyssinica SIL', serif; color: #111;">Poem of the day</b>
+    
+    <label for="pd" style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #333; font-weight: 500;">
+      Poem
+      <select id="pd" name="poem_id" style="padding: 12px 14px; border: 1px solid #D4D4D4; border-radius: 10px; font: 400 15px Inter, sans-serif; background: #fff; outline: none;">
+        <option value="">-- Select a poem --</option>
+        {% for p in poems %}
+        <option value="{{ p.id }}" {% if current_poem_id == p.id or forloop.first %}selected{% endif %}>{{ p.title }} ({{ p.author_display_name }})</option>
+        {% endfor %}
+      </select>
+    </label>
+
+    <label for="pdd" style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #333; font-weight: 500;">
+      Show on
+      <input id="pdd" name="poem_date" type="date" value="{{ today_date }}" style="padding: 12px 14px; border: 1px solid #D4D4D4; border-radius: 10px; font: 400 15px Inter, sans-serif; outline: none;">
+    </label>
+  </div>
+
+  <!-- Daily Writing Prompt -->
+  <div style="display: flex; flex-direction: column; gap: 14px;">
+    <b style="font: 600 22px Newsreader, 'Noto Serif Ethiopic', 'Nyala', 'Abyssinica SIL', serif; color: #111;">Daily writing prompt</b>
+    
+    <label for="dp" style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #333; font-weight: 500;">
+      Today’s prompt
+      <textarea id="dp" name="prompt_text" placeholder="Write about a letter that arrived twenty years too late..." style="min-height: 100px; padding: 12px 14px; border: 1px solid #D4D4D4; border-radius: 10px; font: 400 15px Inter, sans-serif; outline: none; resize: vertical;">{{ current_prompt }}</textarea>
+    </label>
+
+    <label for="dpd" style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #333; font-weight: 500;">
+      Show on
+      <input id="dpd" name="prompt_date" type="date" value="{{ today_date }}" style="padding: 12px 14px; border: 1px solid #D4D4D4; border-radius: 10px; font: 400 15px Inter, sans-serif; outline: none;">
+    </label>
+  </div>
+
+  <button type="submit" class="btn-action btn-primary" style="align-self: flex-start; padding: 12px 26px;">
+    Save changes
+  </button>
+</form>
+{% endblock %}

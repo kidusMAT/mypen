@@ -1,0 +1,93 @@
+{% extends 'newapp/admin_base.html' %}
+
+{% block title %}Mypen Admin Payouts{% endblock %}
+
+{% block admin_content %}
+<h1 class="page-title">Payouts</h1>
+<p class="page-sub">Writers asking to withdraw to Telebirr</p>
+
+<!-- Stat Card -->
+<div style="display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 32px;">
+  <div style="flex: 1 1 240px; max-width: 340px; padding: 22px 26px; border: 1px solid #ECECEC; border-radius: 16px; background: #fff;">
+    <b id="pendingTotalDisplay" style="font: 600 34px Newsreader, 'Noto Serif Ethiopic', 'Nyala', 'Abyssinica SIL', serif; color: #111;">{{ pending_total }} birr</b><br>
+    <span id="pendingCountDisplay" style="color: #666; font-size: 14px;">Waiting ({{ pending_count }} requests)</span>
+  </div>
+</div>
+
+<!-- Payouts List -->
+<div id="payoutsList" style="display: flex; flex-direction: column;">
+  {% for p in payouts %}
+  <div class="payout-row" id="payout-row-{{ p.id }}" style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 18px 0; border-bottom: 1px solid #ECECEC;">
+    <span style="flex: 2 1 220px; min-width: 0;">
+      <b style="font-size: 16px; color: #111; display: block; margin-bottom: 2px;">{{ p.writer_name }}</b>
+      <span style="font-size: 13px; color: #666;">
+        {{ p.provider|default:'Telebirr' }} {{ p.phone }} · requested {{ p.date_requested|default:p.time_ago }}
+      </span>
+    </span>
+
+    <b style="flex: 0 0 120px; font-size: 16px; color: #111;">
+      {{ p.amount }} birr
+    </b>
+
+    <div class="payout-actions-{{ p.id }}" style="display: {% if p.resolved %}none{% else %}flex{% endif %}; gap: 8px;">
+      <button type="button" onclick="handlePayout('{{ p.id }}', 'approve', {{ p.amount }})" class="btn-action btn-primary">
+        Approve
+      </button>
+      <button type="button" onclick="handlePayout('{{ p.id }}', 'reject', {{ p.amount }})" class="btn-action">
+        Reject
+      </button>
+    </div>
+
+    <div class="payout-result-{{ p.id }}" style="display: {% if p.resolved %}block{% else %}none{% endif %}; font-size: 14px; font-weight: 600; color: #666;">
+      <span id="payout-status-{{ p.id }}">{% if p.status == 'approved' %}Approved and paid{% else %}{{ p.status|capfirst }}{% endif %}</span>
+    </div>
+  </div>
+  {% empty %}
+  <div style="padding: 32px 0; color: #888; font-size: 15px;">
+    No pending payout requests right now.
+  </div>
+  {% endfor %}
+</div>
+
+<p style="margin: 32px 0 0; color: #71717A; font-size: 13px;">
+  Check the Telebirr or CBE Birr account number before you approve a disbursement.
+</p>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  let pendingCount = {{ pending_count|default:0 }};
+  let pendingTotal = {{ pending_total|default:0 }};
+
+  function handlePayout(id, action, amount) {
+    const actionGroup = document.querySelector('.payout-actions-' + id);
+    const resultBox = document.querySelector('.payout-result-' + id);
+    const statusText = document.getElementById('payout-status-' + id);
+
+    if (actionGroup) actionGroup.style.display = 'none';
+    if (statusText) statusText.textContent = action === 'approve' ? 'Approved and paid' : 'Rejected';
+    if (resultBox) {
+      resultBox.style.display = 'block';
+      resultBox.style.color = action === 'approve' ? '#1E5A3A' : '#8A1C1C';
+    }
+
+    if (pendingCount > 0) {
+      pendingCount--;
+      pendingTotal = Math.max(0, pendingTotal - amount);
+      const totalEl = document.getElementById('pendingTotalDisplay');
+      const countEl = document.getElementById('pendingCountDisplay');
+      if (totalEl) totalEl.textContent = pendingTotal + ' birr';
+      if (countEl) countEl.textContent = 'Waiting (' + pendingCount + ' requests)';
+    }
+
+    fetch('/portal/payouts/action/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': '{{ csrf_token }}'
+      },
+      body: JSON.stringify({ payout_id: id, action: action })
+    }).catch(err => console.log('Payout action handled'));
+  }
+</script>
+{% endblock %}
