@@ -654,8 +654,8 @@
                         {% if script.genre %}
                         <div>Genre: <b style="color: #111;">{{ script.genre }}</b></div>
                         {% endif %}
-                        {% if script.script_format != 'EPISODIC' and script.page_count %}
-                        <div>Pages: <b id="script-page-count-display" style="color: #111;">{{ script.page_count }} pages</b></div>
+                        {% if script.script_format != 'EPISODIC' %}
+                        <div>Pages: <b id="script-page-count-display" style="color: #111;">{{ script.page_count|default:1 }} page{{ script.page_count|default:1|pluralize }}</b></div>
                         {% endif %}
                         <div>Reads: <b style="color: #111;">{{ script.views }}</b></div>
                     </div>
@@ -947,6 +947,8 @@
             if (pgCountEl) {
                 pgCountEl.textContent = pages.length + ' page' + (pages.length === 1 ? '' : 's');
             }
+            const totalSheets = pages.length + 1;
+            document.querySelectorAll('.page-total-count').forEach(el => { el.textContent = totalSheets; });
 
             const scenesData = [];
             const castSet = new Set();

@@ -358,7 +358,7 @@
                 <b class="script-title">{{ script.title }}</b>
                 <span class="script-author">{% if script.author %}{{ script.author_display_name }}{% else %}Unknown{% endif %}</span>
                 <span class="script-meta">
-                    {{ script.get_script_format_display|default:script.script_format|default:"Screenplay" }}{% if script.script_format == 'EPISODIC' and script.episode_count_attr %} · {{ script.episode_count_attr }} episode{{ script.episode_count_attr|pluralize }}{% elif script.page_count %} · {{ script.page_count }} pages{% endif %}
+                    {{ script.get_script_format_display|default:script.script_format|default:"Screenplay" }}{% if script.script_format == 'EPISODIC' and script.episode_count_attr %} · {{ script.episode_count_attr }} episode{{ script.episode_count_attr|pluralize }}{% elif script.page_count %} · {{ script.page_count }} page{{ script.page_count|pluralize }}{% endif %}
                 </span>
             </a>
             {% empty %}

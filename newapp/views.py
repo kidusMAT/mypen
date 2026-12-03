@@ -2918,7 +2918,7 @@ def contest_detail(request, contest_id):
         elif contest.contest_type == 'SCRIPT':
             for s in Script.objects.filter(author=request.user, status='PUBLISHED').order_by('-created_at'):
                 fmt = s.get_script_format_display()
-                pg = f"{s.page_count} pages" if s.page_count else fmt
+                pg = f"{s.page_count} page{'' if s.page_count == 1 else 's'}" if s.page_count else fmt
                 user_works.append({'id': s.id, 'title': s.title, 'meta': f"{fmt} · {pg}" if s.page_count else fmt})
         elif contest.contest_type == 'POEM':
             for p in Poem.objects.filter(author=request.user, status__in=['PUBLISHED', 'FINISHED']).order_by('-created_at'):
