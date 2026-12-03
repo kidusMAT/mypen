@@ -693,6 +693,9 @@
                         Interested in optioning, staging, or table reading this project? Reach out to {{ script.author.username }}.
                     </p>
                     <a href="{% url 'profile_view' script.author.username %}" class="btn-contact-writer">View Writer Profile</a>
+                    {% if script.author.authorprofile.telebirr_number or script.author.authorprofile.cbe_account %}
+                    <a href="{% url 'support_writer_user' script.author.username %}" class="btn-contact-writer" style="display:block;text-align:center;border:1px solid #3B3BDB;background:#fff;color:#3B3BDB;margin-top:8px;">Support the Writer</a>
+                    {% endif %}
                 </div>
             </aside>
         </div>

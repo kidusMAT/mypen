@@ -471,6 +471,9 @@
                     <button type="button" onclick="toggleBookmark()" id="btn-bookmark" class="btn-poem-action {% if bookmarked %}active{% endif %}">
                         {% if bookmarked %}Saved{% else %}Save to Library{% endif %}
                     </button>
+                    {% if poem.author.authorprofile.telebirr_number or poem.author.authorprofile.cbe_account %}
+                    <a href="{% url 'support_writer_user' poem.author.username %}" class="btn-poem-action" style="background:#F1F0FB;color:#3B3BDB;border-color:#D8D6F8;text-decoration:none;">Support the writer</a>
+                    {% endif %}
                     <a href="{% url 'poems' %}" class="btn-poem-action" style="text-decoration: none;">More poems &rarr;</a>
                 </div>
             </div>

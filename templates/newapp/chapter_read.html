@@ -267,13 +267,14 @@ body {
             {% endfor %}
 
             <!-- Support Author Box -->
-            {% if book.author.username %}
+            {% if book.author.authorprofile.telebirr_number or book.author.authorprofile.cbe_account %}
             <div style="margin:48px 0 24px;padding:24px 28px;border:1px solid #ECECEC;border-radius:18px;background:#FAFAFD;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
               <div>
                 <b style="font:600 20px Newsreader,serif;display:block;color:#111;margin-bottom:4px;">Enjoyed this chapter?</b>
-                <span style="font-size:14px;color:#555;">Support {{ book.author.authorprofile.pen_name|default:book.author.username }} to keep creating stories.</span>
+                <span style="font-size:14px;color:#555;">Support {{ book.author.authorprofile.pen_name|default:book.author.username }} directly (off-platform).</span>
               </div>
               <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <a href="{% url 'support_writer_user' book.author.username %}" style="background:#3B3BDB;color:#fff;padding:10px 20px;border-radius:10px;text-decoration:none;font:500 14px Inter,sans-serif;display:inline-block;">Support the writer</a>
               </div>
             </div>
             {% endif %}

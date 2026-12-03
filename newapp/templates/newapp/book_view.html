@@ -254,7 +254,8 @@ body {
             <span id="like-icon" style="color:{% if user_liked %}#ef4444{% else %}inherit{% endif %}">{% if user_liked %}♥{% else %}♡{% endif %}</span> <span id="like-count">{{ total_likes }}</span> like{{ total_likes|pluralize }}
           </button>
 
-          {% if book.author.username %}
+          {% if book.author.authorprofile.telebirr_number or book.author.authorprofile.cbe_account %}
+          <a href="{% url 'support_writer_user' book.author.username %}" style="background:#F1F0FB;color:#3B3BDB;padding:13px 24px;border-radius:12px;border:1px solid #D8D6F8;text-decoration:none;font:500 15px Inter,sans-serif;display:inline-block">Support the writer</a>
           {% endif %}
         </div>
       </div>
