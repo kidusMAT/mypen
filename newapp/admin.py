@@ -1,11 +1,13 @@
 from django.contrib import admin
 from django import forms
 
-from .models import AuthorProfile, Book, Chapter, Contest, ContestParticipant, Script, Poem
+from .models import AuthorProfile, Book, Chapter, Contest, ContestParticipant, Script, Poem, DailyPrompt, PromptResponse
 
 admin.site.register(AuthorProfile)
 admin.site.register(Book)
 admin.site.register(Chapter)
+admin.site.register(DailyPrompt)
+admin.site.register(PromptResponse)
 
 class ContestAdminForm(forms.ModelForm):
     class Meta:

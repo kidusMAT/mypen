@@ -23,6 +23,9 @@ class AuthorProfile(models.Model):
             )
         ]
     )
+    telebirr_number = models.CharField(max_length=30, blank=True, default='')
+    cbe_account = models.CharField(max_length=50, blank=True, default='')
+    support_note = models.CharField(max_length=200, blank=True, default='')
 
     def __str__(self):
         return f"{self.user.username}'s Profile"
@@ -434,3 +437,31 @@ class BookReviewRating(models.Model):
 
     def __str__(self):
         return f"{self.user.username} rated {self.book_review.title} {self.rating}"
+
+
+class DailyPrompt(models.Model):
+    prompt_text = models.TextField()
+    show_date = models.DateField(unique=True)
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-show_date']
+
+    def __str__(self):
+        return f"{self.show_date}: {self.prompt_text[:50]}"
+
+
+class PromptResponse(models.Model):
+    prompt = models.ForeignKey(DailyPrompt, related_name='responses', on_delete=models.CASCADE)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True)
+    author_name = models.CharField(max_length=150, default='Anonymous')
+    answer_text = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.author_name} on {self.prompt.show_date}"

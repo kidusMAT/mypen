@@ -73,12 +73,15 @@ class AuthorProfileForm(forms.ModelForm):
 
     class Meta:
         model = AuthorProfile
-        fields = ['pen_name', 'bio', 'profile_picture', 'phone_number']
+        fields = ['pen_name', 'bio', 'profile_picture', 'phone_number', 'telebirr_number', 'cbe_account', 'support_note']
         widgets = {
             'pen_name': forms.TextInput(attrs={'class': 'form-input', 'placeholder': 'Your Pen Name'}),
             'bio': forms.Textarea(attrs={'class': 'form-textarea', 'placeholder': 'Tell us about yourself...', 'rows': 4}),
             'profile_picture': forms.FileInput(attrs={'class': 'form-input', 'accept': 'image/*'}),
             'phone_number': forms.TextInput(attrs={'class': 'form-input', 'placeholder': '+999999999'}),
+            'telebirr_number': forms.TextInput(attrs={'class': 'form-input', 'placeholder': '+251 9... or 09...'}),
+            'cbe_account': forms.TextInput(attrs={'class': 'form-input', 'placeholder': '1000...'}),
+            'support_note': forms.TextInput(attrs={'class': 'form-input', 'placeholder': 'Optional note for readers'}),
         }
 
     def __init__(self, *args, **kwargs):

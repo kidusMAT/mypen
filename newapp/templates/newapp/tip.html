@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Support {{ author_name }} - Mypen</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap">
+<style>
+body {
+    margin: 0;
+    font-family: Inter, sans-serif;
+    background: #fff;
+    color: #111;
+}
+* { box-sizing: border-box; }
+.sidebar-link {
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 15px;
+    text-decoration: none;
+    color: #555;
+    background: transparent;
+    font-weight: 400;
+    display: block;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+.sidebar-link:hover { background: #F7F7F7; color: #111; }
+.sidebar-link.active { background: #F1F0FB; color: #3B3BDB; font-weight: 600; }
+.section-label {
+    padding: 14px 14px 4px;
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #6B6B6B;
+    display: block;
+}
+.mp-mob {
+    display: none;
+    flex: 1 1 100%;
+    box-sizing: border-box;
+    padding: 10px 16px;
+    border-bottom: 1px solid #ECECEC;
+    background: #fff;
+}
+.mp-mob summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    list-style: none;
+    cursor: pointer;
+    min-height: 44px;
+}
+.mp-mob summary::marker, .mp-mob summary::-webkit-details-marker { display: none; content: ""; }
+.mp-mob .mp-btn {
+    padding: 10px 18px;
+    border: 1px solid #D4D4D4;
+    border-radius: 10px;
+    font: 600 14px Inter, sans-serif;
+    color: #111;
+}
+.mp-mob nav { display: flex; flex-direction: column; gap: 2px; padding: 12px 0; }
+.mp-mob .nav-label {
+    padding: 12px 14px 4px;
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #6B6B6B;
+    font-weight: 600;
+}
+.mp-mob .nav-link {
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 15px;
+    text-decoration: none;
+    color: #555;
+    display: block;
+}
+@media (max-width: 900px) {
+    .mypen-layout { display: flex !important; flex-direction: column !important; flex-wrap: nowrap !important; }
+    .mypen-sidebar { display: none !important; }
+    .mp-mob { display: block !important; flex: 0 0 auto !important; width: 100% !important; }
+    .mypen-main, main { flex: 1 1 auto !important; width: 100% !important; padding: 28px 20px !important; min-width: 0 !important; max-width: 100% !important; }
+    .mypen-main h1, main h1 { font-size: 32px !important; line-height: 1.15 !important; }
+}
+</style>
+</head>
+<body>
+<div class="mypen-layout" style="display:flex;flex-wrap:wrap;width:100%;min-height:1000px;background:#fff">
+  <header class="mp-mob">
+    <details>
+      <summary>
+        <span style="font:600 28px Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif;color:#111">Mypen</span>
+        <span class="mp-btn">Menu</span>
+      </summary>
+      <nav>
+        <span class="nav-label">Explore</span>
+        <a href="{% url 'index' %}" class="nav-link">Home</a>
+        <a href="{% url 'discover' %}" class="nav-link">Discover</a>
+        <a href="{% url 'trending' %}" class="nav-link">Trending</a>
+        <a href="{% url 'poems' %}" class="nav-link">Poems</a>
+        <a href="{% url 'scripts' %}" class="nav-link">Scripts</a>
+        <a href="{% url 'books' %}" class="nav-link">Books</a>
+        <a href="{% url 'confessions' %}" class="nav-link">Confessions</a>
+        <a href="{% url 'movie_reviews' %}" class="nav-link">Reviews</a>
+        <a href="{% url 'search' %}" class="nav-link">Search</a>
+        <span class="nav-label">You</span>
+        <a href="{% url 'library' %}" class="nav-link">Library</a>
+        <a href="{% url 'write' %}" class="nav-link">Write</a>
+        <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+        <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
+        <a href="{% if user.is_authenticated %}{% url 'edit_profile' %}{% else %}{% url 'account_login' %}{% endif %}" class="nav-link">Settings</a>
+        <span class="nav-label">Community</span>
+        <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+        <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
+        <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
+        <a href="{% url 'authors_list' %}" class="nav-link active">Author profile</a>
+      </nav>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;padding-bottom:12px">
+        <a href="{% url 'write' %}" style="flex:1;text-align:center;background:#3B3BDB;color:#fff;padding:12px 16px;border-radius:12px;text-decoration:none;font-size:15px;font-weight:500">Start writing</a>
+        {% if user.is_authenticated %}
+        <a href="{% url 'account_logout' %}" style="flex:1;text-align:center;color:#111;padding:10px 16px;border:1px solid #E2E2E2;border-radius:12px;text-decoration:none;font-size:14px">Sign out</a>
+        {% else %}
+        <a href="{% url 'account_login' %}" style="flex:1;text-align:center;color:#111;padding:10px 16px;border:1px solid #E2E2E2;border-radius:12px;text-decoration:none;font-size:14px">Sign in</a>
+        {% endif %}
+      </div>
+    </details>
+  </header>
+
+  <aside class="mypen-sidebar" style="flex:0 0 240px;box-sizing:border-box;padding:32px 20px;border-right:1px solid #ECECEC;display:flex;flex-direction:column;gap:20px">
+    <a href="{% url 'index' %}" style="font:600 30px Newsreader,serif;color:#111;text-decoration:none;padding-left:14px">Mypen</a>
+    <nav style="display:flex;flex-direction:column;gap:2px">
+      <span class="section-label">Explore</span>
+      <a href="{% url 'index' %}" class="sidebar-link">Home</a>
+      <a href="{% url 'discover' %}" class="sidebar-link">Discover</a>
+      <a href="{% url 'trending' %}" class="sidebar-link">Trending</a>
+      <a href="{% url 'poems' %}" class="sidebar-link">Poems</a>
+      <a href="{% url 'scripts' %}" class="sidebar-link">Scripts</a>
+      <a href="{% url 'books' %}" class="sidebar-link">Books</a>
+      <a href="{% url 'confessions' %}" class="sidebar-link">Confessions</a>
+      <a href="{% url 'movie_reviews' %}" class="sidebar-link">Reviews</a>
+      <a href="{% url 'search' %}" class="sidebar-link">Search</a>
+
+      <span class="section-label">You</span>
+      <a href="{% url 'library' %}" class="sidebar-link">Library</a>
+      <a href="{% url 'write' %}" class="sidebar-link">Write</a>
+      <a href="{% url 'dashboard' %}" class="sidebar-link">Dashboard</a>
+      <a href="{% url 'notifications' %}" class="sidebar-link">Notifications</a>
+      <a href="{% if user.is_authenticated %}{% url 'edit_profile' %}{% else %}{% url 'account_login' %}{% endif %}" class="sidebar-link">Settings</a>
+
+      <span class="section-label">Community</span>
+      <a href="{% url 'daily_prompt' %}" class="sidebar-link">Daily prompt</a>
+      <a href="{% url 'contest_list' %}" class="sidebar-link">Contests</a>
+      <a href="{% url 'writing_tips' %}" class="sidebar-link">Writing tips</a>
+      <a href="{% url 'authors_list' %}" class="sidebar-link active">Author profile</a>
+    </nav>
+    <a href="{% url 'write' %}" style="text-align:center;background:#3B3BDB;color:#fff;padding:13px;border-radius:12px;text-decoration:none;font-size:15px;font-weight:500">Start writing</a>
+    {% if user.is_authenticated %}
+    <a href="{% url 'profile_view' user.username %}" style="text-align:center;color:#111;padding:10px;text-decoration:none;font-size:14px;border:1px solid #E2E2E2;border-radius:12px">{{ user.username }}</a>
+    {% else %}
+    <a href="{% url 'account_login' %}" style="text-align:center;color:#111;padding:10px;text-decoration:none;font-size:14px;border:1px solid #E2E2E2;border-radius:12px">Sign in</a>
+    {% endif %}
+    <div style="font-size:13px;line-height:2;padding-left:14px">
+      <a href="{% url 'about' %}" style="color:#555;text-decoration:none">About</a><br>
+      <a href="{% url 'privacy' %}" style="color:#555;text-decoration:none">Privacy &amp; terms</a><br>
+      <a href="{% url 'contact' %}" style="color:#555;text-decoration:none">Contact</a><br>
+    </div>
+  </aside>
+
+  <main class="mypen-main" style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:48px 56px;max-width:780px">
+    <a href="{% url 'profile_view' author.username %}" style="display:inline-flex;align-items:center;gap:6px;color:#555;text-decoration:none;font-size:14px;margin-bottom:28px">&larr; Back to {{ author_name }}'s profile</a>
+
+    <div style="display:flex;align-items:center;gap:20px;margin-bottom:28px;flex-wrap:wrap">
+      <div style="width:72px;height:72px;border-radius:50%;background:#E4E2FB;display:flex;align-items:center;justify-content:center;font:600 30px Newsreader,serif;color:#111;overflow:hidden;flex-shrink:0">
+        {% if author_pic %}
+        <img src="{{ author_pic }}" alt="{{ author_name }}" style="width:100%;height:100%;object-fit:cover">
+        {% else %}
+        {{ author_initial }}
+        {% endif %}
+      </div>
+      <div>
+        <h1 style="margin:0;font:600 36px/1.15 Newsreader,serif">Support {{ author_name }}</h1>
+        <p style="margin:6px 0 0;color:#555;font-size:15px">Send direct appreciation straight to the writer.</p>
+      </div>
+    </div>
+
+    {% if support_note %}
+    <div style="padding:18px 22px;border-radius:14px;background:#F7F7FC;border:1px solid #E4E2FB;margin-bottom:24px;font:400 15px/1.6 Inter,sans-serif;color:#222">
+      "{{ support_note }}"
+    </div>
+    {% endif %}
+
+    {% if telebirr_number or cbe_account %}
+    <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:28px">
+      {% if telebirr_number %}
+      <div style="padding:20px 22px;border:1px solid #ECECEC;border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:#FAFAFA">
+        <div>
+          <span style="display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#6B6B6B;margin-bottom:4px">Telebirr</span>
+          <span style="font:600 20px Inter,sans-serif;color:#111">{{ telebirr_number }}</span>
+        </div>
+        <button type="button" onclick="copySupportDetail(this, '{{ telebirr_number|escapejs }}')" style="padding:10px 18px;border-radius:10px;border:1px solid #D4D4D4;background:#fff;color:#111;font:500 14px Inter,sans-serif;cursor:pointer">Copy number</button>
+      </div>
+      {% endif %}
+
+      {% if cbe_account %}
+      <div style="padding:20px 22px;border:1px solid #ECECEC;border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:#FAFAFA">
+        <div>
+          <span style="display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#6B6B6B;margin-bottom:4px">Commercial Bank of Ethiopia (CBE)</span>
+          <span style="font:600 20px Inter,sans-serif;color:#111">{{ cbe_account }}</span>
+        </div>
+        <button type="button" onclick="copySupportDetail(this, '{{ cbe_account|escapejs }}')" style="padding:10px 18px;border-radius:10px;border:1px solid #D4D4D4;background:#fff;color:#111;font:500 14px Inter,sans-serif;cursor:pointer">Copy account</button>
+      </div>
+      {% endif %}
+    </div>
+
+    <p style="font-size:13px;line-height:1.6;color:#6B6B6B;border-top:1px solid #ECECEC;padding-top:18px;margin:0">
+      Direct support goes straight to the writer via your own Telebirr or banking app. Mypen does not process, hold, or take a cut of payments.
+    </p>
+    {% else %}
+    <div style="padding:28px;border:1px solid #ECECEC;border-radius:16px;background:#FAFAFA">
+      <p style="margin:0 0 14px;color:#555;font-size:15px">{{ author_name }} has not added direct support details yet.</p>
+      {% if is_self %}
+      <a href="{% url 'edit_profile' %}" style="display:inline-block;padding:11px 20px;border-radius:10px;background:#3B3BDB;color:#fff;text-decoration:none;font:500 14px Inter,sans-serif">Add Telebirr / CBE in Edit profile</a>
+      {% endif %}
+    </div>
+    {% endif %}
+  </main>
+</div>
+
+<script>
+function copySupportDetail(btn, value) {
+    if (!navigator.clipboard) return;
+    navigator.clipboard.writeText(value).then(function() {
+        const orig = btn.innerText;
+        btn.innerText = 'Copied';
+        btn.style.borderColor = '#3B3BDB';
+        btn.style.color = '#3B3BDB';
+        setTimeout(function() {
+            btn.innerText = orig;
+            btn.style.borderColor = '#D4D4D4';
+            btn.style.color = '#111';
+        }, 1800);
+    });
+}
+</script>
+</body>
+</html>

@@ -488,27 +488,29 @@ def earnings(request):
 
 
 def support_writer(request, username=None):
-    author = None
+    from .models import AuthorProfile
     if username:
-        author = User.objects.filter(username=username).first()
-    if not author and request.user.is_authenticated:
+        author = get_object_or_404(User, username=username)
+    elif request.user.is_authenticated:
         author = request.user
-    
-    author_name = "ጻድቁ ሃበሻ"
-    author_pic = None
-    author_initial = "ጻ"
-    
-    if author:
-        author_name = author.authorprofile.pen_name if hasattr(author, 'authorprofile') and author.authorprofile.pen_name else (author.get_full_name() or author.username)
-        if hasattr(author, 'authorprofile') and author.authorprofile.profile_picture:
-            author_pic = author.authorprofile.profile_picture.url
-        author_initial = author_name[0] if author_name else "W"
+    else:
+        return redirect('authors_list')
+
+    profile, _ = AuthorProfile.objects.get_or_create(user=author)
+    author_name = profile.pen_name or author.get_full_name() or author.username
+    author_pic = profile.profile_picture.url if profile.profile_picture else None
+    author_initial = author_name[:1].upper() if author_name else "W"
 
     context = {
         'author': author,
+        'profile': profile,
         'author_name': author_name,
         'author_pic': author_pic,
         'author_initial': author_initial,
+        'telebirr_number': profile.telebirr_number,
+        'cbe_account': profile.cbe_account,
+        'support_note': profile.support_note,
+        'is_self': request.user == author,
     }
     return render(request, 'newapp/tip.html', context)
 
@@ -3013,6 +3015,8 @@ def notifications_page(request):
 
 def daily_prompt(request):
     import datetime
+    from .models import DailyPrompt, PromptResponse
+
     prompts_pool = [
         "Write about a door that has never been opened until tonight.",
         "Describe a character who realizes they were in someone else's memory all along.",
@@ -3024,34 +3028,87 @@ def daily_prompt(request):
     ]
     today = datetime.date.today()
     prompt_index = (today.year * 365 + today.timetuple().tm_yday) % len(prompts_pool)
-    today_prompt = prompts_pool[prompt_index]
-    
+
+    prompt_obj = DailyPrompt.objects.filter(show_date=today).first()
+    if not prompt_obj:
+        prompt_obj = DailyPrompt.objects.filter(show_date__lte=today).order_by('-show_date').first()
+
+    today_prompt = prompt_obj.prompt_text if prompt_obj else prompts_pool[prompt_index]
+
     submitted = False
     user_answer = ""
     session_answers = request.session.get('daily_prompt_answers', {})
     today_key = today.isoformat()
-    
+
     if request.method == 'POST':
         user_answer = request.POST.get('answer', '').strip()
         if user_answer:
+            if not prompt_obj:
+                prompt_obj, _ = DailyPrompt.objects.get_or_create(
+                    show_date=today,
+                    defaults={'prompt_text': today_prompt}
+                )
+            if request.user.is_authenticated:
+                author_name = (
+                    request.user.authorprofile.pen_name
+                    if hasattr(request.user, 'authorprofile') and request.user.authorprofile.pen_name
+                    else request.user.username
+                )
+            else:
+                author_name = "Anonymous"
+            PromptResponse.objects.create(
+                prompt=prompt_obj,
+                user=request.user if request.user.is_authenticated else None,
+                author_name=author_name,
+                answer_text=user_answer
+            )
             session_answers[today_key] = user_answer
             request.session['daily_prompt_answers'] = session_answers
             submitted = True
+    elif request.user.is_authenticated and prompt_obj:
+        existing = PromptResponse.objects.filter(prompt=prompt_obj, user=request.user).first()
+        if existing:
+            submitted = True
+            user_answer = existing.answer_text
     elif today_key in session_answers:
         submitted = True
         user_answer = session_answers[today_key]
-        
-    community_answers = [
-        {"author": "Elena Vance", "text": "The brass handle was cold, coated with decades of salt mist. When it finally clicked, the silence inside was heavier than the sea outside."},
-        {"author": "Marcus Sterling", "text": "She didn't run. She only watched the fog curl under the doorframe like smoke from an unlit hearth."},
-        {"author": "Aria Thorne", "text": "We always thought the lock was keeping something in. It wasn't until the hinges broke that we realized it was keeping us out."}
-    ]
-    if submitted and user_answer:
-        user_name = request.user.username if request.user.is_authenticated else "You"
-        community_answers.insert(0, {"author": user_name, "text": user_answer})
 
-    streak_count = 5 if submitted else 4
-    days_status = [True, True, True, True, submitted, False, False]
+    community_answers = []
+    if prompt_obj:
+        for resp in prompt_obj.responses.all()[:30]:
+            community_answers.append({
+                "author": resp.author_name,
+                "text": resp.answer_text
+            })
+
+    # Compute real streak and 7-day dots from DB (authenticated) or session (anonymous)
+    if request.user.is_authenticated:
+        answered_dates = set(
+            PromptResponse.objects.filter(user=request.user)
+            .values_list('prompt__show_date', flat=True)
+        )
+        if today_key in session_answers:
+            answered_dates.add(today)
+        streak_count = 0
+        check_day = today if (today in answered_dates) else (today - datetime.timedelta(days=1))
+        while check_day in answered_dates:
+            streak_count += 1
+            check_day -= datetime.timedelta(days=1)
+        days_status = [
+            (today - datetime.timedelta(days=offset)) in answered_dates
+            for offset in range(6, -1, -1)
+        ]
+    else:
+        streak_count = 0
+        check_day = today if submitted else (today - datetime.timedelta(days=1))
+        while check_day.isoformat() in session_answers:
+            streak_count += 1
+            check_day -= datetime.timedelta(days=1)
+        days_status = [
+            (today - datetime.timedelta(days=offset)).isoformat() in session_answers
+            for offset in range(6, -1, -1)
+        ]
 
     return render(request, 'newapp/daily_prompt.html', {
         'today_prompt': today_prompt,
@@ -3092,18 +3149,18 @@ def staff_member_only(view_func):
 
 @staff_member_only
 def admin_home(request):
-    # Live stats
-    writers_count = User.objects.filter(models.Q(book__isnull=False) | models.Q(script__isnull=False) | models.Q(poem__isnull=False)).distinct().count()
-    if writers_count == 0:
-        writers_count = User.objects.count()
+    from django.utils.timesince import timesince
+
+    # Live DB stats (no hardcoded fallbacks)
+    writers_count = User.objects.filter(
+        models.Q(book__isnull=False) | models.Q(script__isnull=False) | models.Q(poem__isnull=False)
+    ).distinct().count()
 
     stories_count = (
         Book.objects.filter(status='PUBLISHED').count() +
         Script.objects.filter(status='PUBLISHED').count() +
         Poem.objects.filter(status='PUBLISHED').count()
     )
-    if stories_count == 0:
-        stories_count = Book.objects.count() + Script.objects.count() + Poem.objects.count()
 
     readers_count = User.objects.count()
 
@@ -3113,62 +3170,47 @@ def admin_home(request):
     script_views = sum(Script.objects.values_list('views', flat=True)) if Script.objects.exists() else 0
     poem_views = sum(Poem.objects.values_list('views', flat=True)) if Poem.objects.exists() else 0
     total_reads = book_views + chapter_views + script_views + poem_views
-    if total_reads == 0:
-        total_reads = 262
 
-    # Attention counts
-    reports_session = request.session.get('admin_reports', {})
-    pending_reports_count = sum(1 for r in [
-        {"id": "rep-1", "resolved": reports_session.get("rep-1")},
-        {"id": "rep-2", "resolved": reports_session.get("rep-2")},
-        {"id": "rep-3", "resolved": reports_session.get("rep-3")}
-    ] if not r["resolved"])
-
-    payouts_session = request.session.get('admin_payouts', {})
-    pending_payouts_count = sum(1 for p in [
-        {"id": "pay-1", "resolved": payouts_session.get("pay-1")},
-        {"id": "pay-2", "resolved": payouts_session.get("pay-2")},
-        {"id": "pay-3", "resolved": payouts_session.get("pay-3")}
-    ] if not p["resolved"])
+    pending_reports_count = 0
+    pending_payouts_count = 0
 
     recent_cutoff = timezone.now() - timedelta(days=14)
-    new_writers_count = User.objects.filter(date_joined__gte=recent_cutoff).count() or 2
+    new_writers_count = User.objects.filter(date_joined__gte=recent_cutoff).count()
 
-    # Recent activities
-    recent_activities = []
-    latest_chapter = Chapter.objects.filter(status='PUBLISHED').order_by('-created_at').first()
-    if latest_chapter:
-        recent_activities.append({
-            'title': f"{latest_chapter.book.author_display_name} published a new chapter '{latest_chapter.title}'",
-            'time_ago': '2 hours ago'
-        })
-    else:
-        recent_activities.append({
-            'title': "ጻድቁ ሃበሻ published a new chapter in 'ክረምት'",
-            'time_ago': '2 hours ago'
-        })
+    # Recent real DB activities
+    raw_activities = []
+    for ch in Chapter.objects.filter(status='PUBLISHED').select_related('book', 'book__author').order_by('-created_at')[:3]:
+        raw_activities.append((
+            ch.created_at,
+            f"{ch.book.author_display_name} published chapter '{ch.title}' in '{ch.book.title}'"
+        ))
+    for sc in Script.objects.filter(status='PUBLISHED').select_related('author').order_by('-created_at')[:2]:
+        raw_activities.append((
+            sc.created_at,
+            f"{sc.author.username} published script '{sc.title}'"
+        ))
+    for pm in Poem.objects.filter(status='PUBLISHED').select_related('author').order_by('-created_at')[:2]:
+        raw_activities.append((
+            pm.created_at,
+            f"{pm.author.username} published poem '{pm.title}'"
+        ))
+    for u in User.objects.order_by('-date_joined')[:2]:
+        raw_activities.append((
+            u.date_joined,
+            f"{u.username} joined Mypen"
+        ))
 
-    latest_user = User.objects.order_by('-date_joined').first()
-    if latest_user:
-        recent_activities.append({
-            'title': f"{latest_user.username} joined Mypen",
-            'time_ago': '5 hours ago'
-        })
-
-    recent_activities.append({
-        'title': "ተክለወልድ ተክለአልፋ requested a payout of 1,250 birr via Telebirr",
-        'time_ago': '1 day ago'
-    })
-    recent_activities.append({
-        'title': "Reader flagged a comment for review: 'Spam link'",
-        'time_ago': '2 days ago'
-    })
+    raw_activities.sort(key=lambda item: item[0], reverse=True)
+    recent_activities = [
+        {'title': title, 'time_ago': f"{timesince(dt)} ago"}
+        for dt, title in raw_activities[:5]
+    ]
 
     context = {
         'active_tab': 'overview',
-        'writers_count': writers_count or 7,
-        'stories_count': stories_count or 4,
-        'readers_count': readers_count or 464,
+        'writers_count': writers_count,
+        'stories_count': stories_count,
+        'readers_count': readers_count,
         'total_reads': total_reads,
         'pending_reports_count': pending_reports_count,
         'pending_payouts_count': pending_payouts_count,
@@ -3180,42 +3222,8 @@ def admin_home(request):
 
 @staff_member_only
 def admin_reports(request):
-    reports_session = request.session.get('admin_reports', {})
-
-    initial_reports = [
-        {
-            'id': 'rep-1',
-            'kind': 'Comment',
-            'reason': 'Spam link',
-            'by': 'Alemayehu',
-            'text': 'Check out this website for easy earnings: http://external-link.example.com',
-            'time_ago': '10 mins ago',
-            'resolved': 'rep-1' in reports_session,
-            'result': reports_session.get('rep-1', '')
-        },
-        {
-            'id': 'rep-2',
-            'kind': 'Confession',
-            'reason': 'Harassment',
-            'by': 'Anonymous Reader',
-            'text': 'Some people in our department never deserve the scholarships they got...',
-            'time_ago': '2 hours ago',
-            'resolved': 'rep-2' in reports_session,
-            'result': reports_session.get('rep-2', '')
-        },
-        {
-            'id': 'rep-3',
-            'kind': 'Story',
-            'reason': 'Copied from another writer',
-            'by': 'Bethlehem',
-            'text': 'The opening paragraph of Chapter 2 is copied verbatim from an existing novel.',
-            'time_ago': 'Yesterday',
-            'resolved': 'rep-3' in reports_session,
-            'result': reports_session.get('rep-3', '')
-        }
-    ]
-
-    open_count = sum(1 for r in initial_reports if not r['resolved'])
+    initial_reports = []
+    open_count = 0
 
     context = {
         'active_tab': 'reports',
@@ -3527,8 +3535,12 @@ def admin_contests(request):
 
 @staff_member_only
 def admin_featured(request):
+    from .models import DailyPrompt
+    from django.utils.dateparse import parse_date
+
     saved = False
-    today_date = timezone.now().strftime('%Y-%m-%d')
+    today_obj = timezone.localdate()
+    today_date = today_obj.strftime('%Y-%m-%d')
 
     if request.method == 'POST':
         slot_0 = request.POST.get('slot_0')
@@ -3536,7 +3548,9 @@ def admin_featured(request):
         slot_2 = request.POST.get('slot_2')
         slot_3 = request.POST.get('slot_3')
         poem_id = request.POST.get('poem_id')
-        prompt_text = request.POST.get('prompt_text')
+        prompt_text = (request.POST.get('prompt_text') or '').strip()
+        prompt_date_str = request.POST.get('prompt_date') or today_date
+        parsed_date = parse_date(prompt_date_str) or today_obj
 
         # Update handpicked on selected books
         selected_ids = [int(sid) for sid in (slot_0, slot_1, slot_2, slot_3) if sid and sid.isdigit()]
@@ -3549,7 +3563,10 @@ def admin_featured(request):
             Poem.objects.filter(id=int(poem_id)).update(handpicked=True)
 
         if prompt_text:
-            request.session['admin_daily_prompt'] = prompt_text
+            DailyPrompt.objects.update_or_create(
+                show_date=parsed_date,
+                defaults={'prompt_text': prompt_text, 'created_by': request.user}
+            )
 
         saved = True
 
@@ -3565,7 +3582,8 @@ def admin_featured(request):
     handpicked_poem = Poem.objects.filter(handpicked=True).first()
     current_poem_id = handpicked_poem.id if handpicked_poem else (poems.first().id if poems.exists() else None)
 
-    current_prompt = request.session.get('admin_daily_prompt', "The door in the old stone wall had no keyhole, only a dial with three letters. When you turned it today, it moved.")
+    db_prompt = DailyPrompt.objects.filter(show_date=today_obj).first() or DailyPrompt.objects.first()
+    current_prompt = db_prompt.prompt_text if db_prompt else ""
 
     context = {
         'active_tab': 'featured',
@@ -3613,10 +3631,16 @@ def admin_settings(request):
             request.session['admin_genres'] = genres
         saved = True
 
-    # Team members
+    # Real staff/admin team members from DB
+    staff_users = User.objects.filter(models.Q(is_staff=True) | models.Q(is_superuser=True)).order_by('-is_superuser', 'username')
     team_members = [
-        {'id': 1, 'name': 'Mypen Administrator', 'email': 'admin@mypen.et', 'role': 'Admin'},
-        {'id': 2, 'name': 'Content Reviewer', 'email': 'moderator@mypen.et', 'role': 'Moderator'},
+        {
+            'id': u.id,
+            'name': u.get_full_name() or u.username,
+            'email': u.email or '',
+            'role': 'Admin' if u.is_superuser else 'Staff'
+        }
+        for u in staff_users
     ]
     if request.user.is_authenticated:
         team_members.insert(0, {

@@ -438,6 +438,10 @@
                     <b class="answer-author">{{ ans.author }}</b>
                     {{ ans.text }}
                 </div>
+                {% empty %}
+                <div class="answer-card" style="color: #666;">
+                    No answers posted yet. Be the first to answer today's prompt!
+                </div>
                 {% endfor %}
             </div>
 

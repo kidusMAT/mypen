@@ -458,6 +458,26 @@
                 <textarea name="bio" id="id_bio" rows="3" placeholder="Tell readers a bit about yourself…" class="form-input" style="resize: vertical; min-height: 80px;">{{ form.bio.value|default:'' }}</textarea>
             </div>
 
+            <!-- Direct Reader Support (Off-platform) -->
+            <div style="margin: 24px 0; padding: 20px; border: 1px solid #ECECEC; border-radius: 14px; background: #FAFAFC;">
+                <b style="display: block; font-size: 16px; color: #111; margin-bottom: 4px;">Direct Reader Support (Optional)</b>
+                <p style="margin: 0 0 16px; font-size: 13px; color: #555; line-height: 1.5;">
+                    Share your own Telebirr or CBE account so readers can support you directly. Mypen does not process or hold payments.
+                </p>
+                <div class="form-field">
+                    <label for="id_telebirr_number">Telebirr number</label>
+                    <input type="text" name="telebirr_number" id="id_telebirr_number" value="{{ form.telebirr_number.value|default:'' }}" placeholder="+251 9... or 09..." class="form-input">
+                </div>
+                <div class="form-field">
+                    <label for="id_cbe_account">CBE account number</label>
+                    <input type="text" name="cbe_account" id="id_cbe_account" value="{{ form.cbe_account.value|default:'' }}" placeholder="1000..." class="form-input">
+                </div>
+                <div class="form-field" style="margin-bottom: 0;">
+                    <label for="id_support_note">Support note</label>
+                    <input type="text" name="support_note" id="id_support_note" value="{{ form.support_note.value|default:'' }}" placeholder="Thank you for supporting my writing!" class="form-input">
+                </div>
+            </div>
+
             <!-- Preferences Toggles -->
             <div class="setting-toggle-row">
                 <span class="setting-toggle-label">Email me about new chapters from writers I follow</span>
