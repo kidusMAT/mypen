@@ -1,7 +1,10 @@
 from django.contrib import admin
 from django import forms
 
-from .models import AuthorProfile, Book, Chapter, Contest, ContestParticipant, Script, Poem, DailyPrompt, PromptResponse
+from .models import (
+    AuthorProfile, Book, Chapter, Confession, ConfessionComment, Contest,
+    ContestParticipant, Script, Poem, DailyPrompt, PromptResponse,
+)
 
 admin.site.register(AuthorProfile)
 admin.site.register(Book)
@@ -62,6 +65,37 @@ class PoemAdmin(admin.ModelAdmin):
     list_display = ('title', 'author', 'status', 'handpicked', 'created_at')
     list_filter = ('status', 'handpicked', 'created_at')
     search_fields = ('title', 'author__username')
+
+
+@admin.register(Confession)
+class ConfessionAdmin(admin.ModelAdmin):
+    list_display = ('id', 'short_content', 'user', 'like_count', 'created_at')
+    list_filter = ('created_at',)
+    search_fields = ('content', 'user__username')
+    readonly_fields = ('created_at', 'like_count')
+    filter_horizontal = ('likes',)
+    ordering = ('-created_at',)
+
+    @admin.display(description='Confession')
+    def short_content(self, obj):
+        return obj.content[:80] + ('…' if len(obj.content) > 80 else '')
+
+    @admin.display(description='Likes')
+    def like_count(self, obj):
+        return obj.likes.count()
+
+
+@admin.register(ConfessionComment)
+class ConfessionCommentAdmin(admin.ModelAdmin):
+    list_display = ('id', 'confession', 'user', 'short_content', 'created_at')
+    list_filter = ('created_at',)
+    search_fields = ('content', 'user__username', 'confession__content')
+    readonly_fields = ('created_at',)
+    ordering = ('-created_at',)
+
+    @admin.display(description='Comment')
+    def short_content(self, obj):
+        return obj.content[:80] + ('…' if len(obj.content) > 80 else '')
 
 
 # Register your models here.
