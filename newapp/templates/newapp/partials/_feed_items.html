@@ -69,12 +69,8 @@
     <div class="c-actions" role="group" aria-label="Actions">
         <button class="c-action" type="button" data-action="like" data-type="{{ kind }}" data-id="{{ obj.id }}"
             aria-pressed="{% if obj.is_liked %}true{% else %}false{% endif %}">
-            {% if obj.is_liked %}
-            <i class="fa-solid fa-heart" style="color: #ef4444;"></i>
-            {% else %}
-            <i class="fa-regular fa-heart"></i>
-            {% endif %}
-            <span>{{ obj.total_likes|default:0 }}</span>
+            <span class="like-label">{% if obj.is_liked %}Liked{% else %}Like{% endif %}</span>
+            <span class="like-count">{{ obj.total_likes|default:0 }}</span>
         </button>
         <button class="c-action" type="button" data-action="bookmark" data-type="{{ kind }}" data-id="{{ obj.id }}"
             aria-pressed="{% if obj.is_bookmarked %}true{% else %}false{% endif %}">

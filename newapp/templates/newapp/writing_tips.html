@@ -269,6 +269,7 @@
                 <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
                 <span class="nav-label">Community</span>
                 <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+                <a href="{% url 'newsstand' %}" class="nav-link">Newsstand</a>
                 <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
                 <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
             </nav>
@@ -310,6 +311,7 @@
             
             <span class="nav-label">Community</span>
             <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+            <a href="{% url 'newsstand' %}" class="nav-link">Newsstand</a>
             <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
             <a href="{% url 'writing_tips' %}" class="nav-link active">Writing tips</a>
             {% if user.is_authenticated %}

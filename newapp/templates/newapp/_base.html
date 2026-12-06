@@ -352,18 +352,14 @@
                 .then(data => {
                     if (data.liked !== undefined) {
                         const target = event ? event.currentTarget : document.getElementById(`like-btn`);
-                        const icon = target.querySelector('i');
-                        const countSpan = target.querySelector('span');
+                        const label = target.querySelector('.like-label');
+                        const countSpan = target.querySelector('.like-count');
 
                         if (data.liked) {
-                            icon.classList.remove('fa-regular');
-                            icon.classList.add('fa-solid');
-                            icon.style.color = '#ef4444';
+                            if (label) label.textContent = 'Liked';
                             showToast(`You liked this ${type}!`);
                         } else {
-                            icon.classList.remove('fa-solid');
-                            icon.classList.add('fa-regular');
-                            icon.style.color = '';
+                            if (label) label.textContent = 'Like';
                             showToast(`Like removed`);
                         }
                         if (countSpan) countSpan.textContent = data.count;

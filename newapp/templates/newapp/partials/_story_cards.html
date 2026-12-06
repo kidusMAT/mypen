@@ -37,12 +37,8 @@
             </div>
             <div class="metric" onclick="event.stopPropagation(); toggleLike(event, {{ book.id }});"
                 style="cursor: pointer;">
-                {% if user in book.likes.all %}
-                <i class="fa-solid fa-heart" style="color: #e25563;"></i>
-                {% else %}
-                <i class="fa-regular fa-heart"></i>
-                {% endif %}
-                <span>{{ book.total_likes|default:0 }}</span>
+                <span class="like-label">{% if user in book.likes.all %}Liked{% else %}Like{% endif %}</span>
+                <span class="like-count">{{ book.total_likes|default:0 }}</span>
             </div>
             <div class="metric" onclick="event.stopPropagation(); toggleBookmark(event, {{ book.id }});"
                 style="cursor: pointer;">

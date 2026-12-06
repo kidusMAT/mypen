@@ -118,6 +118,7 @@
 
                 <span style="padding:14px 14px 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6B6B6B">Community</span>
                 <a href="{% url 'daily_prompt' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Daily prompt</a>
+                <a href="{% url 'newsstand' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Newsstand</a>
                 <a href="{% url 'contest_list' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Contests</a>
                 <a href="{% url 'writing_tips' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Writing tips</a>
                 <a href="{% if user.is_authenticated %}{% url 'profile_view' user.username %}{% else %}{% url 'account_login' %}{% endif %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Author profile</a>
@@ -160,6 +161,7 @@
 
             <span style="padding:14px 14px 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6B6B6B">Community</span>
             <a href="{% url 'daily_prompt' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Daily prompt</a>
+            <a href="{% url 'newsstand' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Newsstand</a>
             <a href="{% url 'contest_list' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Contests</a>
             <a href="{% url 'writing_tips' %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Writing tips</a>
             <a href="{% if user.is_authenticated %}{% url 'profile_view' user.username %}{% else %}{% url 'account_login' %}{% endif %}" style="padding:9px 14px;border-radius:10px;font-size:15px;text-decoration:none;color:#555;background:transparent;font-weight:400">Author profile</a>

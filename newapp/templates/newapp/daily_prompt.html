@@ -345,6 +345,7 @@
                 <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
                 <span class="nav-label">Community</span>
                 <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+                <a href="{% url 'newsstand' %}" class="nav-link">Newsstand</a>
                 <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
                 <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
             </nav>
@@ -386,6 +387,7 @@
             
             <span class="nav-label">Community</span>
             <a href="{% url 'daily_prompt' %}" class="nav-link active">Daily prompt</a>
+            <a href="{% url 'newsstand' %}" class="nav-link">Newsstand</a>
             <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
             <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
             {% if user.is_authenticated %}
@@ -425,7 +427,7 @@
                     <textarea id="pr" name="answer" placeholder="Write your answer here…" class="prompt-textarea" {% if submitted %}disabled{% endif %}>{{ user_answer }}</textarea>
                     <div style="margin-top: 12px;">
                         {% if submitted %}
-                        <span class="posted-badge">Posted ✓ Come back tomorrow</span>
+                        <span class="posted-badge">Posted. Come back tomorrow</span>
                         {% else %}
                         <button type="submit" class="btn-post-answer">Post my answer</button>
                         {% endif %}

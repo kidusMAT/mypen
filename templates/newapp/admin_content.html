@@ -42,7 +42,7 @@
     </span>
 
     <button type="button" onclick="toggleFeature('{{ c.kind }}', '{{ c.id }}')" id="feat-btn-{{ c.kind }}-{{ c.id }}" class="btn-action" style="min-width: 110px;">
-      {% if c.is_featured %}Featured ✓{% else %}Feature{% endif %}
+      {% if c.is_featured %}Featured{% else %}Feature{% endif %}
     </button>
 
     <button type="button" onclick="toggleHide('{{ c.kind }}', '{{ c.id }}')" id="hide-btn-{{ c.kind }}-{{ c.id }}" class="btn-action" style="min-width: 90px;">
@@ -61,8 +61,8 @@
 <script>
   function toggleFeature(kind, id) {
     const btn = document.getElementById('feat-btn-' + kind + '-' + id);
-    const isFeat = btn.textContent.includes('✓');
-    btn.textContent = isFeat ? 'Feature' : 'Featured ✓';
+    const isFeat = btn.textContent.trim() === 'Featured';
+    btn.textContent = isFeat ? 'Feature' : 'Featured';
     btn.style.color = isFeat ? '#111' : '#3B3BDB';
 
     fetch('/only_for_me/content/toggle-feature/', {

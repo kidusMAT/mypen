@@ -1,0 +1,291 @@
+{% extends 'newapp/admin_base.html' %}
+
+{% block title %}Mypen Admin — Build an issue{% endblock %}
+
+{% block admin_content %}
+<h1 style="margin:0 0 6px;font:600 40px Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif;color:#111">Build an issue</h1>
+<p style="margin:0 0 18px;color:#555;font-size:16px">Pick the paper. The site picks the best of the period. Swap anything.</p>
+
+<div id="paper-pills" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px"></div>
+<p id="paper-line" style="margin:0 0 24px;color:#555;font-size:14px"></p>
+
+<div style="display:flex;flex-wrap:wrap;gap:36px;align-items:flex-start">
+  <div style="flex:3 1 460px;min-width:0">
+    <div id="slots-container"></div>
+
+    <div style="padding:22px;border:1px solid #ECECEC;border-radius:16px;margin-bottom:16px;display:flex;flex-direction:column;gap:10px">
+      <b style="font:600 20px Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif">Your note</b>
+      <label for="nt" style="position:absolute;left:-9999px">Editor note</label>
+      <textarea id="nt" oninput="onNoteInput(this.value)" placeholder="Two to four warm sentences. What you noticed, who wrote well, what is coming." style="min-height:120px;padding:12px;border:1px solid #D4D4D4;border-radius:10px;font:400 16px/1.5 Inter,sans-serif"></textarea>
+      <span id="note-count" style="font-size:13px;color:#555">0 characters. Short and warm works best (at least 20 characters).</span>
+    </div>
+
+    <div style="padding:22px;border:1px solid #ECECEC;border-radius:16px;margin-bottom:16px;display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px">
+        <span style="flex:1 1 220px">
+          <b style="font:600 20px Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif">Three questions</b><br>
+          <span style="font-size:13px;color:#555">Send a writer three questions. Add their answers here.</span>
+        </span>
+        <button type="button" id="toggle-q-btn" onclick="toggleQuestions()" style="padding:10px 16px;min-height:44px;border:1px solid #D4D4D4;border-radius:10px;background:#fff;color:#111;font:400 14px Inter,sans-serif;cursor:pointer">Add this issue</button>
+      </div>
+      <div id="q-fields" style="display:none;flex-direction:column;gap:8px">
+        <input id="q-writer" aria-label="Writer name" placeholder="Writer name" style="padding:12px;border:1px solid #D4D4D4;border-radius:10px;font:400 15px Inter,sans-serif">
+        <input id="q-1" aria-label="Question 1" placeholder="Question 1" style="padding:12px;border:1px solid #D4D4D4;border-radius:10px;font:400 15px Inter,sans-serif">
+        <input id="a-1" aria-label="Answer 1" placeholder="Answer 1" style="padding:12px;border:1px solid #D4D4D4;border-radius:10px;font:400 15px Inter,sans-serif">
+        <input id="q-2" aria-label="Question 2" placeholder="Question 2" style="padding:12px;border:1px solid #D4D4D4;border-radius:10px;font:400 15px Inter,sans-serif">
+        <input id="a-2" aria-label="Answer 2" placeholder="Answer 2" style="padding:12px;border:1px solid #D4D4D4;border-radius:10px;font:400 15px Inter,sans-serif">
+        <input id="q-3" aria-label="Question 3" placeholder="Question 3" style="padding:12px;border:1px solid #D4D4D4;border-radius:10px;font:400 15px Inter,sans-serif">
+        <input id="a-3" aria-label="Answer 3" placeholder="Answer 3" style="padding:12px;border:1px solid #D4D4D4;border-radius:10px;font:400 15px Inter,sans-serif">
+      </div>
+    </div>
+  </div>
+
+  <div style="flex:1 1 280px;max-width:340px;display:flex;flex-direction:column;gap:16px">
+    <div style="padding:22px;border:1px solid #ECECEC;border-radius:16px">
+      <b style="font:600 20px Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif">Ready to publish?</b>
+      <div id="checklist-box" style="margin-top:10px;display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+
+    <div style="padding:22px;border:1px solid #ECECEC;border-radius:16px">
+      <b style="font:600 20px Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif">When</b>
+      <div id="sched-pills" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"></div>
+      <div id="custom-date-wrap" style="display:none;margin-top:10px">
+        <input id="issue-date-input" type="date" value="{{ today_iso }}" style="width:100%;padding:10px 12px;border:1px solid #D4D4D4;border-radius:10px;font:400 14px Inter,sans-serif">
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <a id="preview-issue-link" href="{% url 'sunday_issue' %}" style="padding:10px 16px;min-height:44px;border:1px solid #D4D4D4;border-radius:10px;background:#fff;color:#111;font:400 14px Inter,sans-serif;text-decoration:none;text-align:center;display:inline-flex;align-items:center;justify-content:center">Preview the issue</a>
+      <button type="button" id="publish-issue-btn" onclick="publishIssue()" style="padding:12px 24px;min-height:46px;border:0;border-radius:10px;color:#fff;font:600 15px Inter,sans-serif;cursor:pointer;background:#9A9AD8">Publish now</button>
+      <div id="done-box" style="display:none;padding:16px;border-radius:12px;background:#DDF1E8;font-size:14px;line-height:1.6"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const CAND = {{ candidates_json|safe }};
+const PAPERS = [
+  {
+    key: 'sunday',
+    name: 'The Mypen Sunday',
+    cadence: 'every Sunday, 6:00 AM',
+    when: 'Sunday 6:00 AM',
+    issueUrl: "{% url 'sunday_issue' %}",
+    slots: [
+      ['STORY OF THE WEEK', 'story', 'Most read this week'],
+      ['POEM OF THE WEEK', 'poem', 'Most liked this week'],
+      ['MOST FELT CONFESSION', 'conf', 'Most felt this week']
+    ]
+  },
+  {
+    key: 'screen',
+    name: 'The Mypen Screen',
+    cadence: 'the first Friday of each month',
+    when: 'First Friday, 9:00 AM',
+    issueUrl: "{% url 'screen_issue' %}",
+    slots: [
+      ['SCRIPT OF THE MONTH', 'script', 'Most read script this month'],
+      ['A SCENE TO READ', 'scene', 'A scene from the script'],
+      ['CONTEST WINNERS', 'winners', 'From the latest contest']
+    ]
+  },
+  {
+    key: 'verse',
+    name: 'The Verse',
+    cadence: 'every second Friday',
+    when: 'Second Friday, 9:00 AM',
+    issueUrl: "{% url 'verse_issue' %}",
+    slots: [
+      ['POEM OF THE FORTNIGHT', 'poem', 'Most liked in two weeks'],
+      ['LINE OF THE FORTNIGHT', 'line', 'Most saved line'],
+      ['FIVE MORE TO READ', 'list', 'Readers’ picks']
+    ]
+  },
+  {
+    key: 'night',
+    name: 'The Night Edition',
+    cadence: 'every Thursday, 9:00 PM',
+    when: 'Thursday 9:00 PM',
+    issueUrl: "{% url 'night_issue' %}",
+    slots: [
+      ['THE MOST FELT SLIP', 'conf', 'Most felt this week'],
+      ['WHISPER OF THE WEEK', 'whisper', 'Most hugged reply'],
+      ['LETTER TO A STRANGER', 'letter', 'Written by you']
+    ]
+  }
+];
+
+const NEEDS = { conf: true, whisper: true };
+let state = { paper: 0, pick: [0, 0, 0], checked: false, note: '', qOn: false, sched: 0 };
+
+function escapeHtml(str) {
+  return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+function getCandidate(kind, idx) {
+  const arr = CAND[kind] || [];
+  if (!arr.length) {
+    return { id: null, title: 'No published items yet', by: 'Mypen', stat: '0 items', href: '#', consent: true };
+  }
+  return arr[idx % arr.length];
+}
+
+function renderBuilder() {
+  const P = PAPERS[state.paper];
+
+  // Paper pills
+  document.getElementById('paper-pills').innerHTML = PAPERS.map((p, i) => {
+    const on = state.paper === i;
+    return `<button type="button" onclick="pickPaper(${i})" style="padding:10px 16px;min-height:44px;border-radius:999px;border:1px solid #D4D4D4;background:${on ? '#111' : '#fff'};color:${on ? '#fff' : '#111'};font:400 14px Inter,sans-serif;cursor:pointer">${escapeHtml(p.name)}</button>`;
+  }).join('');
+  document.getElementById('paper-line').textContent = P.name + ' goes out ' + P.cadence + '.';
+  document.getElementById('preview-issue-link').href = P.issueUrl;
+
+  // Slots
+  document.getElementById('slots-container').innerHTML = P.slots.map((sl, i) => {
+    const k = sl[1];
+    const c = getCandidate(k, state.pick[i]);
+    const needs = !!NEEDS[k];
+    const consentHtml = needs ? `
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+        <span style="display:inline-block;padding:5px 12px;border-radius:999px;background:#DDF1E8;color:#1E5A3A;font-size:13px;font-weight:600">Anonymous slip</span>
+        <button type="button" onclick="toggleChecked()" style="padding:10px 16px;min-height:44px;border:1px solid #D4D4D4;border-radius:10px;background:#fff;color:#111;font:400 14px Inter,sans-serif;cursor:pointer">${state.checked ? 'Checked for names and details ✓' : 'I checked it for names and details'}</button>
+      </div>` : '';
+    return `
+      <div style="padding:22px;border:1px solid #ECECEC;border-radius:16px;margin-bottom:16px;display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px">
+          <span style="font:700 12px Inter,sans-serif;letter-spacing:.14em;color:#B5301F">${escapeHtml(sl[0])}</span>
+          <span style="font-size:13px;color:#555">Auto-picked: ${escapeHtml(sl[2].toLowerCase())}</span>
+        </div>
+        <div style="font:600 24px/1.2 Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif">${escapeHtml(c.title)}</div>
+        <div style="font-size:14px;color:#555">${escapeHtml(c.by)} · ${escapeHtml(c.stat)}</div>
+        ${consentHtml}
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button type="button" onclick="swapSlot(${i})" style="padding:10px 16px;min-height:44px;border:1px solid #D4D4D4;border-radius:10px;background:#fff;color:#111;font:400 14px Inter,sans-serif;cursor:pointer">Swap for next best</button>
+          <a href="${c.href}" target="_blank" style="padding:10px 16px;min-height:44px;border:1px solid #D4D4D4;border-radius:10px;background:#fff;color:#111;font:400 14px Inter,sans-serif;text-decoration:none;display:inline-flex;align-items:center">Open it</a>
+        </div>
+      </div>`;
+  }).join('');
+
+  // Checklist
+  const hasNeed = P.slots.some(sl => NEEDS[sl[1]]);
+  const needOk = !hasNeed || state.checked;
+  const noteOk = state.note.trim().length >= 20;
+  const ready = needOk && noteOk;
+
+  const checks = [
+    ['The three main pieces are picked', true],
+    ...(hasNeed ? [['Anything anonymous is checked', needOk]] : []),
+    ['Your note is written', noteOk]
+  ];
+  document.getElementById('checklist-box').innerHTML = checks.map(([label, ok]) => `
+    <div style="display:flex;gap:10px;align-items:center;font-size:14px;color:${ok ? '#111' : '#777'}">
+      <span style="flex:none;width:22px;height:22px;border-radius:50%;background:${ok ? '#2E7D4F' : '#B8B8B8'};color:#fff;font:700 13px Inter,sans-serif;display:inline-flex;align-items:center;justify-content:center">${ok ? '✓' : ''}</span>
+      ${escapeHtml(label)}
+    </div>`).join('');
+
+  // Schedule pills
+  const whenL = ['Publish now', P.when, 'Choose a time'];
+  document.getElementById('sched-pills').innerHTML = whenL.map((w, i) => {
+    const on = state.sched === i;
+    return `<button type="button" onclick="pickSched(${i})" style="padding:10px 16px;min-height:44px;border-radius:999px;border:1px solid #D4D4D4;background:${on ? '#111' : '#fff'};color:${on ? '#fff' : '#111'};font:400 14px Inter,sans-serif;cursor:pointer">${escapeHtml(w)}</button>`;
+  }).join('');
+  document.getElementById('custom-date-wrap').style.display = state.sched === 2 ? 'block' : 'none';
+
+  const pubBtn = document.getElementById('publish-issue-btn');
+  pubBtn.style.background = ready ? '#3B3BDB' : '#9A9AD8';
+  pubBtn.disabled = !ready;
+  pubBtn.textContent = state.sched === 0 ? 'Publish now' : 'Schedule the issue';
+}
+
+function pickPaper(i) {
+  state.paper = i;
+  state.pick = [0, 0, 0];
+  state.checked = false;
+  document.getElementById('done-box').style.display = 'none';
+  renderBuilder();
+}
+
+function swapSlot(i) {
+  state.pick[i] = state.pick[i] + 1;
+  if (NEEDS[PAPERS[state.paper].slots[i][1]]) state.checked = false;
+  renderBuilder();
+}
+
+function toggleChecked() {
+  state.checked = !state.checked;
+  renderBuilder();
+}
+
+function onNoteInput(val) {
+  state.note = val;
+  document.getElementById('note-count').textContent = val.length + ' characters. Short and warm works best (at least 20 characters).';
+  renderBuilder();
+}
+
+function toggleQuestions() {
+  state.qOn = !state.qOn;
+  document.getElementById('q-fields').style.display = state.qOn ? 'flex' : 'none';
+  document.getElementById('toggle-q-btn').textContent = state.qOn ? 'Remove' : 'Add this issue';
+}
+
+function pickSched(i) {
+  state.sched = i;
+  renderBuilder();
+}
+
+function publishIssue() {
+  const P = PAPERS[state.paper];
+  const picks = {};
+  P.slots.forEach((sl, i) => {
+    const c = getCandidate(sl[1], state.pick[i]);
+    if (c && c.id) picks[sl[1]] = c.id;
+  });
+
+  const btn = document.getElementById('publish-issue-btn');
+  btn.disabled = true;
+  btn.textContent = 'Saving...';
+
+  fetch("{% url 'admin_issue_builder' %}", {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-CSRFToken': '{{ csrf_token }}'
+    },
+    body: JSON.stringify({
+      paper_key: P.key,
+      picks: picks,
+      note: state.note,
+      sched_mode: state.sched,
+      issue_date: document.getElementById('issue-date-input').value,
+      writer_name: document.getElementById('q-writer').value,
+      q1: document.getElementById('q-1').value,
+      a1: document.getElementById('a-1').value,
+      q2: document.getElementById('q-2').value,
+      a2: document.getElementById('a-2').value,
+      q3: document.getElementById('q-3').value,
+      a3: document.getElementById('a-3').value
+    })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.ok) {
+      const doneBox = document.getElementById('done-box');
+      doneBox.innerHTML = `${escapeHtml(P.name)} Issue №${data.issue_number} ${state.sched === 0 ? 'is live' : 'is saved as scheduled'}.<br><a href="${data.issue_url}" style="color:#3B3BDB;font-weight:600">View the issue &rarr;</a>`;
+      doneBox.style.display = 'block';
+    } else {
+      alert(data.error || 'Could not save issue.');
+    }
+    renderBuilder();
+  })
+  .catch(() => {
+    alert('Network error while saving issue.');
+    renderBuilder();
+  });
+}
+
+renderBuilder();
+</script>
+{% endblock %}

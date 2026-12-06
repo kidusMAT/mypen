@@ -3,7 +3,8 @@ from django import forms
 
 from .models import (
     AuthorProfile, Book, Chapter, Confession, ConfessionComment, Contest,
-    ContestParticipant, Script, Poem, DailyPrompt, PromptResponse,
+    ContestParticipant, Script, Poem, DailyPrompt, PromptResponse, SundayIssue,
+    ScreenIssue, VerseIssue, NightIssue,
 )
 
 admin.site.register(AuthorProfile)
@@ -11,6 +12,10 @@ admin.site.register(Book)
 admin.site.register(Chapter)
 admin.site.register(DailyPrompt)
 admin.site.register(PromptResponse)
+admin.site.register(SundayIssue)
+admin.site.register(ScreenIssue)
+admin.site.register(VerseIssue)
+admin.site.register(NightIssue)
 
 class ContestAdminForm(forms.ModelForm):
     class Meta:

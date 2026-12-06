@@ -164,6 +164,7 @@ body {
                 <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
                 <span class="nav-label">Community</span>
                 <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+                <a href="{% url 'newsstand' %}" class="nav-link">Newsstand</a>
                 <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
                 <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
             </nav>
@@ -200,6 +201,7 @@ body {
 
       <span class="section-label">Community</span>
       <a href="{% url 'daily_prompt' %}" class="sidebar-link">Daily prompt</a>
+      <a href="{% url 'newsstand' %}" class="sidebar-link">Newsstand</a>
       <a href="{% url 'contest_list' %}" class="sidebar-link">Contests</a>
       <a href="{% url 'writing_tips' %}" class="sidebar-link">Writing tips</a>
       <a href="{% url 'authors_list' %}" class="sidebar-link">Author profile</a>
@@ -247,11 +249,11 @@ body {
           {% endif %}
 
           <button id="bookmark-btn" onclick="toggleSave()" style="background:{% if user_bookmarked %}#F1F0FB{% else %}#fff{% endif %};color:{% if user_bookmarked %}#3B3BDB{% else %}#111{% endif %};padding:13px 24px;border-radius:12px;border:1px solid {% if user_bookmarked %}transparent{% else %}#D4D4D4{% endif %};font:400 15px Inter,sans-serif;cursor:pointer">
-            <span id="bookmark-text">{% if user_bookmarked %}Saved to library ✓{% else %}Save to library{% endif %}</span>
+            <span id="bookmark-text">{% if user_bookmarked %}Saved to library{% else %}Save to library{% endif %}</span>
           </button>
 
           <button id="like-btn" onclick="toggleLike()" style="background:#fff;color:#111;padding:13px 24px;border-radius:12px;border:1px solid #D4D4D4;font:400 15px Inter,sans-serif;cursor:pointer">
-            <span id="like-icon" style="color:{% if user_liked %}#ef4444{% else %}inherit{% endif %}">{% if user_liked %}♥{% else %}♡{% endif %}</span> <span id="like-count">{{ total_likes }}</span> like{{ total_likes|pluralize }}
+            <span id="like-text">{% if user_liked %}Liked{% else %}Like{% endif %}</span> <span id="like-count">{{ total_likes }}</span>
           </button>
 
           {% if book.author.authorprofile.telebirr_number or book.author.authorprofile.cbe_account %}
@@ -333,7 +335,7 @@ function toggleSave() {
             btn.style.background = '#F1F0FB';
             btn.style.color = '#3B3BDB';
             btn.style.borderColor = 'transparent';
-            text.innerText = 'Saved to library ✓';
+            text.innerText = 'Saved to library';
             showToast('Saved to your library!');
         } else {
             btn.style.background = '#fff';
@@ -361,10 +363,9 @@ function toggleLike() {
     .then(r => r.json())
     .then(data => {
         isLiked = data.liked;
-        const icon = document.getElementById('like-icon');
+        const text = document.getElementById('like-text');
         const count = document.getElementById('like-count');
-        icon.innerText = isLiked ? '♥' : '♡';
-        icon.style.color = isLiked ? '#ef4444' : 'inherit';
+        text.innerText = isLiked ? 'Liked' : 'Like';
         count.innerText = data.count;
         showToast(isLiked ? 'Liked story!' : 'Unliked story');
     })

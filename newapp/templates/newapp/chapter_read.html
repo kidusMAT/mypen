@@ -176,6 +176,7 @@ body {
                 <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
                 <span class="nav-label">Community</span>
                 <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+                <a href="{% url 'newsstand' %}" class="nav-link">Newsstand</a>
                 <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
                 <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
             </nav>
@@ -212,6 +213,7 @@ body {
 
       <span class="section-label">Community</span>
       <a href="{% url 'daily_prompt' %}" class="sidebar-link">Daily prompt</a>
+      <a href="{% url 'newsstand' %}" class="sidebar-link">Newsstand</a>
       <a href="{% url 'contest_list' %}" class="sidebar-link">Contests</a>
       <a href="{% url 'writing_tips' %}" class="sidebar-link">Writing tips</a>
       <a href="{% url 'authors_list' %}" class="sidebar-link">Author profile</a>
@@ -290,7 +292,7 @@ body {
               {% if next_chapter %}
               <a href="{% url 'read_chapter' next_chapter.id %}" style="color:#3B3BDB;text-decoration:none;font-weight:600">Next chapter →</a>
               {% else %}
-              <a href="{% url 'view_book_public' book.id %}" style="color:#3B3BDB;text-decoration:none;font-weight:600">Finished story ✓</a>
+              <a href="{% url 'view_book_public' book.id %}" style="color:#3B3BDB;text-decoration:none;font-weight:600">Return to story</a>
               {% endif %}
             </div>
           </article>

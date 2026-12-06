@@ -18,7 +18,7 @@ from django.contrib import admin
 from django.urls import path, include
 from newapp.views import (
     index, trending, scripts , books , poems, write, write_chapter , create_content, discover, feed, dashboard, earnings, support_writer, payout_view, paid_chapter_view, membership_view, commissions_view, manage_book, add_chapter, save_chapter_ajax, add_chapter_ajax, update_book_metadata_ajax, view_book_public, delete_book, delete_script, delete_poem, read_chapter, about, contact, privacy, terms, toggle_like_chapter, toggle_bookmark_book, toggle_like_book, writing_tips, contests, contest_list, contest_detail, join_contest, write_script, save_script_ajax, create_script_ajax, read_script, read_poem, coming_soon, write_poem, create_poem_ajax, save_poem_ajax, toggle_like_script, toggle_bookmark_script, toggle_like_poem, toggle_bookmark_poem, delete_book_ajax, submit_contest_entry, update_phone_number, reviews_page, movie_detail_page, ajax_add_movie, ajax_add_movie_comment, ajax_rate_movie, ajax_delete_movie_comment, book_review_detail_page, ajax_add_book_review, ajax_add_book_comment, ajax_rate_book_review, ajax_delete_book_comment, ajax_delete_profile_comment, profile_view, edit_profile, add_profile_comment, get_profile_comments_ajax, authors_list, confessions_page, get_confessions_ajax, get_confession_comments_ajax, add_confession_ajax, toggle_like_confession, add_confession_comment_ajax, ajax_delete_confession, ajax_delete_confession_comment, ajax_delete_movie, ajax_delete_book_review, ajax_delete_contest, ajax_upload_cover, ajax_remove_cover, ajax_update_status, write_episode, read_episode, save_episode_ajax, add_episode_ajax, manage_script, ajax_live_search, create_contest, manage_contests, edit_contest, library_view, search_page, notifications_page, daily_prompt,
-    admin_home, admin_reports, admin_reports_resolve, admin_content, admin_content_toggle_feature, admin_content_toggle_hide, admin_users, admin_users_toggle_status, admin_payouts, admin_payouts_action, admin_contests, admin_featured, admin_settings
+    admin_home, admin_reports, admin_reports_resolve, admin_content, admin_content_toggle_feature, admin_content_toggle_hide, admin_users, admin_users_toggle_status, admin_payouts, admin_payouts_action, admin_contests, admin_featured, admin_settings, admin_issue_builder, sunday_issue, sunday_archive, screen_issue, newsstand, verse_issue, night_issue
 )
 from django.views.generic.base import RedirectView
 
@@ -38,6 +38,7 @@ urlpatterns = [
     # path('only_for_me/payouts/action/', admin_payouts_action, name='admin_payouts_action'),
     path('only_for_me/contests/', admin_contests, name='admin_contests'),
     path('only_for_me/featured/', admin_featured, name='admin_featured'),
+    path('only_for_me/issues/', admin_issue_builder, name='admin_issue_builder'),
     path('only_for_me/settings/', admin_settings, name='admin_settings'),
     path('only_for_me/', admin.site.urls),
     path('', index, name='index'),
@@ -48,6 +49,17 @@ urlpatterns = [
     path('search/', search_page, name='search'),
     path('notifications/', notifications_page, name='notifications'),
     path('prompt/', daily_prompt, name='daily_prompt'),
+    path('daily-prompt/', daily_prompt),
+    path('papers/', newsstand, name='newsstand'),
+    path('verse/', verse_issue, name='verse_issue'),
+    path('verse/<int:issue_number>/', verse_issue, name='verse_issue_detail'),
+    path('night/', night_issue, name='night_issue'),
+    path('night/<int:issue_number>/', night_issue, name='night_issue_detail'),
+    path('sunday/', sunday_issue, name='sunday_issue'),
+    path('sunday/archive/', sunday_archive, name='sunday_archive'),
+    path('sunday/<int:issue_number>/', sunday_issue, name='sunday_issue_detail'),
+    path('screen/', screen_issue, name='screen_issue'),
+    path('screen/<int:issue_number>/', screen_issue, name='screen_issue_detail'),
     path('ajax/live-search/', ajax_live_search, name='ajax_live_search'),
     path('feed/', feed, name='feed'),
     path('dashboard/', dashboard, name='dashboard'),

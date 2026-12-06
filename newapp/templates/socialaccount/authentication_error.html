@@ -1,13 +1,14 @@
 {% extends "account/base.html" %}
 {% load i18n %}
 
-{% block title %}{% trans "Social Network Login Failure" %}{% endblock %}
+{% block title %}{% trans "Sign in error - Mypen" %}{% endblock %}
 
 {% block account_content %}
-<h1>{% trans "Login Failure" %}</h1>
-<p>{% trans "An error occurred while attempting to login via your social network account." %}</p>
+<h1>{% trans "Could not finish signing in" %}</h1>
+<p>{% trans "Your sign-in session expired or didn't match (for example, refreshing an old Google callback link or switching between localhost and 127.0.0.1). Please start again from the sign-in page." %}</p>
 
-<div class="account-links">
-    <a href="{% url 'account_login' %}">{% trans "Try Again" %}</a>
+<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;">
+  <a href="{% url 'account_login' %}" style="flex:1;text-align:center;background:#3B3BDB;color:#fff;padding:13px 20px;border-radius:12px;text-decoration:none;font:500 15px Inter,sans-serif;">{% trans "Try signing in again" %}</a>
+  <a href="{% url 'index' %}" style="flex:1;text-align:center;background:#fff;color:#111;padding:13px 20px;border:1px solid #D4D4D4;border-radius:12px;text-decoration:none;font:500 15px Inter,sans-serif;">{% trans "Back to home" %}</a>
 </div>
 {% endblock %}

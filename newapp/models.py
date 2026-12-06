@@ -465,3 +465,79 @@ class PromptResponse(models.Model):
 
     def __str__(self):
         return f"{self.author_name} on {self.prompt.show_date}"
+
+
+class SundayIssue(models.Model):
+    issue_number = models.PositiveIntegerField(unique=True)
+    issue_date = models.DateField()
+    featured_book = models.ForeignKey(Book, null=True, blank=True, on_delete=models.SET_NULL)
+    featured_poem = models.ForeignKey(Poem, null=True, blank=True, on_delete=models.SET_NULL)
+    featured_confession = models.ForeignKey(Confession, null=True, blank=True, on_delete=models.SET_NULL)
+    editor_note = models.TextField(blank=True, default='')
+    editor_name = models.CharField(max_length=120, blank=True, default='Mypen Editorial')
+    interview_writer_name = models.CharField(max_length=120, blank=True, default='')
+    question_1 = models.CharField(max_length=255, blank=True, default='')
+    answer_1 = models.TextField(blank=True, default='')
+    question_2 = models.CharField(max_length=255, blank=True, default='')
+    answer_2 = models.TextField(blank=True, default='')
+    question_3 = models.CharField(max_length=255, blank=True, default='')
+    answer_3 = models.TextField(blank=True, default='')
+    is_published = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-issue_number']
+
+    def __str__(self):
+        return f"Issue №{self.issue_number} ({self.issue_date})"
+
+
+class ScreenIssue(models.Model):
+    issue_number = models.PositiveIntegerField(unique=True)
+    issue_date = models.DateField()
+    featured_script = models.ForeignKey(Script, null=True, blank=True, on_delete=models.SET_NULL)
+    scene_excerpt = models.TextField(blank=True, default='')
+    editor_note = models.TextField(blank=True, default='')
+    editor_name = models.CharField(max_length=120, blank=True, default='Mypen Editorial')
+    is_published = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-issue_number']
+
+    def __str__(self):
+        return f"Screen Issue №{self.issue_number} ({self.issue_date})"
+
+
+class VerseIssue(models.Model):
+    issue_number = models.PositiveIntegerField(unique=True)
+    issue_date = models.DateField()
+    featured_poem = models.ForeignKey(Poem, null=True, blank=True, on_delete=models.SET_NULL)
+    line_of_fortnight = models.TextField(blank=True, default='')
+    poet_question = models.CharField(max_length=255, blank=True, default='')
+    poet_answer = models.TextField(blank=True, default='')
+    editor_note = models.TextField(blank=True, default='')
+    is_published = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-issue_number']
+
+    def __str__(self):
+        return f"The Verse Issue №{self.issue_number} ({self.issue_date})"
+
+
+class NightIssue(models.Model):
+    issue_number = models.PositiveIntegerField(unique=True)
+    issue_date = models.DateField()
+    whisper_text = models.TextField(blank=True, default='')
+    letter_text = models.TextField(blank=True, default='')
+    editor_name = models.CharField(max_length=120, blank=True, default='Mypen Editorial')
+    is_published = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-issue_number']
+
+    def __str__(self):
+        return f"The Night Edition Issue №{self.issue_number} ({self.issue_date})"

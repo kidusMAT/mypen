@@ -3658,3 +3658,736 @@ def admin_settings(request):
         'saved': saved,
     }
     return render(request, 'newapp/admin_settings.html', context)
+
+
+def sunday_issue(request, issue_number=None):
+    import html as html_lib
+    import re
+    from django.utils import timezone
+    from django.utils.html import strip_tags
+    from .models import SundayIssue
+
+    if issue_number is not None:
+        issue = get_object_or_404(SundayIssue, issue_number=issue_number, is_published=True)
+    else:
+        issue = SundayIssue.objects.filter(is_published=True).order_by('-issue_number').first()
+
+    # Featured book (Story of the week)
+    book = issue.featured_book if (issue and issue.featured_book) else (
+        Book.objects.filter(status__in=['PUBLISHED', 'FINISHED'])
+        .order_by('-handpicked', '-views', '-created_at')
+        .first()
+        or Book.objects.order_by('-views', '-created_at').first()
+    )
+    book_excerpt = ''
+    book_author_name = ''
+    if book:
+        book_author_name = (
+            book.author.authorprofile.pen_name
+            if hasattr(book.author, 'authorprofile') and book.author.authorprofile.pen_name
+            else (book.author.get_full_name() or book.author.username)
+        )
+        first_ch = book.chapters.order_by('order', 'id').first()
+        raw_text = first_ch.content if first_ch and first_ch.content else (book.description or '')
+        clean_text = re.sub(r'\s+', ' ', html_lib.unescape(strip_tags(raw_text))).strip()
+        book_excerpt = (clean_text[:220].rsplit(' ', 1)[0] + '…') if len(clean_text) > 220 else clean_text
+
+    # Featured poem (Poem of the week)
+    poem = issue.featured_poem if (issue and issue.featured_poem) else (
+        Poem.objects.filter(status__in=['PUBLISHED', 'FINISHED'])
+        .order_by('-handpicked', '-created_at')
+        .first()
+        or Poem.objects.order_by('-created_at').first()
+    )
+    poem_lines = []
+    poem_author_name = ''
+    if poem:
+        poem_author_name = (
+            poem.author.authorprofile.pen_name
+            if hasattr(poem.author, 'authorprofile') and poem.author.authorprofile.pen_name
+            else (poem.author.get_full_name() or poem.author.username)
+        )
+        raw_poem = poem.content or ''
+        raw_poem = re.sub(r'</(p|div|li|h\d)>|<br\s*/?>', '\n', raw_poem, flags=re.IGNORECASE)
+        clean_poem = html_lib.unescape(strip_tags(raw_poem))
+        poem_lines = [ln.strip() for ln in clean_poem.splitlines() if ln.strip()][:4]
+
+    # Most felt confession
+    confession = issue.featured_confession if (issue and issue.featured_confession) else (
+        Confession.objects.annotate(num_likes=models.Count('likes'))
+        .order_by('-num_likes', '-created_at')
+        .first()
+    )
+    confession_likes = confession.likes.count() if confession else 0
+    confession_liked = (
+        request.user.is_authenticated and confession and confession.likes.filter(id=request.user.id).exists()
+    )
+
+    today = timezone.localdate()
+    display_issue_number = issue.issue_number if issue else 1
+    display_issue_date = issue.issue_date if issue else today
+    editor_note = (
+        issue.editor_note
+        if (issue and issue.editor_note)
+        else "Every Sunday we gather the stories, verses, and quiet confessions that moved Mypen readers most this week. Thank you for reading, writing, and showing up for Ethiopian storytelling."
+    )
+    editor_name = issue.editor_name if (issue and issue.editor_name) else "Mypen Editorial"
+
+    interview = None
+    if issue and issue.interview_writer_name:
+        interview = {
+            'writer_name': issue.interview_writer_name,
+            'qa': [
+                {'q': issue.question_1, 'a': issue.answer_1},
+                {'q': issue.question_2, 'a': issue.answer_2},
+                {'q': issue.question_3, 'a': issue.answer_3},
+            ],
+        }
+
+    older_issues = SundayIssue.objects.filter(is_published=True).order_by('-issue_number')
+
+    context = {
+        'issue': issue,
+        'issue_number': display_issue_number,
+        'issue_date': display_issue_date,
+        'book': book,
+        'book_author_name': book_author_name,
+        'book_excerpt': book_excerpt,
+        'poem': poem,
+        'poem_author_name': poem_author_name,
+        'poem_lines': poem_lines,
+        'confession': confession,
+        'confession_likes': confession_likes,
+        'confession_liked': confession_liked,
+        'editor_note': editor_note,
+        'editor_name': editor_name,
+        'interview': interview,
+        'older_issues': older_issues,
+    }
+    return render(request, 'newapp/sunday_issue.html', context)
+
+
+def sunday_archive(request):
+    from django.utils import timezone
+    from .models import SundayIssue
+
+    issues_qs = SundayIssue.objects.filter(is_published=True).select_related(
+        'featured_book', 'featured_poem', 'featured_confession'
+    ).order_by('-issue_number')
+
+    fallback_book = (
+        Book.objects.filter(status__in=['PUBLISHED', 'FINISHED'])
+        .order_by('-handpicked', '-views', '-created_at')
+        .first()
+        or Book.objects.order_by('-views', '-created_at').first()
+    )
+    fallback_poem = (
+        Poem.objects.filter(status__in=['PUBLISHED', 'FINISHED'])
+        .order_by('-handpicked', '-created_at')
+        .first()
+        or Poem.objects.order_by('-created_at').first()
+    )
+    fallback_confession = (
+        Confession.objects.annotate(num_likes=models.Count('likes'))
+        .order_by('-num_likes', '-created_at')
+        .first()
+    )
+
+    def _serialize_issue(iss):
+        b = (iss.featured_book if iss and iss.featured_book else fallback_book)
+        p = (iss.featured_poem if iss and iss.featured_poem else fallback_poem)
+        c = (iss.featured_confession if iss and iss.featured_confession else fallback_confession)
+        c_text = (c.content or '').strip() if c else ''
+        if len(c_text) > 70:
+            c_text = c_text[:70].rsplit(' ', 1)[0] + '…'
+        return {
+            'issue_number': iss.issue_number if iss else 1,
+            'issue_date': iss.issue_date if iss else timezone.localdate(),
+            'story_title': b.title if b else 'Featured story',
+            'poem_title': p.title if p else 'Featured poem',
+            'confession_preview': c_text or 'Community confessions on Mypen',
+            'has_db_issue': iss is not None,
+        }
+
+    issues_list = [_serialize_issue(iss) for iss in issues_qs]
+    if not issues_list:
+        issues_list = [_serialize_issue(None)]
+
+    return render(request, 'newapp/sunday_archive.html', {
+        'latest_issue': issues_list[0],
+        'earlier_issues': issues_list[1:],
+    })
+
+
+def screen_issue(request, issue_number=None):
+    import html as html_lib
+    import re
+    from django.utils import timezone
+    from django.utils.html import strip_tags
+    from .models import ScreenIssue
+
+    if issue_number is not None:
+        issue = get_object_or_404(ScreenIssue, issue_number=issue_number, is_published=True)
+    else:
+        issue = ScreenIssue.objects.filter(is_published=True).order_by('-issue_number').first()
+
+    script = (
+        issue.featured_script
+        if (issue and issue.featured_script)
+        else (
+            Script.objects.filter(status='PUBLISHED')
+            .order_by('-handpicked', '-views', '-created_at')
+            .first()
+            or Script.objects.order_by('-views', '-created_at').first()
+        )
+    )
+
+    script_author_name = ''
+    scene_excerpt = ''
+    if script:
+        script_author_name = (
+            script.author.authorprofile.pen_name
+            if hasattr(script.author, 'authorprofile') and script.author.authorprofile.pen_name
+            else (script.author.get_full_name() or script.author.username)
+        )
+        if issue and issue.scene_excerpt:
+            scene_excerpt = issue.scene_excerpt.strip()
+        else:
+            raw = script.content or ''
+            raw = re.sub(r'</(p|div|li|h\d)>|<br\s*/?>', '\n', raw, flags=re.IGNORECASE)
+            clean = html_lib.unescape(strip_tags(raw))
+            lines = [ln.rstrip() for ln in clean.splitlines()]
+            # Trim leading blank lines and take up to 14 lines
+            while lines and not lines[0].strip():
+                lines.pop(0)
+            scene_excerpt = '\n'.join(lines[:14]).strip()
+
+    winners_qs = Contest.objects.filter(winner__isnull=False).select_related('winner').order_by('-end_date', '-created_at')[:3]
+    contest_winners = []
+    badge_colors = {
+        'BOOK': '#E4E2FB',
+        'POEM': '#FFE7D6',
+        'SCRIPT': '#DDF1E8',
+    }
+    for c in winners_qs:
+        w_name = (
+            c.winner.authorprofile.pen_name
+            if hasattr(c.winner, 'authorprofile') and c.winner.authorprofile.pen_name
+            else (c.winner.get_full_name() or c.winner.username)
+        )
+        contest_winners.append({
+            'contest_id': c.id,
+            'type_label': (c.contest_type or 'SCRIPT').upper(),
+            'badge_bg': badge_colors.get((c.contest_type or '').upper(), '#E4E2FB'),
+            'title': c.title,
+            'winner_name': w_name,
+            'prize': c.prize or 'Featured Winner',
+        })
+
+    next_contest = (
+        Contest.objects.filter(status='ACTIVE').order_by('end_date', '-created_at').first()
+        or Contest.objects.order_by('-created_at').first()
+    )
+
+    display_issue_number = issue.issue_number if issue else 1
+    display_issue_date = issue.issue_date if issue else timezone.localdate()
+    editor_note = (
+        issue.editor_note
+        if (issue and issue.editor_note)
+        else "This month on The Mypen Screen, we spotlight bold Ethiopian screenwriters bringing sharp dialogue and vivid scenes to the page. Explore the featured script, read a scene, and check out our latest contest winners."
+    )
+    editor_name = issue.editor_name if (issue and issue.editor_name) else "Mypen Editorial"
+
+    return render(request, 'newapp/screen_issue.html', {
+        'issue': issue,
+        'issue_number': display_issue_number,
+        'issue_date': display_issue_date,
+        'script': script,
+        'script_author_name': script_author_name,
+        'scene_excerpt': scene_excerpt,
+        'contest_winners': contest_winners,
+        'next_contest': next_contest,
+        'editor_note': editor_note,
+        'editor_name': editor_name,
+    })
+
+
+def newsstand(request):
+    from django.urls import reverse
+    from .models import SundayIssue, ScreenIssue
+
+    sunday = SundayIssue.objects.filter(is_published=True).order_by('-issue_number').first()
+    screen = ScreenIssue.objects.filter(is_published=True).order_by('-issue_number').first()
+
+    top_book = (
+        sunday.featured_book if (sunday and sunday.featured_book)
+        else (Book.objects.filter(status__in=['PUBLISHED', 'FINISHED']).order_by('-handpicked', '-views', '-created_at').first()
+              or Book.objects.order_by('-views', '-created_at').first())
+    )
+    poems_qs = list(
+        Poem.objects.filter(status__in=['PUBLISHED', 'FINISHED']).order_by('-handpicked', '-created_at')[:3]
+    ) or list(Poem.objects.order_by('-created_at')[:3])
+    top_poem = (sunday.featured_poem if (sunday and sunday.featured_poem) else (poems_qs[0] if poems_qs else None))
+    second_poem = poems_qs[1] if len(poems_qs) > 1 else top_poem
+
+    confessions_qs = list(
+        Confession.objects.annotate(num_likes=models.Count('likes')).order_by('-num_likes', '-created_at')[:3]
+    )
+    top_confession = (
+        sunday.featured_confession if (sunday and sunday.featured_confession)
+        else (confessions_qs[0] if confessions_qs else None)
+    )
+    second_confession = confessions_qs[1] if len(confessions_qs) > 1 else top_confession
+
+    top_script = (
+        screen.featured_script if (screen and screen.featured_script)
+        else (Script.objects.filter(status='PUBLISHED').order_by('-handpicked', '-views', '-created_at').first()
+              or Script.objects.order_by('-views', '-created_at').first())
+    )
+    latest_contest = Contest.objects.filter(status='ACTIVE').order_by('-created_at').first() or Contest.objects.order_by('-created_at').first()
+
+    def _snip(text, fallback):
+        t = (text or '').strip()
+        if not t:
+            return fallback
+        return (t[:48].rsplit(' ', 1)[0] + '…') if len(t) > 48 else t
+
+    papers = [
+        {
+            'key': 'sunday',
+            'name': 'The Mypen Sunday',
+            'cadence': 'EVERY SUNDAY · WEEKLY',
+            'paper': '#FBF8F1',
+            'ink': '#1A1612',
+            'acc': '#B5301F',
+            'rule': '#D9D0BC',
+            'mast': "900 30px 'Playfair Display',Georgia,serif",
+            'href': reverse('sunday_issue'),
+            'items': [
+                ('STORY', top_book.title if top_book else 'Featured story of the week'),
+                ('POEM', top_poem.title if top_poem else 'Featured poem of the week'),
+                ('CONFESSION', _snip(top_confession.content if top_confession else '', 'Most felt confession')),
+            ],
+        },
+        {
+            'key': 'screen',
+            'name': 'The Mypen Screen',
+            'cadence': 'FIRST FRIDAY · MONTHLY',
+            'paper': '#F2EFE6',
+            'ink': '#17201C',
+            'acc': '#1F6F5C',
+            'rule': '#CFC9B6',
+            'mast': "700 24px 'Courier Prime','Courier New',monospace",
+            'href': reverse('screen_issue'),
+            'items': [
+                ('SCRIPT', top_script.title if top_script else 'Script of the month'),
+                ('SCENE', _snip(top_script.description if top_script else '', 'A scene to read in full')),
+                ('WINNERS', latest_contest.title if latest_contest else 'Monthly contest spotlight'),
+            ],
+        },
+        {
+            'key': 'verse',
+            'name': 'The Verse',
+            'cadence': 'EVERY SECOND FRIDAY',
+            'paper': '#F8F1F4',
+            'ink': '#241420',
+            'acc': '#6B2D5C',
+            'rule': '#DCCBD3',
+            'mast': "italic 800 36px 'Playfair Display',Georgia,serif",
+            'href': reverse('verse_issue'),
+            'items': [
+                ('POEM', top_poem.title if top_poem else 'Selected verse'),
+                ('LINE', second_poem.title if second_poem else 'Lines from Mypen poets'),
+                ('FIVE MORE', f"{len(poems_qs)} poems curated on Mypen" if poems_qs else 'Browse all poems'),
+            ],
+        },
+        {
+            'key': 'night',
+            'name': 'The Night Edition',
+            'cadence': 'THURSDAY, 9 PM · WEEKLY',
+            'paper': '#14110E',
+            'ink': '#F1E8D8',
+            'acc': '#FFB547',
+            'rule': '#3A3128',
+            'mast': "900 30px 'Playfair Display',Georgia,serif",
+            'href': reverse('night_issue'),
+            'items': [
+                ('SLIPS', _snip(top_confession.content if top_confession else '', 'Late-night anonymous slips')),
+                ('WHISPER', _snip(second_confession.content if second_confession else '', 'Quiet thoughts from readers')),
+                ('LETTER', 'Open confessions & community notes'),
+            ],
+        },
+    ]
+
+    return render(request, 'newapp/newsstand.html', {'papers': papers})
+
+
+def verse_issue(request, issue_number=None):
+    import html as html_lib
+    import re
+    from django.utils import timezone
+    from django.utils.html import strip_tags
+    from .models import VerseIssue
+
+    if issue_number is not None:
+        issue = get_object_or_404(VerseIssue, issue_number=issue_number, is_published=True)
+    else:
+        issue = VerseIssue.objects.filter(is_published=True).order_by('-issue_number').first()
+
+    all_poems = list(
+        Poem.objects.filter(status__in=['PUBLISHED', 'FINISHED'])
+        .order_by('-handpicked', '-created_at')
+    ) or list(Poem.objects.order_by('-created_at'))
+
+    poem = issue.featured_poem if (issue and issue.featured_poem) else (all_poems[0] if all_poems else None)
+
+    def _poet_name(p):
+        if not p:
+            return ''
+        if hasattr(p.author, 'authorprofile') and p.author.authorprofile.pen_name:
+            return p.author.authorprofile.pen_name
+        return p.author.get_full_name() or p.author.username
+
+    def _poem_lines(p, limit=10):
+        if not p or not p.content:
+            return []
+        raw = re.sub(r'</(p|div|li|h\d)>|<br\s*/?>', '\n', p.content, flags=re.IGNORECASE)
+        clean = html_lib.unescape(strip_tags(raw))
+        lines = [ln.strip() for ln in clean.splitlines()]
+        while lines and not lines[0]:
+            lines.pop(0)
+        return lines[:limit]
+
+    poem_author_name = _poet_name(poem)
+    poem_lines = _poem_lines(poem, limit=12)
+    non_empty_lines = [ln for ln in poem_lines if ln]
+    line_of_fortnight = (
+        issue.line_of_fortnight.strip()
+        if (issue and issue.line_of_fortnight)
+        else (non_empty_lines[0] if non_empty_lines else "Words kept close for quiet evenings.")
+    )
+    saved_count = (poem.bookmarks.count() + poem.likes.count()) if poem else 0
+
+    five_more = []
+    for p in all_poems:
+        if poem and p.id == poem.id:
+            continue
+        p_lines = [ln for ln in _poem_lines(p, limit=4) if ln]
+        five_more.append({
+            'id': p.id,
+            'title': p.title,
+            'poet_name': _poet_name(p),
+            'first_line': p_lines[0] if p_lines else p.title,
+        })
+        if len(five_more) >= 5:
+            break
+
+    poet_question = issue.poet_question if (issue and issue.poet_question) else ''
+    poet_answer = issue.poet_answer if (issue and issue.poet_answer) else ''
+    editor_note = (
+        issue.editor_note
+        if (issue and issue.editor_note)
+        else "Every second Friday we gather the poems and single lines that lingered longest with Mypen readers."
+    )
+
+    return render(request, 'newapp/verse_issue.html', {
+        'issue': issue,
+        'issue_number': issue.issue_number if issue else 1,
+        'issue_date': issue.issue_date if issue else timezone.localdate(),
+        'poem': poem,
+        'poem_author_name': poem_author_name,
+        'poem_lines': poem_lines,
+        'line_of_fortnight': line_of_fortnight,
+        'saved_count': saved_count,
+        'five_more': five_more,
+        'poet_question': poet_question,
+        'poet_answer': poet_answer,
+        'editor_note': editor_note,
+    })
+
+
+def night_issue(request, issue_number=None):
+    from django.utils import timezone
+    from .models import NightIssue, ConfessionComment
+
+    if issue_number is not None:
+        issue = get_object_or_404(NightIssue, issue_number=issue_number, is_published=True)
+    else:
+        issue = NightIssue.objects.filter(is_published=True).order_by('-issue_number').first()
+
+    slips_qs = list(
+        Confession.objects.annotate(num_likes=models.Count('likes'))
+        .order_by('-num_likes', '-created_at')[:5]
+    )
+
+    slip_styles = [
+        ('#CFD8E8', '-1.2deg'),
+        ('#F4C9D0', '1.1deg'),
+        ('#F7E3A1', '-0.7deg'),
+        ('#CFE6CF', '1.4deg'),
+        ('#DCCFE8', '-1.5deg'),
+    ]
+
+    slips = []
+    for idx, c in enumerate(slips_qs):
+        bg, rot = slip_styles[idx % len(slip_styles)]
+        slips.append({
+            'id': c.id,
+            'content': c.content,
+            'likes': c.likes.count(),
+            'bg': bg,
+            'rot': rot,
+        })
+
+    top_comment = ConfessionComment.objects.order_by('-created_at').first()
+    whisper_text = (
+        issue.whisper_text.strip()
+        if (issue and issue.whisper_text)
+        else (top_comment.content.strip() if top_comment else "You are doing better than you think, even on the quiet nights when it feels like nobody notices.")
+    )
+    letter_text = (
+        issue.letter_text.strip()
+        if (issue and issue.letter_text)
+        else "If you are still awake reading this, take a breath. You do not have to solve tomorrow tonight. Let the night hold what you cannot carry alone."
+    )
+    editor_name = issue.editor_name if (issue and issue.editor_name) else "Mypen Editorial"
+
+    return render(request, 'newapp/night_issue.html', {
+        'issue': issue,
+        'issue_number': issue.issue_number if issue else 1,
+        'issue_date': issue.issue_date if issue else timezone.localdate(),
+        'slips': slips,
+        'whisper_text': whisper_text,
+        'letter_text': letter_text,
+        'editor_name': editor_name,
+    })
+
+
+@staff_member_only
+def admin_issue_builder(request):
+    from django.urls import reverse
+    from django.utils import timezone
+    from django.utils.dateparse import parse_date
+    from .models import SundayIssue, ScreenIssue, VerseIssue, NightIssue, ConfessionComment
+
+    if request.method == 'POST':
+        try:
+            payload = json.loads(request.body.decode('utf-8'))
+        except Exception:
+            return JsonResponse({'ok': False, 'error': 'Invalid JSON payload.'}, status=400)
+
+        paper_key = payload.get('paper_key', 'sunday')
+        note = (payload.get('note') or '').strip()
+        sched_mode = payload.get('sched_mode', 0)
+        custom_date = parse_date(payload.get('issue_date') or '') if payload.get('issue_date') else None
+        issue_date = custom_date or timezone.localdate()
+        is_published = (sched_mode == 0)
+        editor_name = (
+            request.user.authorprofile.pen_name
+            if hasattr(request.user, 'authorprofile') and request.user.authorprofile.pen_name
+            else (request.user.get_full_name() or request.user.username)
+        )
+        picks = payload.get('picks') or {}
+
+        if paper_key == 'sunday':
+            last_num = SundayIssue.objects.order_by('-issue_number').values_list('issue_number', flat=True).first() or 0
+            obj = SundayIssue.objects.create(
+                issue_number=last_num + 1,
+                issue_date=issue_date,
+                featured_book_id=picks.get('story') or None,
+                featured_poem_id=picks.get('poem') or None,
+                featured_confession_id=picks.get('conf') or None,
+                editor_note=note,
+                editor_name=editor_name,
+                interview_writer_name=(payload.get('writer_name') or '').strip(),
+                question_1=(payload.get('q1') or '').strip(),
+                answer_1=(payload.get('a1') or '').strip(),
+                question_2=(payload.get('q2') or '').strip(),
+                answer_2=(payload.get('a2') or '').strip(),
+                question_3=(payload.get('q3') or '').strip(),
+                answer_3=(payload.get('a3') or '').strip(),
+                is_published=is_published,
+            )
+            url = reverse('sunday_issue_detail', args=[obj.issue_number]) if is_published else reverse('sunday_issue')
+        elif paper_key == 'screen':
+            last_num = ScreenIssue.objects.order_by('-issue_number').values_list('issue_number', flat=True).first() or 0
+            obj = ScreenIssue.objects.create(
+                issue_number=last_num + 1,
+                issue_date=issue_date,
+                featured_script_id=picks.get('script') or None,
+                editor_note=note,
+                editor_name=editor_name,
+                is_published=is_published,
+            )
+            url = reverse('screen_issue_detail', args=[obj.issue_number]) if is_published else reverse('screen_issue')
+        elif paper_key == 'verse':
+            last_num = VerseIssue.objects.order_by('-issue_number').values_list('issue_number', flat=True).first() or 0
+            obj = VerseIssue.objects.create(
+                issue_number=last_num + 1,
+                issue_date=issue_date,
+                featured_poem_id=picks.get('poem') or None,
+                poet_question=(payload.get('q1') or '').strip(),
+                poet_answer=(payload.get('a1') or '').strip(),
+                editor_note=note,
+                is_published=is_published,
+            )
+            url = reverse('verse_issue_detail', args=[obj.issue_number]) if is_published else reverse('verse_issue')
+        elif paper_key == 'night':
+            last_num = NightIssue.objects.order_by('-issue_number').values_list('issue_number', flat=True).first() or 0
+            whisper_id = picks.get('whisper')
+            whisper_obj = ConfessionComment.objects.filter(id=whisper_id).first() if whisper_id else None
+            obj = NightIssue.objects.create(
+                issue_number=last_num + 1,
+                issue_date=issue_date,
+                whisper_text=whisper_obj.content if whisper_obj else '',
+                letter_text=note,
+                editor_name=editor_name,
+                is_published=is_published,
+            )
+            url = reverse('night_issue_detail', args=[obj.issue_number]) if is_published else reverse('night_issue')
+        else:
+            return JsonResponse({'ok': False, 'error': 'Unknown paper type.'}, status=400)
+
+        return JsonResponse({
+            'ok': True,
+            'issue_number': obj.issue_number,
+            'issue_url': url,
+        })
+
+    def _author_name(u):
+        if hasattr(u, 'authorprofile') and u.authorprofile.pen_name:
+            return u.authorprofile.pen_name
+        return u.get_full_name() or u.username
+
+    books_qs = (
+        Book.objects.filter(status__in=['PUBLISHED', 'FINISHED']).select_related('author').order_by('-handpicked', '-views', '-created_at')[:3]
+        or Book.objects.select_related('author').order_by('-views', '-created_at')[:3]
+    )
+    poems_qs = (
+        Poem.objects.filter(status__in=['PUBLISHED', 'FINISHED']).select_related('author').order_by('-handpicked', '-created_at')[:3]
+        or Poem.objects.select_related('author').order_by('-created_at')[:3]
+    )
+    scripts_qs = (
+        Script.objects.filter(status='PUBLISHED').select_related('author').order_by('-handpicked', '-views', '-created_at')[:3]
+        or Script.objects.select_related('author').order_by('-views', '-created_at')[:3]
+    )
+    confs_qs = Confession.objects.annotate(num_likes=models.Count('likes')).order_by('-num_likes', '-created_at')[:3]
+    whispers_qs = ConfessionComment.objects.order_by('-created_at')[:3]
+    contests_qs = Contest.objects.order_by('-created_at')[:3]
+
+    candidates = {
+        'story': [
+            {
+                'id': b.id,
+                'title': b.title,
+                'by': _author_name(b.author),
+                'stat': f"{b.views} reads",
+                'href': reverse('view_book_public', args=[b.id]),
+                'consent': True,
+            }
+            for b in books_qs
+        ],
+        'poem': [
+            {
+                'id': p.id,
+                'title': p.title,
+                'by': _author_name(p.author),
+                'stat': f"{p.likes.count()} likes",
+                'href': reverse('read_poem', args=[p.id]),
+                'consent': True,
+            }
+            for p in poems_qs
+        ],
+        'conf': [
+            {
+                'id': c.id,
+                'title': (c.content[:80] + '…') if len(c.content) > 80 else c.content,
+                'by': 'Anonymous',
+                'stat': f"{c.likes.count()} people felt it",
+                'href': reverse('confessions'),
+                'consent': True,
+            }
+            for c in confs_qs
+        ],
+        'script': [
+            {
+                'id': s.id,
+                'title': s.title,
+                'by': _author_name(s.author),
+                'stat': f"{s.get_script_format_display()} · {s.page_count or 1} pages",
+                'href': reverse('read_script', args=[s.id]),
+                'consent': True,
+            }
+            for s in scripts_qs
+        ],
+        'scene': [
+            {
+                'id': s.id,
+                'title': f"Opening scene — {s.title}",
+                'by': _author_name(s.author),
+                'stat': f"{s.views} reads",
+                'href': reverse('read_script', args=[s.id]),
+                'consent': True,
+            }
+            for s in scripts_qs
+        ],
+        'winners': [
+            {
+                'id': ct.id,
+                'title': ct.title,
+                'by': ct.get_contest_type_display(),
+                'stat': ct.status.title(),
+                'href': reverse('contest_detail', args=[ct.id]),
+                'consent': True,
+            }
+            for ct in contests_qs
+        ],
+        'line': [
+            {
+                'id': p.id,
+                'title': f"“{p.title}”",
+                'by': _author_name(p.author),
+                'stat': f"{p.bookmarks.count() + p.likes.count()} appreciations",
+                'href': reverse('read_poem', args=[p.id]),
+                'consent': True,
+            }
+            for p in poems_qs
+        ],
+        'list': [
+            {
+                'id': None,
+                'title': 'Five poems, auto-picked',
+                'by': 'Most recent & liked poems',
+                'stat': f"{Poem.objects.count()} poems on Mypen",
+                'href': reverse('poems'),
+                'consent': True,
+            }
+        ],
+        'whisper': [
+            {
+                'id': w.id,
+                'title': (w.content[:80] + '…') if len(w.content) > 80 else w.content,
+                'by': 'A stranger',
+                'stat': 'Community reply',
+                'href': reverse('confessions'),
+                'consent': True,
+            }
+            for w in whispers_qs
+        ],
+        'letter': [
+            {
+                'id': None,
+                'title': 'Your letter to a stranger',
+                'by': 'You',
+                'stat': 'Write it in the note box below',
+                'href': reverse('night_issue'),
+                'consent': True,
+            }
+        ],
+    }
+
+    return render(request, 'newapp/admin_issue_builder.html', {
+        'active_tab': 'issues',
+        'candidates_json': json.dumps(candidates, ensure_ascii=False),
+        'today_iso': timezone.localdate().isoformat(),
+    })

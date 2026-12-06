@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Mypen Sunday, Issue №{{ issue_number }}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Inter:wght@400;600;700&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,500;0,800;0,900;1,500&display=swap">
+<style>
+body {
+    margin: 0;
+    font-family: Inter, sans-serif;
+    background: #fff;
+    color: #111;
+}
+* { box-sizing: border-box; }
+.sidebar-link {
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 15px;
+    text-decoration: none;
+    color: #555;
+    background: transparent;
+    font-weight: 400;
+    display: block;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+.sidebar-link:hover { background: #F7F7F7; color: #111; }
+.sidebar-link.active { background: #F1F0FB; color: #3B3BDB; font-weight: 600; }
+.section-label {
+    padding: 14px 14px 4px;
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #6B6B6B;
+    display: block;
+}
+.mp-mob {
+    display: none;
+    flex: 1 1 100%;
+    box-sizing: border-box;
+    padding: 10px 16px;
+    border-bottom: 1px solid #ECECEC;
+    background: #fff;
+}
+.mp-mob summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    list-style: none;
+    cursor: pointer;
+    min-height: 44px;
+}
+.mp-mob summary::marker,
+.mp-mob summary::-webkit-details-marker {
+    display: none;
+    content: "";
+}
+.mp-mob .mp-btn {
+    padding: 10px 18px;
+    border: 1px solid #D4D4D4;
+    border-radius: 10px;
+    font: 600 14px Inter, sans-serif;
+    color: #111;
+}
+.mp-mob nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 0;
+}
+.mp-mob .nav-label {
+    padding: 12px 14px 4px;
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #6B6B6B;
+    font-weight: 600;
+}
+.mp-mob .nav-link {
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 15px;
+    text-decoration: none;
+    color: #555;
+    display: block;
+}
+.sunday-cols {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    padding: 28px 0;
+}
+.sunday-col {
+    flex: 1 1 260px;
+    padding: 0 28px;
+    border-right: 1px solid #D9D0BC;
+}
+.sunday-col:first-child {
+    padding-left: 0;
+}
+.sunday-col:last-child {
+    padding-right: 0;
+    border-right: 0;
+}
+@media (max-width: 900px) {
+    .mypen-layout { display: flex !important; flex-direction: column !important; flex-wrap: nowrap !important; }
+    .mypen-sidebar { display: none !important; }
+    .mp-mob { display: block !important; flex: 0 0 auto !important; width: 100% !important; }
+    .mp-main { flex: 1 1 auto !important; width: 100% !important; padding: 28px 20px !important; min-width: 0 !important; max-width: 100% !important; }
+    .mp-main h1 { font-size: 34px !important; line-height: 1.1 !important; letter-spacing: 0 !important; }
+    .mp-main h2 { font-size: 24px !important; }
+    .mp-paper { padding: 24px 16px !important; }
+    .sunday-col { padding: 20px 0 !important; border-right: 0 !important; border-bottom: 1px solid #D9D0BC; flex: 1 1 100%; }
+    .sunday-col:last-child { border-bottom: 0; padding-bottom: 0 !important; }
+}
+</style>
+</head>
+<body>
+<div class="mypen-layout" style="display:flex;flex-wrap:wrap;width:100%;min-height:900px;background:#fff">
+  <header class="mp-mob">
+    <details>
+      <summary>
+        <span style="font:600 28px Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif;color:#111">Mypen</span>
+        <span class="mp-btn">Menu</span>
+      </summary>
+      <nav>
+        <span class="nav-label">Explore</span>
+        <a href="{% url 'index' %}" class="nav-link">Home</a>
+        <a href="{% url 'discover' %}" class="nav-link">Discover</a>
+        <a href="{% url 'trending' %}" class="nav-link">Trending</a>
+        <a href="{% url 'poems' %}" class="nav-link">Poems</a>
+        <a href="{% url 'scripts' %}" class="nav-link">Scripts</a>
+        <a href="{% url 'books' %}" class="nav-link">Books</a>
+        <a href="{% url 'confessions' %}" class="nav-link">Confessions</a>
+        <a href="{% url 'movie_reviews' %}" class="nav-link">Reviews</a>
+        <a href="{% url 'search' %}" class="nav-link">Search</a>
+        <span class="nav-label">You</span>
+        <a href="{% url 'library' %}" class="nav-link">Library</a>
+        <a href="{% url 'write' %}" class="nav-link">Write</a>
+        <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+        <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
+        <a href="{% if user.is_authenticated %}{% url 'edit_profile' %}{% else %}{% url 'account_login' %}{% endif %}" class="nav-link">Settings</a>
+        <span class="nav-label">Community</span>
+        <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+        <a href="{% url 'newsstand' %}" class="nav-link">Newsstand</a>
+        <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
+        <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
+        <a href="{% url 'authors_list' %}" class="nav-link">Author profile</a>
+      </nav>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;padding-bottom:12px">
+        <a href="{% url 'write' %}" style="flex:1;text-align:center;background:#3B3BDB;color:#fff;padding:12px 16px;border-radius:12px;text-decoration:none;font-size:15px;font-weight:500">Start writing</a>
+        {% if user.is_authenticated %}
+        <a href="{% url 'account_logout' %}" style="flex:1;text-align:center;color:#111;padding:10px 16px;border:1px solid #E2E2E2;border-radius:12px;text-decoration:none;font-size:14px">Sign out</a>
+        {% else %}
+        <a href="{% url 'account_login' %}" style="flex:1;text-align:center;color:#111;padding:10px 16px;border:1px solid #E2E2E2;border-radius:12px;text-decoration:none;font-size:14px">Sign in</a>
+        {% endif %}
+      </div>
+    </details>
+  </header>
+
+  <aside class="mypen-sidebar" style="flex:0 0 240px;box-sizing:border-box;padding:32px 20px;border-right:1px solid #ECECEC;display:flex;flex-direction:column;gap:20px">
+    <a href="{% url 'index' %}" style="font:600 30px Newsreader,serif;color:#111;text-decoration:none;padding-left:14px">Mypen</a>
+    <nav style="display:flex;flex-direction:column;gap:2px">
+      <span class="section-label">Explore</span>
+      <a href="{% url 'index' %}" class="sidebar-link">Home</a>
+      <a href="{% url 'discover' %}" class="sidebar-link">Discover</a>
+      <a href="{% url 'trending' %}" class="sidebar-link">Trending</a>
+      <a href="{% url 'poems' %}" class="sidebar-link">Poems</a>
+      <a href="{% url 'scripts' %}" class="sidebar-link">Scripts</a>
+      <a href="{% url 'books' %}" class="sidebar-link">Books</a>
+      <a href="{% url 'confessions' %}" class="sidebar-link">Confessions</a>
+      <a href="{% url 'movie_reviews' %}" class="sidebar-link">Reviews</a>
+      <a href="{% url 'search' %}" class="sidebar-link">Search</a>
+
+      <span class="section-label">You</span>
+      <a href="{% url 'library' %}" class="sidebar-link">Library</a>
+      <a href="{% url 'write' %}" class="sidebar-link">Write</a>
+      <a href="{% url 'dashboard' %}" class="sidebar-link">Dashboard</a>
+      {% if user.is_authenticated and user.is_staff %}
+      <a href="{% url 'admin_home' %}" class="sidebar-link" style="color:#3B3BDB;font-weight:600">Admin portal</a>
+      {% endif %}
+      <a href="{% url 'notifications' %}" class="sidebar-link">Notifications</a>
+      <a href="{% if user.is_authenticated %}{% url 'edit_profile' %}{% else %}{% url 'account_login' %}{% endif %}" class="sidebar-link">Settings</a>
+
+      <span class="section-label">Community</span>
+      <a href="{% url 'daily_prompt' %}" class="sidebar-link">Daily prompt</a>
+      <a href="{% url 'newsstand' %}" class="sidebar-link">Newsstand</a>
+      <a href="{% url 'contest_list' %}" class="sidebar-link">Contests</a>
+      <a href="{% url 'writing_tips' %}" class="sidebar-link">Writing tips</a>
+      {% if user.is_authenticated %}
+      <a href="{% url 'profile_view' user.username %}" class="sidebar-link">Author profile</a>
+      {% else %}
+      <a href="{% url 'authors_list' %}" class="sidebar-link">Author profile</a>
+      {% endif %}
+    </nav>
+    <a href="{% url 'write' %}" style="text-align:center;background:#3B3BDB;color:#fff;padding:13px;border-radius:12px;text-decoration:none;font-size:15px;font-weight:500">Start writing</a>
+    {% if user.is_authenticated %}
+    <a href="{% url 'profile_view' user.username %}" style="text-align:center;color:#111;padding:10px;text-decoration:none;font-size:14px;border:1px solid #E2E2E2;border-radius:12px">{{ user.username }}</a>
+    {% else %}
+    <a href="{% url 'account_login' %}" style="text-align:center;color:#111;padding:10px;text-decoration:none;font-size:14px;border:1px solid #E2E2E2;border-radius:12px">Sign in</a>
+    {% endif %}
+    <div style="font-size:13px;line-height:2;padding-left:14px">
+      <a href="{% url 'about' %}" style="color:#555;text-decoration:none">About</a><br>
+      <a href="{% url 'privacy' %}" style="color:#555;text-decoration:none">Privacy &amp; terms</a><br>
+      <a href="{% url 'contact' %}" style="color:#555;text-decoration:none">Contact</a><br>
+    </div>
+  </aside>
+
+  <main class="mp-main" style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:48px 56px">
+    <div class="mp-paper" style="max-width:1000px;background:#FBF8F1;border:1px solid #D9D0BC;padding:36px 44px;color:#1A1612">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;font:700 12px Inter,sans-serif;letter-spacing:.14em;color:#6B6257">
+        <span>ISSUE №{{ issue_number }}</span>
+        <span>{{ issue_date|date:"l, F j, Y"|upper }}</span>
+        <span>FREE · EVERY SUNDAY</span>
+      </div>
+      <div style="height:4px;background:#1A1612;margin:10px 0 3px"></div>
+      <div style="height:1px;background:#1A1612"></div>
+
+      <div style="text-align:center;padding:22px 0 14px">
+        <h1 style="margin:0;font:900 clamp(40px,7vw,84px)/1 'Playfair Display',Georgia,serif;letter-spacing:-1px">The Mypen Sunday</h1>
+        <p style="margin:10px 0 0;font:italic 500 19px 'Playfair Display',Georgia,serif;color:#6B6257">The best of this week’s writing, in one place.</p>
+      </div>
+      <div style="height:3px;background:#1A1612;margin-bottom:3px"></div>
+      <div style="height:1px;background:#1A1612"></div>
+
+      <!-- Story of the Week -->
+      {% if book %}
+      <div style="display:flex;flex-wrap:wrap;gap:32px;padding:32px 0;align-items:flex-start">
+        <div style="flex:0 1 210px;min-width:170px">
+          <a href="{% url 'view_book_public' book.id %}" style="text-decoration:none;color:inherit;display:block">
+            <div style="aspect-ratio:2/3;border-radius:4px 10px 10px 4px;background:#E4E2FB;box-shadow:inset 5px 0 0 rgba(0,0,0,.08);padding:18px;box-sizing:border-box;display:flex;align-items:flex-end;overflow:hidden;position:relative">
+              {% if book.cover_image %}
+              <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+              {% else %}
+              <span style="font:600 28px/1.15 Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif;color:#1A1612">{{ book.title }}</span>
+              {% endif %}
+            </div>
+          </a>
+        </div>
+        <div style="flex:1 1 340px">
+          <div style="font:700 12px Inter,sans-serif;letter-spacing:.16em;color:#B5301F;margin-bottom:10px">STORY OF THE WEEK</div>
+          <h2 style="margin:0 0 6px;font:800 clamp(30px,4vw,46px)/1.1 'Playfair Display',Georgia,serif">{{ book.title }}</h2>
+          <div style="font-size:15px;color:#6B6257;margin-bottom:14px">
+            by <a href="{% url 'profile_view' book.author.username %}" style="color:inherit;text-decoration:underline">{{ book_author_name }}</a> · {{ book.views }} read{{ book.views|pluralize }}
+          </div>
+          {% if book_excerpt %}
+          <p style="margin:0 0 18px;font:400 19px/1.6 Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif">{{ book_excerpt }}</p>
+          {% endif %}
+          <a href="{% url 'view_book_public' book.id %}" style="display:inline-flex;align-items:center;padding:12px 24px;min-height:44px;background:#1A1612;color:#FBF8F1;font:600 15px Inter,sans-serif;text-decoration:none">Read the story &rarr;</a>
+        </div>
+      </div>
+      {% endif %}
+
+      <div style="height:1px;background:#1A1612"></div>
+
+      <!-- 3-Column Editorial Row -->
+      <div class="sunday-cols">
+        <!-- Poem of the Week -->
+        <div class="sunday-col">
+          <div style="font:700 12px Inter,sans-serif;letter-spacing:.16em;color:#B5301F;margin-bottom:10px">POEM OF THE WEEK</div>
+          {% if poem %}
+          <h3 style="margin:0 0 12px;font:800 26px/1.15 'Playfair Display',Georgia,serif">{{ poem.title }}</h3>
+          <div style="font:italic 400 19px/1.8 Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif;margin-bottom:12px">
+            {% for line in poem_lines %}
+              {{ line }}{% if not forloop.last %}<br>{% endif %}
+            {% empty %}
+              A quiet verse from this week on Mypen.
+            {% endfor %}
+          </div>
+          <div style="font-size:14px;color:#6B6257;margin-bottom:12px">
+            <a href="{% url 'profile_view' poem.author.username %}" style="color:inherit;text-decoration:none">{{ poem_author_name }}</a>
+          </div>
+          <a href="{% url 'read_poem' poem.id %}" style="font:700 14px Inter,sans-serif;color:#B5301F;text-decoration:none">Read the poem &rarr;</a>
+          {% else %}
+          <p style="color:#6B6257;font-size:15px">No published poems yet.</p>
+          <a href="{% url 'poems' %}" style="font:700 14px Inter,sans-serif;color:#B5301F;text-decoration:none">Browse poems &rarr;</a>
+          {% endif %}
+        </div>
+
+        <!-- Most Felt Confession -->
+        <div class="sunday-col">
+          <div style="font:700 12px Inter,sans-serif;letter-spacing:.16em;color:#B5301F;margin-bottom:10px">MOST FELT CONFESSION</div>
+          {% if confession %}
+          <div style="background:#F3E8CF;padding:20px 18px;box-shadow:0 4px 10px rgba(0,0,0,.12);transform:rotate(-1deg)">
+            <div style="font:500 26px/1.2 Caveat,'Noto Sans Ethiopic','Nyala',cursive;color:#2B2118">{{ confession.content }}</div>
+          </div>
+          <div style="margin:16px 0 4px;font-size:14px;color:#6B6257">
+            <b id="sunday-felt-count" style="color:#1A1612">{{ confession_likes }}</b> felt this
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+            <button type="button" id="sunday-felt-btn" onclick="toggleSundayFelt({{ confession.id }})" style="padding:8px 16px;min-height:44px;border:1px solid #1A1612;border-radius:999px;background:{% if confession_liked %}#1A1612{% else %}transparent{% endif %};color:{% if confession_liked %}#FBF8F1{% else %}#1A1612{% endif %};font:600 14px Inter,sans-serif;cursor:pointer">
+              {% if confession_liked %}You felt this ✓{% else %}I felt this{% endif %}
+            </button>
+            <a href="{% url 'confessions' %}" style="font:700 14px Inter,sans-serif;color:#B5301F;text-decoration:none">More confessions &rarr;</a>
+          </div>
+          {% else %}
+          <p style="color:#6B6257;font-size:15px">No confessions yet this week.</p>
+          <a href="{% url 'confessions' %}" style="font:700 14px Inter,sans-serif;color:#B5301F;text-decoration:none">Visit confessions &rarr;</a>
+          {% endif %}
+        </div>
+
+        <!-- From the Editor -->
+        <div class="sunday-col">
+          <div style="font:700 12px Inter,sans-serif;letter-spacing:.16em;color:#B5301F;margin-bottom:10px">FROM THE EDITOR</div>
+          <p style="margin:0 0 14px;font:400 18px/1.65 Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif">{{ editor_note }}</p>
+          <div style="font:italic 500 22px 'Playfair Display',Georgia,serif">{{ editor_name }}</div>
+          <div style="font-size:13px;color:#6B6257">Editor, Mypen</div>
+        </div>
+      </div>
+
+      {% if interview %}
+      <div style="height:1px;background:#1A1612"></div>
+      <div style="padding:28px 0">
+        <div style="font:700 12px Inter,sans-serif;letter-spacing:.16em;color:#B5301F;margin-bottom:10px">THREE QUESTIONS</div>
+        <h3 style="margin:0 0 18px;font:800 28px/1.15 'Playfair Display',Georgia,serif">With {{ interview.writer_name }}</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:24px">
+          {% for item in interview.qa %}
+          {% if item.q %}
+          <div style="flex:1 1 260px">
+            <div style="font:700 15px/1.4 Inter,sans-serif;margin-bottom:6px">{{ item.q }}</div>
+            <div style="font:400 17px/1.6 Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif;color:#3A332B">{{ item.a }}</div>
+          </div>
+          {% endif %}
+          {% endfor %}
+        </div>
+        <div style="margin-top:12px;font-size:12px;color:#6B6257">This section appears once a month.</div>
+      </div>
+      {% endif %}
+
+      <div style="height:3px;background:#1A1612;margin-bottom:3px"></div>
+      <div style="height:1px;background:#1A1612"></div>
+
+      <!-- Share & Subscribe -->
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding-top:22px">
+        <b style="font:800 20px 'Playfair Display',Georgia,serif;flex:1 1 200px">Share this issue</b>
+        <button type="button" id="copy-issue-btn" onclick="copyIssueLink()" style="padding:10px 18px;min-height:44px;border:1px solid #1A1612;background:#fff;font:600 14px Inter,sans-serif;cursor:pointer">Copy link</button>
+        <a id="telegram-share-link" href="https://t.me/share/url" target="_blank" rel="noopener noreferrer" style="padding:10px 18px;min-height:44px;border:1px solid #1A1612;background:#fff;color:#1A1612;font:600 14px Inter,sans-serif;text-decoration:none;display:inline-flex;align-items:center">Telegram</a>
+      </div>
+
+      <div style="margin-top:22px;padding:18px 22px;background:#F3E8CF;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px">
+        <span style="flex:1 1 260px;font-size:15px;line-height:1.5"><b>Get it every Sunday.</b> One short message with the week’s best writing.</span>
+        <button type="button" id="sunday-sub-btn" onclick="toggleSundaySub()" style="padding:10px 22px;min-height:44px;border:0;background:#1A1612;color:#fff;font:600 14px Inter,sans-serif;cursor:pointer">Remind me every Sunday</button>
+        <a href="{% url 'sunday_archive' %}" style="font:700 14px Inter,sans-serif;color:#B5301F;text-decoration:none">Read older issues &rarr;</a>
+      </div>
+
+      {% if older_issues.count > 1 %}
+      <div id="older-issues" style="margin-top:24px;padding-top:18px;border-top:1px solid #D9D0BC">
+        <div style="font:700 12px Inter,sans-serif;letter-spacing:.14em;color:#6B6257;margin-bottom:10px">OLDER ISSUES</div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px">
+          {% for old in older_issues %}
+          <a href="{% url 'sunday_issue_detail' old.issue_number %}" style="padding:8px 14px;border:1px solid #D9D0BC;background:{% if old.issue_number == issue_number %}#1A1612;color:#FBF8F1{% else %}#fff;color:#1A1612{% endif %};text-decoration:none;font:600 13px Inter,sans-serif">Issue №{{ old.issue_number }} · {{ old.issue_date|date:"M j, Y" }}</a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </main>
+</div>
+
+<script>
+(function() {
+    var tgLink = document.getElementById('telegram-share-link');
+    if (tgLink) {
+        tgLink.href = 'https://t.me/share/url?url=' + encodeURIComponent(window.location.href) + '&text=' + encodeURIComponent('The Mypen Sunday — Issue №{{ issue_number }}');
+    }
+    try {
+        if (localStorage.getItem('mypen_sunday_sub') === '1') {
+            var subBtn = document.getElementById('sunday-sub-btn');
+            if (subBtn) {
+                subBtn.textContent = 'You are on the list ✓';
+                subBtn.style.background = '#2E7D4F';
+            }
+        }
+    } catch (e) {}
+})();
+
+function copyIssueLink() {
+    var btn = document.getElementById('copy-issue-btn');
+    if (!navigator.clipboard) return;
+    navigator.clipboard.writeText(window.location.href).then(function() {
+        btn.textContent = 'Link copied ✓';
+        setTimeout(function() { btn.textContent = 'Copy link'; }, 2000);
+    });
+}
+
+function toggleSundaySub() {
+    var btn = document.getElementById('sunday-sub-btn');
+    var subscribed = false;
+    try { subscribed = localStorage.getItem('mypen_sunday_sub') === '1'; } catch (e) {}
+    subscribed = !subscribed;
+    try { localStorage.setItem('mypen_sunday_sub', subscribed ? '1' : '0'); } catch (e) {}
+    btn.textContent = subscribed ? 'You are on the list ✓' : 'Remind me every Sunday';
+    btn.style.background = subscribed ? '#2E7D4F' : '#1A1612';
+}
+
+function toggleSundayFelt(confessionId) {
+    {% if user.is_authenticated %}
+    fetch('/ajax/confession/' + confessionId + '/like/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        if (data && typeof data.likes_count !== 'undefined') {
+            var cnt = document.getElementById('sunday-felt-count');
+            var btn = document.getElementById('sunday-felt-btn');
+            if (cnt) cnt.textContent = data.likes_count;
+            if (btn) {
+                btn.textContent = data.liked ? 'You felt this ✓' : 'I felt this';
+                btn.style.background = data.liked ? '#1A1612' : 'transparent';
+                btn.style.color = data.liked ? '#FBF8F1' : '#1A1612';
+            }
+        }
+    });
+    {% else %}
+    window.location.href = "{% url 'account_login' %}?next={{ request.path|urlencode }}";
+    {% endif %}
+}
+</script>
+</body>
+</html>

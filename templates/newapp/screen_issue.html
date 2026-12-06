@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Mypen Screen, Issue №{{ issue_number }}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Inter:wght@400;600;700&family=Newsreader:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,500;0,800;1,500&display=swap">
+<style>
+body {
+    margin: 0;
+    font-family: Inter, sans-serif;
+    background: #fff;
+    color: #111;
+}
+* { box-sizing: border-box; }
+.sidebar-link {
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 15px;
+    text-decoration: none;
+    color: #555;
+    background: transparent;
+    font-weight: 400;
+    display: block;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+.sidebar-link:hover { background: #F7F7F7; color: #111; }
+.sidebar-link.active { background: #F1F0FB; color: #3B3BDB; font-weight: 600; }
+.section-label {
+    padding: 14px 14px 4px;
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #6B6B6B;
+    display: block;
+}
+.mp-mob {
+    display: none;
+    flex: 1 1 100%;
+    box-sizing: border-box;
+    padding: 10px 16px;
+    border-bottom: 1px solid #ECECEC;
+    background: #fff;
+}
+.mp-mob summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    list-style: none;
+    cursor: pointer;
+    min-height: 44px;
+}
+.mp-mob summary::marker,
+.mp-mob summary::-webkit-details-marker {
+    display: none;
+    content: "";
+}
+.mp-mob .mp-btn {
+    padding: 10px 18px;
+    border: 1px solid #D4D4D4;
+    border-radius: 10px;
+    font: 600 14px Inter, sans-serif;
+    color: #111;
+}
+.mp-mob nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px 0;
+}
+.mp-mob .nav-label {
+    padding: 12px 14px 4px;
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #6B6B6B;
+    font-weight: 600;
+}
+.mp-mob .nav-link {
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 15px;
+    text-decoration: none;
+    color: #555;
+    display: block;
+}
+.sprocket-row {
+    display: flex;
+    gap: 10px;
+    overflow: hidden;
+    height: 14px;
+    margin: 12px 0;
+}
+.sprocket-row span {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 2px;
+    background: #17201C;
+}
+.screen-cols {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    padding: 28px 0;
+}
+.screen-col-wide {
+    flex: 1.3 1 300px;
+    padding: 0 28px 0 0;
+    border-right: 1px solid #CFC9B6;
+}
+.screen-col {
+    flex: 1 1 240px;
+    padding: 0 28px;
+    border-right: 1px solid #CFC9B6;
+}
+.screen-col-last {
+    flex: 1 1 240px;
+    padding: 0 0 0 28px;
+}
+@media (max-width: 900px) {
+    .mypen-layout { display: flex !important; flex-direction: column !important; flex-wrap: nowrap !important; }
+    .mypen-sidebar { display: none !important; }
+    .mp-mob { display: block !important; flex: 0 0 auto !important; width: 100% !important; }
+    .mp-main { flex: 1 1 auto !important; width: 100% !important; padding: 28px 20px !important; min-width: 0 !important; max-width: 100% !important; }
+    .mp-main h1 { font-size: 32px !important; line-height: 1.1 !important; letter-spacing: 2px !important; }
+    .mp-main h2 { font-size: 24px !important; }
+    .mp-paper { padding: 24px 16px !important; }
+    .screen-col-wide, .screen-col, .screen-col-last {
+        padding: 20px 0 !important;
+        border-right: 0 !important;
+        border-bottom: 1px solid #CFC9B6;
+        flex: 1 1 100%;
+    }
+    .screen-col-last { border-bottom: 0; padding-bottom: 0 !important; }
+}
+</style>
+</head>
+<body>
+<div class="mypen-layout" style="display:flex;flex-wrap:wrap;width:100%;min-height:900px;background:#fff">
+  <header class="mp-mob">
+    <details>
+      <summary>
+        <span style="font:600 28px Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif;color:#111">Mypen</span>
+        <span class="mp-btn">Menu</span>
+      </summary>
+      <nav>
+        <span class="nav-label">Explore</span>
+        <a href="{% url 'index' %}" class="nav-link">Home</a>
+        <a href="{% url 'discover' %}" class="nav-link">Discover</a>
+        <a href="{% url 'trending' %}" class="nav-link">Trending</a>
+        <a href="{% url 'poems' %}" class="nav-link">Poems</a>
+        <a href="{% url 'scripts' %}" class="nav-link">Scripts</a>
+        <a href="{% url 'books' %}" class="nav-link">Books</a>
+        <a href="{% url 'confessions' %}" class="nav-link">Confessions</a>
+        <a href="{% url 'movie_reviews' %}" class="nav-link">Reviews</a>
+        <a href="{% url 'search' %}" class="nav-link">Search</a>
+        <span class="nav-label">You</span>
+        <a href="{% url 'library' %}" class="nav-link">Library</a>
+        <a href="{% url 'write' %}" class="nav-link">Write</a>
+        <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+        <a href="{% url 'notifications' %}" class="nav-link">Notifications</a>
+        <a href="{% if user.is_authenticated %}{% url 'edit_profile' %}{% else %}{% url 'account_login' %}{% endif %}" class="nav-link">Settings</a>
+        <span class="nav-label">Community</span>
+        <a href="{% url 'daily_prompt' %}" class="nav-link">Daily prompt</a>
+        <a href="{% url 'newsstand' %}" class="nav-link">Newsstand</a>
+        <a href="{% url 'contest_list' %}" class="nav-link">Contests</a>
+        <a href="{% url 'writing_tips' %}" class="nav-link">Writing tips</a>
+        <a href="{% url 'authors_list' %}" class="nav-link">Author profile</a>
+      </nav>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;padding-bottom:12px">
+        <a href="{% url 'write' %}" style="flex:1;text-align:center;background:#3B3BDB;color:#fff;padding:12px 16px;border-radius:12px;text-decoration:none;font-size:15px;font-weight:500">Start writing</a>
+        {% if user.is_authenticated %}
+        <a href="{% url 'account_logout' %}" style="flex:1;text-align:center;color:#111;padding:10px 16px;border:1px solid #E2E2E2;border-radius:12px;text-decoration:none;font-size:14px">Sign out</a>
+        {% else %}
+        <a href="{% url 'account_login' %}" style="flex:1;text-align:center;color:#111;padding:10px 16px;border:1px solid #E2E2E2;border-radius:12px;text-decoration:none;font-size:14px">Sign in</a>
+        {% endif %}
+      </div>
+    </details>
+  </header>
+
+  <aside class="mypen-sidebar" style="flex:0 0 240px;box-sizing:border-box;padding:32px 20px;border-right:1px solid #ECECEC;display:flex;flex-direction:column;gap:20px">
+    <a href="{% url 'index' %}" style="font:600 30px Newsreader,serif;color:#111;text-decoration:none;padding-left:14px">Mypen</a>
+    <nav style="display:flex;flex-direction:column;gap:2px">
+      <span class="section-label">Explore</span>
+      <a href="{% url 'index' %}" class="sidebar-link">Home</a>
+      <a href="{% url 'discover' %}" class="sidebar-link">Discover</a>
+      <a href="{% url 'trending' %}" class="sidebar-link">Trending</a>
+      <a href="{% url 'poems' %}" class="sidebar-link">Poems</a>
+      <a href="{% url 'scripts' %}" class="sidebar-link">Scripts</a>
+      <a href="{% url 'books' %}" class="sidebar-link">Books</a>
+      <a href="{% url 'confessions' %}" class="sidebar-link">Confessions</a>
+      <a href="{% url 'movie_reviews' %}" class="sidebar-link">Reviews</a>
+      <a href="{% url 'search' %}" class="sidebar-link">Search</a>
+
+      <span class="section-label">You</span>
+      <a href="{% url 'library' %}" class="sidebar-link">Library</a>
+      <a href="{% url 'write' %}" class="sidebar-link">Write</a>
+      <a href="{% url 'dashboard' %}" class="sidebar-link">Dashboard</a>
+      {% if user.is_authenticated and user.is_staff %}
+      <a href="{% url 'admin_home' %}" class="sidebar-link" style="color:#3B3BDB;font-weight:600">Admin portal</a>
+      {% endif %}
+      <a href="{% url 'notifications' %}" class="sidebar-link">Notifications</a>
+      <a href="{% if user.is_authenticated %}{% url 'edit_profile' %}{% else %}{% url 'account_login' %}{% endif %}" class="sidebar-link">Settings</a>
+
+      <span class="section-label">Community</span>
+      <a href="{% url 'daily_prompt' %}" class="sidebar-link">Daily prompt</a>
+      <a href="{% url 'newsstand' %}" class="sidebar-link">Newsstand</a>
+      <a href="{% url 'contest_list' %}" class="sidebar-link">Contests</a>
+      <a href="{% url 'writing_tips' %}" class="sidebar-link">Writing tips</a>
+      {% if user.is_authenticated %}
+      <a href="{% url 'profile_view' user.username %}" class="sidebar-link">Author profile</a>
+      {% else %}
+      <a href="{% url 'authors_list' %}" class="sidebar-link">Author profile</a>
+      {% endif %}
+    </nav>
+    <a href="{% url 'write' %}" style="text-align:center;background:#3B3BDB;color:#fff;padding:13px;border-radius:12px;text-decoration:none;font-size:15px;font-weight:500">Start writing</a>
+    {% if user.is_authenticated %}
+    <a href="{% url 'profile_view' user.username %}" style="text-align:center;color:#111;padding:10px;text-decoration:none;font-size:14px;border:1px solid #E2E2E2;border-radius:12px">{{ user.username }}</a>
+    {% else %}
+    <a href="{% url 'account_login' %}" style="text-align:center;color:#111;padding:10px;text-decoration:none;font-size:14px;border:1px solid #E2E2E2;border-radius:12px">Sign in</a>
+    {% endif %}
+    <div style="font-size:13px;line-height:2;padding-left:14px">
+      <a href="{% url 'about' %}" style="color:#555;text-decoration:none">About</a><br>
+      <a href="{% url 'privacy' %}" style="color:#555;text-decoration:none">Privacy &amp; terms</a><br>
+      <a href="{% url 'contact' %}" style="color:#555;text-decoration:none">Contact</a><br>
+    </div>
+  </aside>
+
+  <main class="mp-main" style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:48px 56px">
+    <div class="mp-paper" style="max-width:1000px;background:#F2EFE6;border:1px solid #CFC9B6;padding:36px 44px;color:#17201C">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;font:700 12px Inter,sans-serif;letter-spacing:.14em;color:#5E665F">
+        <span>ISSUE №{{ issue_number }}</span>
+        <span>{{ issue_date|date:"l, F j, Y"|upper }}</span>
+        <span>MONTHLY</span>
+      </div>
+
+      <div class="sprocket-row" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <div style="text-align:center;padding:4px 0 6px">
+        <h1 style="margin:0;font:700 clamp(30px,6vw,68px)/1.05 'Courier Prime','Courier New',monospace;letter-spacing:4px">THE MYPEN SCREEN</h1>
+        <p style="margin:10px 0 0;font:400 16px 'Courier Prime','Courier New',monospace;color:#5E665F">Scripts, scenes and contest winners. Once a month.</p>
+      </div>
+
+      <div class="sprocket-row" aria-hidden="true">
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+
+      <!-- Script of the Month -->
+      {% if script %}
+      <div style="display:flex;flex-wrap:wrap;gap:32px;padding:30px 0;align-items:flex-start">
+        <div style="flex:0 1 250px;min-width:200px">
+          <a href="{% url 'read_script' script.id %}" style="text-decoration:none;color:inherit;display:block">
+            <div style="aspect-ratio:8.5/11;background:#fff;border:1px solid #CFC9B6;box-shadow:0 2px 8px rgba(0,0,0,.15);padding:14% 12% 10% 16%;box-sizing:border-box;font:400 11px/1.5 'Courier Prime','Courier New',monospace;color:#222;display:flex;flex-direction:column;justify-content:center;text-align:center">
+              <b style="font-size:15px">{{ script.title|upper }}</b>
+              <span style="margin-top:14px">written by</span>
+              <span>{{ script_author_name }}</span>
+            </div>
+          </a>
+        </div>
+        <div style="flex:1 1 340px">
+          <div style="font:700 12px Inter,sans-serif;letter-spacing:.16em;color:#1F6F5C;margin-bottom:10px">SCRIPT OF THE MONTH</div>
+          <h2 style="margin:0 0 6px;font:800 clamp(28px,4vw,44px)/1.1 'Playfair Display',Georgia,serif">{{ script.title }}</h2>
+          <div style="font-size:15px;color:#5E665F;margin-bottom:14px">
+            by <a href="{% url 'profile_view' script.author.username %}" style="color:inherit;text-decoration:underline">{{ script_author_name }}</a>
+            · {{ script.get_script_format_display|default:"Screenplay" }}
+            {% if script.page_count %} · {{ script.page_count }} page{{ script.page_count|pluralize }}{% endif %}
+            · {{ script.views }} read{{ script.views|pluralize }}
+          </div>
+          {% if script.description %}
+          <p style="margin:0 0 18px;font:italic 400 19px/1.6 Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif">{{ script.description }}</p>
+          {% endif %}
+          <a href="{% url 'read_script' script.id %}" style="display:inline-flex;align-items:center;padding:12px 24px;min-height:44px;background:#17201C;color:#F2EFE6;font:600 15px Inter,sans-serif;text-decoration:none">Read the script &rarr;</a>
+        </div>
+      </div>
+      {% endif %}
+
+      <div style="height:1px;background:#17201C"></div>
+
+      <!-- 3-Column Editorial Row -->
+      <div class="screen-cols">
+        <!-- A Scene to Read -->
+        <div class="screen-col-wide">
+          <div style="font:700 12px Inter,sans-serif;letter-spacing:.16em;color:#1F6F5C;margin-bottom:10px">A SCENE TO READ</div>
+          <div style="background:#fff;border:1px solid #CFC9B6;padding:18px 20px;font:400 13px/1.55 'Courier Prime','Courier New',monospace;white-space:pre-wrap;overflow:hidden;color:#222">{% if scene_excerpt %}{{ scene_excerpt }}{% else %}INT. ADDIS ABABA CAFE – NIGHT
+
+Rain taps against the glass. Two writers lean over a single notebook.{% endif %}</div>
+        </div>
+
+        <!-- Contest Winners -->
+        <div class="screen-col">
+          <div style="font:700 12px Inter,sans-serif;letter-spacing:.16em;color:#1F6F5C;margin-bottom:10px">CONTEST WINNERS</div>
+          {% for cw in contest_winners %}
+          <div style="padding:10px 0;border-bottom:1px solid #CFC9B6">
+            <span style="display:inline-block;padding:3px 10px;border-radius:999px;background:{{ cw.badge_bg }};font:700 11px Inter,sans-serif;letter-spacing:.08em;color:#17201C">{{ cw.type_label }}</span>
+            <div style="font:700 17px/1.3 Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif;margin-top:6px">
+              <a href="{% url 'contest_detail' cw.contest_id %}" style="color:inherit;text-decoration:none">{{ cw.title }}</a>
+            </div>
+            <div style="font-size:13px;color:#5E665F">{{ cw.winner_name }} · {{ cw.prize }}</div>
+          </div>
+          {% empty %}
+          <p style="color:#5E665F;font-size:14px;margin:0 0 10px">Contest winners will be announced here.</p>
+          <a href="{% url 'contest_list' %}" style="font:700 14px Inter,sans-serif;color:#1F6F5C;text-decoration:none">View contests &rarr;</a>
+          {% endfor %}
+        </div>
+
+        <!-- From the Editor -->
+        <div class="screen-col-last">
+          <div style="font:700 12px Inter,sans-serif;letter-spacing:.16em;color:#1F6F5C;margin-bottom:10px">FROM THE EDITOR</div>
+          <p style="margin:0 0 14px;font:400 18px/1.65 Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif">{{ editor_note }}</p>
+          <div style="font:italic 500 22px 'Playfair Display',Georgia,serif">{{ editor_name }}</div>
+        </div>
+      </div>
+
+      <!-- Next Contest Banner -->
+      {% if next_contest %}
+      <div style="padding:20px 24px;background:#1F6F5C;color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px">
+        <span style="flex:1 1 280px">
+          <b style="font:800 22px 'Playfair Display',Georgia,serif">Next contest: {{ next_contest.title }}</b><br>
+          <span style="font-size:14px">{{ next_contest.get_contest_type_display|default:"Writing" }} contest{% if next_contest.prize %} · Prize {{ next_contest.prize }}{% endif %}{% if next_contest.end_date %} · Deadline {{ next_contest.end_date|date:"M j, Y" }}{% endif %}</span>
+        </span>
+        <a href="{% url 'contest_detail' next_contest.id %}" style="padding:10px 22px;min-height:44px;background:#fff;color:#1F6F5C;font:700 14px Inter,sans-serif;text-decoration:none;display:inline-flex;align-items:center">See the contest &rarr;</a>
+      </div>
+      {% else %}
+      <div style="padding:20px 24px;background:#1F6F5C;color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px">
+        <span style="flex:1 1 280px">
+          <b style="font:800 22px 'Playfair Display',Georgia,serif">Open writing contests</b><br>
+          <span style="font-size:14px">Explore active writing challenges on Mypen.</span>
+        </span>
+        <a href="{% url 'contest_list' %}" style="padding:10px 22px;min-height:44px;background:#fff;color:#1F6F5C;font:700 14px Inter,sans-serif;text-decoration:none;display:inline-flex;align-items:center">See contests &rarr;</a>
+      </div>
+      {% endif %}
+
+      <div style="height:3px;background:#17201C;margin:28px 0 3px"></div>
+      <div style="height:1px;background:#17201C"></div>
+
+      <!-- Share & Subscribe -->
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding-top:22px">
+        <b style="font:800 20px 'Playfair Display',Georgia,serif;flex:1 1 200px">Share this issue</b>
+        <button type="button" id="copy-screen-btn" onclick="copyScreenLink()" style="padding:10px 18px;min-height:44px;border:1px solid #17201C;background:transparent;color:#17201C;font:600 14px Inter,sans-serif;cursor:pointer">Copy link</button>
+        <a id="telegram-screen-link" href="https://t.me/share/url" target="_blank" rel="noopener noreferrer" style="padding:10px 18px;min-height:44px;border:1px solid #17201C;color:#17201C;font:600 14px Inter,sans-serif;text-decoration:none;display:inline-flex;align-items:center">Telegram</a>
+      </div>
+
+      <div style="margin-top:22px;padding:18px 22px;background:#CFC9B6;display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px">
+        <span style="flex:1 1 260px;font-size:15px;line-height:1.5;color:#17201C"><b>Get it once a month.</b> One short message with new scripts and contest winners.</span>
+        <button type="button" id="screen-sub-btn" onclick="toggleScreenSub()" style="padding:10px 22px;min-height:44px;border:0;background:#17201C;color:#fff;font:600 14px Inter,sans-serif;cursor:pointer">Remind me each month</button>
+        <a href="{% url 'newsstand' %}" style="font:700 14px Inter,sans-serif;color:#1F6F5C;text-decoration:none">All papers &rarr;</a>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(function() {
+    var tgLink = document.getElementById('telegram-screen-link');
+    if (tgLink) {
+        tgLink.href = 'https://t.me/share/url?url=' + encodeURIComponent(window.location.href) + '&text=' + encodeURIComponent('The Mypen Screen — Issue №{{ issue_number }}');
+    }
+    try {
+        if (localStorage.getItem('mypen_screen_sub') === '1') {
+            var subBtn = document.getElementById('screen-sub-btn');
+            if (subBtn) {
+                subBtn.textContent = 'You are on the list ✓';
+                subBtn.style.background = '#2E7D4F';
+            }
+        }
+    } catch (e) {}
+})();
+
+function copyScreenLink() {
+    var btn = document.getElementById('copy-screen-btn');
+    if (!navigator.clipboard) return;
+    navigator.clipboard.writeText(window.location.href).then(function() {
+        btn.textContent = 'Link copied ✓';
+        setTimeout(function() { btn.textContent = 'Copy link'; }, 2000);
+    });
+}
+
+function toggleScreenSub() {
+    var btn = document.getElementById('screen-sub-btn');
+    var subscribed = false;
+    try { subscribed = localStorage.getItem('mypen_screen_sub') === '1'; } catch (e) {}
+    subscribed = !subscribed;
+    try { localStorage.setItem('mypen_screen_sub', subscribed ? '1' : '0'); } catch (e) {}
+    btn.textContent = subscribed ? 'You are on the list ✓' : 'Remind me each month';
+    btn.style.background = subscribed ? '#2E7D4F' : '#17201C';
+}
+</script>
+</body>
+</html>

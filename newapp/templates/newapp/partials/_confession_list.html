@@ -10,8 +10,8 @@
         <div class="confession-actions">
             <button class="action-btn like-btn {% if confession.is_liked %}liked{% endif %}"
                 onclick="toggleLikeConfession({{ confession.id }})" id="like-btn-{{ confession.id }}">
-                <i class="fa-{% if confession.is_liked %}solid{% else %}regular{% endif %} fa-heart"></i>
-                <span id="like-count-{{ confession.id }}">{{ confession.like_count|default:"0" }}</span>
+                <span class="like-label">{% if confession.is_liked %}Liked{% else %}Like{% endif %}</span>
+                <span class="like-count" id="like-count-{{ confession.id }}">{{ confession.like_count|default:"0" }}</span>
             </button>
             <button class="action-btn comment-btn" onclick="toggleConfessionComments({{ confession.id }})">
                 <i class="fa-regular fa-comment"></i>

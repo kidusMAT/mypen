@@ -35,12 +35,8 @@
                 <span>{{ poem.views }}</span>
             </div>
             <div class="metric" onclick="togglePoemLike(event, {{ poem.id }})" style="cursor: pointer;">
-                {% if user in poem.likes.all %}
-                <i class="fa-solid fa-heart" style="color: #ef4444;"></i>
-                {% else %}
-                <i class="fa-regular fa-heart"></i>
-                {% endif %}
-                <span>{{ poem.likes.count }}</span>
+                <span class="like-label">{% if user in poem.likes.all %}Liked{% else %}Like{% endif %}</span>
+                <span class="like-count">{{ poem.likes.count }}</span>
             </div>
             <div class="metric" onclick="togglePoemBookmark(event, {{ poem.id }})" style="cursor: pointer;">
                 {% if user in poem.bookmarks.all %}
