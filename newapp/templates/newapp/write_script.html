@@ -134,11 +134,26 @@ body { margin: 0; font-family: Inter, sans-serif; background: #fff; color: #111;
   <main class="mp-main" style="flex:999 1 560px;min-width:0;box-sizing:border-box;padding:48px 56px">
     <div style="max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:12px">
       
+      {% if script and script.script_file and not episode %}
+      <div id="pdf-script-banner" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border:1px solid #D8D7FA;background:#F6F6FE;border-radius:12px;font-size:14px;color:#222">
+        <div style="flex:1 1 260px;line-height:1.5">
+          <strong>PDF screenplay attached:</strong>
+          <a href="{{ script.script_file.url }}" target="_blank" style="color:#3B3BDB;text-decoration:underline">{{ script.script_file.name }}</a>.
+          Readers currently view the PDF instead of text from this editor.
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <input type="file" id="replace-pdf-input" accept=".pdf,application/pdf" style="display:none">
+          <button type="button" id="replace-pdf-btn" style="padding:8px 14px;border:1px solid #D4D4D4;border-radius:8px;background:#fff;color:#111;font:500 13px Inter,sans-serif;cursor:pointer">Replace PDF</button>
+          <button type="button" id="remove-pdf-btn" style="padding:8px 14px;border:0;border-radius:8px;background:#3B3BDB;color:#fff;font:500 13px Inter,sans-serif;cursor:pointer">Use text editor instead</button>
+        </div>
+      </div>
+      {% endif %}
+
       <input type="hidden" name="body" id="body">
       
       <!-- Script Title Input -->
       <label for="t" style="position:absolute;left:-9999px">Title</label>
-      <input id="t" class="script-title-input" placeholder="Title" value="{% if script and script.title %}{{ script.title|escape }}{% elif episode and episode.title %}{{ episode.title|escape }}{% endif %}">
+      <input id="t" class="script-title-input" placeholder="Title" value="{% if episode and episode.title %}{{ episode.title|escape }}{% elif script and script.title %}{{ script.title|escape }}{% endif %}">
 
       <!-- Script Editor Host -->
       <div id="editor"></div>
@@ -150,31 +165,36 @@ body { margin: 0; font-family: Inter, sans-serif; background: #fff; color: #111;
 <div id="publish-modal" class="modal-backdrop">
   <div class="modal-dialog" role="dialog" aria-label="Publish">
     <div id="pub-form-view" style="display:flex;flex-direction:column;gap:18px">
-      <b style="font:600 28px Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif">Publish your script</b>
-      <span style="color:#555;font-size:14px">A few details so readers can find it. You can change them later.</span>
+      <b id="pub-modal-heading" style="font:600 28px Newsreader,'Noto Serif Ethiopic','Nyala','Abyssinica SIL',serif">Publish your script</b>
+      <span id="pub-modal-sub" style="color:#555;font-size:14px">A few details so readers can find it. You can change them later.</span>
       
+      {% if not episode %}
       <label for="fm" style="display:flex;flex-direction:column;gap:6px;font-size:14px;color:#333">Format
         <select id="fm" style="padding:12px;border:1px solid #D4D4D4;border-radius:10px;font:400 15px Inter,sans-serif;background:#fff">
-          <option value="FEATURE_FILM">Feature film</option>
+          <option value="FEATURE_FILM" {% if not script or script.script_format == 'FEATURE_FILM' %}selected{% endif %}>Feature film</option>
           <option value="SHORT_FILM">Short film</option>
-          <option value="EPISODIC">Series episode</option>
+          <option value="EPISODIC" {% if script and script.script_format == 'EPISODIC' %}selected{% endif %}>Series episode</option>
           <option value="STAGE_PLAY">Stage play</option>
         </select>
       </label>
       
       <label for="gn" style="display:flex;flex-direction:column;gap:6px;font-size:14px;color:#333">Genre
         <select id="gn" style="padding:12px;border:1px solid #D4D4D4;border-radius:10px;font:400 15px Inter,sans-serif;background:#fff">
-          <option value="Drama">Drama</option>
-          <option value="Comedy">Comedy</option>
-          <option value="Mystery">Mystery</option>
-          <option value="Romance">Romance</option>
-          <option value="Adventure">Adventure</option>
+          {% if script and script.genre and script.genre != 'Drama' and script.genre != 'Comedy' and script.genre != 'Mystery' and script.genre != 'Romance' and script.genre != 'Adventure' %}
+          <option value="{{ script.genre|escape }}" selected>{{ script.genre|escape }}</option>
+          {% endif %}
+          <option value="Drama" {% if not script or not script.genre or script.genre == 'Drama' %}selected{% endif %}>Drama</option>
+          <option value="Comedy" {% if script and script.genre == 'Comedy' %}selected{% endif %}>Comedy</option>
+          <option value="Mystery" {% if script and script.genre == 'Mystery' %}selected{% endif %}>Mystery</option>
+          <option value="Romance" {% if script and script.genre == 'Romance' %}selected{% endif %}>Romance</option>
+          <option value="Adventure" {% if script and script.genre == 'Adventure' %}selected{% endif %}>Adventure</option>
         </select>
       </label>
       
       <label for="lg2" style="display:flex;flex-direction:column;gap:6px;font-size:14px;color:#333">Logline
         <textarea id="lg2" placeholder="One sentence about your story" style="min-height:90px;padding:12px;border:1px solid #D4D4D4;border-radius:10px;font:400 15px Inter,sans-serif">{% if script and script.description %}{{ script.description|escape }}{% endif %}</textarea>
       </label>
+      {% endif %}
       
       <div style="display:flex;gap:12px;justify-content:flex-end;margin-top:8px">
         <button type="button" id="modal-cancel-btn" style="padding:10px 20px;border:1px solid #D4D4D4;border-radius:10px;background:#fff;color:#111;font:400 15px Inter,sans-serif;cursor:pointer">Cancel</button>
@@ -187,7 +207,7 @@ body { margin: 0; font-family: Inter, sans-serif; background: #fff; color: #111;
       <span style="color:#555">Readers can now find it on Mypen.</span>
       <div style="display:flex;gap:12px;justify-content:center;margin-top:10px">
         <button type="button" id="keep-writing-btn" style="padding:10px 20px;border:1px solid #D4D4D4;border-radius:10px;background:#fff;color:#111;font:400 15px Inter,sans-serif;cursor:pointer">Keep writing</button>
-        <a id="view-script-link" href="{% if script %}{% url 'read_script' script.id %}{% else %}#{% endif %}" style="padding:10px 22px;border-radius:10px;background:#3B3BDB;color:#fff;border:0;font:400 15px Inter,sans-serif;cursor:pointer;text-decoration:none">View it</a>
+        <a id="view-script-link" href="{% if episode %}{% url 'read_episode' episode.id %}{% elif script %}{% url 'read_script' script.id %}{% else %}#{% endif %}" style="padding:10px 22px;border-radius:10px;background:#3B3BDB;color:#fff;border:0;font:400 15px Inter,sans-serif;cursor:pointer;text-decoration:none">View it</a>
       </div>
     </div>
   </div>
@@ -199,16 +219,19 @@ body { margin: 0; font-family: Inter, sans-serif; background: #fff; color: #111;
   var rawScriptText = {{ script_text_json|default:'""'|safe }};
   var scriptId = {% if script %}{{ script.id }}{% else %}null{% endif %};
   var episodeId = {% if episode %}{{ episode.id }}{% else %}null{% endif %};
+  var isPublished = {% if episode %}{% if episode.status == 'PUBLISHED' %}true{% else %}false{% endif %}{% elif script and script.status == 'PUBLISHED' %}true{% else %}false{% endif %};
   var saveEndpoint = episodeId ? ("/ajax/save-episode/" + episodeId + "/") : (scriptId ? ("/ajax/save-script/" + scriptId + "/") : null);
+  var viewUrl = {% if episode %}"{% url 'read_episode' episode.id %}"{% elif script %}"{% url 'read_script' script.id %}"{% else %}null{% endif %};
 
   var editor = new ScriptEditor(document.getElementById("editor"), {
     text: rawScriptText,
     input: document.getElementById("body"),
     storageKey: "mypen-script-draft-" + (episodeId ? ("ep-" + episodeId) : (scriptId || "new")),
     onSave: function(text) {
-      return saveToBackend("DRAFT");
+      return saveToBackend(isPublished ? "PUBLISHED" : "DRAFT", false);
     }
   });
+  editor.setStatus(isPublished ? "Published" : "Draft");
 
   // Relocate title input between the top toolbar (.se-bar) and pages (.se-pages)
   var editorHost = document.getElementById("editor");
@@ -219,35 +242,52 @@ body { margin: 0; font-family: Inter, sans-serif; background: #fff; color: #111;
     editorHost.insertBefore(titleInput, pagesEl);
   }
 
-  // Inject Save Draft and Publish buttons into the top bar
+  // Inject Save and Publish/Update buttons into the top bar
+  var saveBtn, pubBtn, viewLink;
   if (barEl) {
-    var saveBtn = document.createElement("button");
+    saveBtn = document.createElement("button");
     saveBtn.type = "button";
     saveBtn.className = "se-btn";
     saveBtn.id = "save-draft-btn";
-    saveBtn.textContent = "Save draft";
+    saveBtn.textContent = isPublished ? "Save changes" : "Save draft";
     saveBtn.onclick = function() {
       editor.setStatus("Saving…");
-      saveToBackend("DRAFT").then(function() {
-        editor.setStatus("Saved just now");
-      }).catch(function() {
-        editor.setStatus("Offline. Saved on this device only.");
+      saveToBackend(isPublished ? "PUBLISHED" : "DRAFT", false).then(function() {
+        editor.setStatus(isPublished ? "Published • Saved just now" : "Saved just now");
+      }).catch(function(err) {
+        editor.setStatus(err && err.message ? err.message : "Offline. Saved on this device only.");
       });
     };
 
-    var pubBtn = document.createElement("button");
+    pubBtn = document.createElement("button");
     pubBtn.type = "button";
     pubBtn.className = "se-btn pub-btn";
     pubBtn.id = "open-publish-btn";
-    pubBtn.textContent = "Publish";
+    pubBtn.textContent = isPublished ? (episodeId ? "Republish" : "Update details") : "Publish";
     pubBtn.style.cssText = "background:#3B3BDB;color:#fff;border:0;padding:8px 18px;border-radius:10px;font-weight:600;cursor:pointer";
     pubBtn.onclick = function() {
+      var heading = document.getElementById("pub-modal-heading");
+      var submitBtn = document.getElementById("modal-publish-submit");
+      if (heading) {
+        heading.textContent = isPublished ? (episodeId ? "Update published episode" : "Update published script") : (episodeId ? "Publish your episode" : "Publish your script");
+      }
+      if (submitBtn) {
+        submitBtn.textContent = isPublished ? "Save & update" : "Publish now";
+      }
       document.getElementById("publish-modal").style.display = "flex";
       document.getElementById("pub-form-view").style.display = "flex";
       document.getElementById("pub-done-view").style.display = "none";
     };
 
     barEl.appendChild(saveBtn);
+    if (viewUrl) {
+      viewLink = document.createElement("a");
+      viewLink.href = viewUrl;
+      viewLink.className = "se-btn";
+      viewLink.textContent = isPublished ? "View live" : "Preview";
+      viewLink.style.textDecoration = "none";
+      barEl.appendChild(viewLink);
+    }
     barEl.appendChild(pubBtn);
   }
 
@@ -256,6 +296,63 @@ body { margin: 0; font-family: Inter, sans-serif; background: #fff; color: #111;
     titleInput.addEventListener("input", function() {
       editor.changed();
     });
+  }
+
+  // PDF replacement / switching to text editor
+  var replacePdfInput = document.getElementById("replace-pdf-input");
+  var replacePdfBtn = document.getElementById("replace-pdf-btn");
+  var removePdfBtn = document.getElementById("remove-pdf-btn");
+  if (replacePdfBtn && replacePdfInput && scriptId) {
+    replacePdfBtn.onclick = function() { replacePdfInput.click(); };
+    replacePdfInput.onchange = function() {
+      if (!replacePdfInput.files || !replacePdfInput.files[0]) return;
+      var fd = new FormData();
+      fd.append("script_file", replacePdfInput.files[0]);
+      fd.append("status", isPublished ? "PUBLISHED" : "DRAFT");
+      replacePdfBtn.disabled = true;
+      replacePdfBtn.textContent = "Uploading…";
+      fetch("/ajax/save-script/" + scriptId + "/", {
+        method: "POST",
+        headers: { "X-CSRFToken": "{{ csrf_token }}" },
+        body: fd
+      }).then(function(res) {
+        if (!res.ok) throw new Error("Upload failed");
+        return res.json();
+      }).then(function(data) {
+        if (data.status !== "success") throw new Error(data.message || "Upload failed");
+        window.location.reload();
+      }).catch(function(err) {
+        replacePdfBtn.disabled = false;
+        replacePdfBtn.textContent = "Replace PDF";
+        alert("Failed to replace PDF: " + (err.message || "Network error"));
+      });
+    };
+  }
+  if (removePdfBtn && scriptId) {
+    removePdfBtn.onclick = function() {
+      if (!confirm("Remove the attached PDF and display the text from this editor instead?")) return;
+      var fd = new FormData();
+      fd.append("remove_script_file", "1");
+      fd.append("content", editor.getText());
+      fd.append("page_count", editor.pageEls.length);
+      fd.append("title", (titleInput ? titleInput.value.trim() : "") || "Untitled Script");
+      fd.append("status", isPublished ? "PUBLISHED" : "DRAFT");
+      removePdfBtn.disabled = true;
+      fetch("/ajax/save-script/" + scriptId + "/", {
+        method: "POST",
+        headers: { "X-CSRFToken": "{{ csrf_token }}" },
+        body: fd
+      }).then(function(res) {
+        if (!res.ok) throw new Error("Update failed");
+        return res.json();
+      }).then(function(data) {
+        if (data.status !== "success") throw new Error(data.message || "Update failed");
+        window.location.reload();
+      }).catch(function(err) {
+        removePdfBtn.disabled = false;
+        alert("Failed to remove PDF: " + (err.message || "Network error"));
+      });
+    };
   }
 
   // Publish modal controls
@@ -274,28 +371,45 @@ body { margin: 0; font-family: Inter, sans-serif; background: #fff; color: #111;
     var btn = this;
     btn.disabled = true;
     btn.textContent = "Publishing…";
-    saveToBackend("PUBLISHED").then(function() {
+    saveToBackend("PUBLISHED", true).then(function() {
+      isPublished = true;
       btn.disabled = false;
-      btn.textContent = "Publish now";
+      btn.textContent = "Save & update";
+      if (saveBtn) saveBtn.textContent = "Save changes";
+      if (pubBtn) pubBtn.textContent = episodeId ? "Republish" : "Update details";
+      if (viewLink) viewLink.textContent = "View live";
       document.getElementById("pub-form-view").style.display = "none";
       document.getElementById("pub-done-view").style.display = "flex";
-      editor.setStatus("Script • Saved");
+      editor.setStatus("Published • Saved");
     }).catch(function(err) {
       btn.disabled = false;
-      btn.textContent = "Publish now";
+      btn.textContent = isPublished ? "Save & update" : "Publish now";
       alert("Failed to publish: " + (err.message || "Network error"));
     });
   };
 
-  function saveToBackend(status) {
-    var title = (titleInput ? titleInput.value.trim() : "") || "Untitled Script";
+  function saveToBackend(status, includeMetadata) {
+    var title = (titleInput ? titleInput.value.trim() : "") || (episodeId ? "Untitled Episode" : "Untitled Script");
     var content = editor.getText();
     var pageCount = editor.pageEls.length;
-    var format = document.getElementById("fm") ? document.getElementById("fm").value : "";
-    var genre = document.getElementById("gn") ? document.getElementById("gn").value : "";
-    var logline = document.getElementById("lg2") ? document.getElementById("lg2").value.trim() : "";
 
     if (!saveEndpoint) return Promise.resolve();
+
+    var payload = {
+      title: title,
+      content: content,
+      page_count: pageCount,
+      status: status
+    };
+
+    if (includeMetadata && !episodeId) {
+      var fmEl = document.getElementById("fm");
+      var gnEl = document.getElementById("gn");
+      var lgEl = document.getElementById("lg2");
+      if (fmEl) payload.script_format = fmEl.value;
+      if (gnEl) payload.genre = gnEl.value;
+      if (lgEl) payload.description = lgEl.value.trim();
+    }
 
     return fetch(saveEndpoint, {
       method: "POST",
@@ -303,15 +417,19 @@ body { margin: 0; font-family: Inter, sans-serif; background: #fff; color: #111;
         "Content-Type": "application/json",
         "X-CSRFToken": "{{ csrf_token }}"
       },
-      body: JSON.stringify({
-        title: title,
-        content: content,
-        page_count: pageCount,
-        status: status,
-        script_format: format,
-        genre: genre,
-        description: logline
-      })
+      body: JSON.stringify(payload)
+    }).then(function(res) {
+      if (!res.ok) {
+        return res.json().catch(function() { return {}; }).then(function(errData) {
+          throw new Error(errData.message || ("Save failed (" + res.status + ")"));
+        });
+      }
+      return res.json().then(function(data) {
+        if (data.status !== "success") {
+          throw new Error(data.message || "Save failed");
+        }
+        return data;
+      });
     });
   }
 })();

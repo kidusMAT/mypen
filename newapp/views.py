@@ -54,6 +54,43 @@ def clean_html_text(text):
     parser.feed(text)
     return parser.get_text()
 
+
+def _script_content_to_plain_text(raw):
+    if not raw:
+        return ""
+    stripped = raw.strip()
+    if stripped.startswith('[') or stripped.startswith('{'):
+        try:
+            parsed = json.loads(stripped)
+            items = parsed if isinstance(parsed, list) else (parsed.get('content') if isinstance(parsed, dict) else None)
+            if isinstance(items, list):
+                out = []
+                for item in items:
+                    if not isinstance(item, dict):
+                        continue
+                    ltype = (item.get('type') or 'action').lower()
+                    text = (item.get('text') or '').strip()
+                    if not text:
+                        continue
+                    if ltype in ('character', 'parenthetical'):
+                        out.append('\t\t' + text)
+                    elif ltype == 'dialogue':
+                        out.append('\t' + text)
+                    elif ltype == 'transition':
+                        out.append('\t\t\t' + text)
+                    else:
+                        out.append(text)
+                return '\n'.join(out)
+        except (ValueError, TypeError):
+            pass
+    if re.search(r'<(?:p|div|br|span|h[1-6]|li)\b', raw, re.I):
+        return clean_html_text(raw)
+    return raw
+
+
+def _safe_json_for_script_tag(value):
+    return json.dumps(value).replace('<', '\\u003c').replace('>', '\\u003e').replace('&', '\\u0026')
+
 def coming_soon(request):
     feature = request.GET.get('feature', 'This feature')
     return render(request, 'newapp/coming_soon.html', {'feature': feature})
@@ -850,7 +887,11 @@ def write(request):
                 script = Script.objects.filter(id=script_id).first()
             elif request.user.is_authenticated:
                 script = Script.objects.filter(author=request.user).order_by('-last_saved', '-id').first()
-            return render(request, 'newapp/write_script.html', {'script': script})
+            script_text = _script_content_to_plain_text(script.content if script else "")
+            return render(request, 'newapp/write_script.html', {
+                'script': script,
+                'script_text_json': _safe_json_for_script_tag(script_text),
+            })
         elif write_type == 'book':
             chapter_id = request.GET.get('id') or request.GET.get('chapter_id')
             chapter = None
@@ -1834,7 +1875,16 @@ def write_script(request, script_id):
             script = get_object_or_404(Script, id=script_id)
     else:
         script = get_object_or_404(Script, id=script_id)
-    return render(request, 'newapp/write_script.html', {'script': script})
+    if script.script_format == 'EPISODIC' and request.user.is_authenticated and script.author == request.user:
+        first_ep = script.episodes.order_by('order').first()
+        if first_ep:
+            return redirect('write_episode', episode_id=first_ep.id)
+        return redirect('manage_script', script_id=script.id)
+    script_text = _script_content_to_plain_text(script.content)
+    return render(request, 'newapp/write_script.html', {
+        'script': script,
+        'script_text_json': _safe_json_for_script_tag(script_text),
+    })
 
 @login_required
 @require_POST
@@ -1917,22 +1967,28 @@ def read_script(request, script_id):
 def save_script_ajax(request, script_id):
     script = get_object_or_404(Script, id=script_id, author=request.user)
     try:
-        # Check if multipart form data (for cover image) or json
+        # Check if multipart form data (for cover image / script file) or json
         if request.content_type.split(';')[0] == 'application/json':
             data = json.loads(request.body)
             content = data.get('content')
             page_count = data.get('page_count')
-            status = data.get('status') # DRAFT or PUBLISHED
+            status = data.get('status')  # DRAFT or PUBLISHED
             title = data.get('title')
             description = data.get('description')
             genre = data.get('genre')
             script_format = data.get('script_format')
-            
+
             if content is not None:
                 script.content = content
             if page_count is not None:
-                script.page_count = page_count
-            if status:
+                try:
+                    script.page_count = int(page_count)
+                except (TypeError, ValueError):
+                    pass
+            # Never downgrade a PUBLISHED script back to DRAFT on a plain save/autosave.
+            if status == 'PUBLISHED':
+                script.status = 'PUBLISHED'
+            elif script.status != 'PUBLISHED' and status in ('DRAFT', 'PUBLISHED'):
                 script.status = status
             if title:
                 script.title = title
@@ -1942,11 +1998,11 @@ def save_script_ajax(request, script_id):
                 script.genre = genre
             if script_format in ('FEATURE_FILM', 'EPISODIC'):
                 script.script_format = script_format
-                
+
             script.save()
-            return JsonResponse({'status': 'success', 'message': 'Script saved'})
+            return JsonResponse({'status': 'success', 'message': 'Script saved', 'script_status': script.status})
         else:
-            # Multipart form (e.g. for cover image + data)
+            # Multipart form (e.g. for cover image, PDF script file, + data)
             title = request.POST.get('title')
             description = request.POST.get('description')
             genre = request.POST.get('genre')
@@ -1955,25 +2011,51 @@ def save_script_ajax(request, script_id):
             page_count = request.POST.get('page_count')
             status = request.POST.get('status')
             cover = request.FILES.get('cover_image')
+            script_file = request.FILES.get('script_file')
+            remove_script_file = request.POST.get('remove_script_file')
 
-            if title: script.title = title
-            if description is not None: script.description = description
-            if genre is not None: script.genre = genre
-            if script_format in ('FEATURE_FILM', 'EPISODIC'): script.script_format = script_format
-            if content: script.content = content
-            if page_count: script.page_count = page_count
-            if status: script.status = status
-            if cover: script.cover_image = cover
-            
+            if title:
+                script.title = title
+            if description is not None:
+                script.description = description
+            if genre is not None:
+                script.genre = genre
+            if script_format in ('FEATURE_FILM', 'EPISODIC'):
+                script.script_format = script_format
+            if content is not None:
+                script.content = content
+            if page_count is not None and page_count != '':
+                try:
+                    script.page_count = int(page_count)
+                except (TypeError, ValueError):
+                    pass
+            if status == 'PUBLISHED':
+                script.status = 'PUBLISHED'
+            elif script.status != 'PUBLISHED' and status in ('DRAFT', 'PUBLISHED'):
+                script.status = status
+            if cover:
+                script.cover_image = cover
+            if remove_script_file in ('1', 'true', 'True'):
+                script.script_file = None
+            if script_file:
+                script.script_file = script_file
+
             script.save()
-            return JsonResponse({'status': 'success', 'message': 'Script published/updated'})
+            return JsonResponse({'status': 'success', 'message': 'Script published/updated', 'script_status': script.status})
 
     except Exception as e:
         return JsonResponse({'status': 'error', 'message': str(e)}, status=400)
+
+
 @login_required
 def write_episode(request, episode_id):
     episode = get_object_or_404(ScriptEpisode, id=episode_id, script__author=request.user)
-    return render(request, 'newapp/write_script.html', {'episode': episode, 'script': episode.script})
+    episode_text = _script_content_to_plain_text(episode.content)
+    return render(request, 'newapp/write_script.html', {
+        'episode': episode,
+        'script': episode.script,
+        'script_text_json': _safe_json_for_script_tag(episode_text),
+    })
 
 def read_episode(request, episode_id):
     episode = get_object_or_404(ScriptEpisode, id=episode_id)

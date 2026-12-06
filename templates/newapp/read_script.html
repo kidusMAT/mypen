@@ -568,6 +568,17 @@
                     by <a href="{% url 'profile_view' script.author.username %}" style="color: #111; text-decoration: underline;">{{ script.author.username }}</a> &bull; {{ script.genre|default:"Drama" }}
                 </div>
 
+                {% if user.is_authenticated and user == script.author %}
+                <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px;">
+                    {% if episode %}
+                    <a href="{% url 'write_episode' episode.id %}" style="display:inline-flex;align-items:center;padding:10px 18px;border-radius:10px;background:#3B3BDB;color:#fff;text-decoration:none;font:500 14px Inter,sans-serif;">Edit episode</a>
+                    {% else %}
+                    <a href="{% url 'write_script' script.id %}" style="display:inline-flex;align-items:center;padding:10px 18px;border-radius:10px;background:#3B3BDB;color:#fff;text-decoration:none;font:500 14px Inter,sans-serif;">Edit screenplay</a>
+                    {% endif %}
+                    <a href="{% url 'manage_script' script.id %}" style="display:inline-flex;align-items:center;padding:10px 16px;border-radius:10px;border:1px solid #D4D4D4;background:#fff;color:#111;text-decoration:none;font:500 14px Inter,sans-serif;">Manage</a>
+                </div>
+                {% endif %}
+
                 <!-- Mode Toggles & Zoom -->
                 <div class="mode-toggle-group">
                     <button type="button" class="mode-pill active" onclick="switchScriptView('screenplay', this)">Script</button>
