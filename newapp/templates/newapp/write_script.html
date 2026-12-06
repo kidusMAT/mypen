@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mypen Write a script</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Serif+Ethiopic:wght@300;400;500;600&family=Noto+Sans+Ethiopic:wght@100..900&family=Courier+Prime:wght@400;700&display=swap">
-<link rel="stylesheet" href="{% static 'script-editor.css' %}?v=2">
+<link rel="stylesheet" href="{% static 'script-editor.css' %}?v=3">
 <style>
 body { margin: 0; font-family: Inter, sans-serif; background: #fff; color: #111; }
 .mp-mob { display: none; flex: 1 1 100%; box-sizing: border-box; padding: 10px 16px; border-bottom: 1px solid #ECECEC; background: #fff; }
@@ -213,7 +213,7 @@ body { margin: 0; font-family: Inter, sans-serif; background: #fff; color: #111;
   </div>
 </div>
 
-<script src="{% static 'script-editor.js' %}?v=3"></script>
+<script src="{% static 'script-editor.js' %}?v=4"></script>
 <script>
 (function() {
   var rawScriptText = {{ script_text_json|default:'""'|safe }};

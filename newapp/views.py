@@ -55,6 +55,103 @@ def clean_html_text(text):
     return parser.get_text()
 
 
+class _ScriptHTMLBlockParser(HTMLParser):
+    """Extract typed screenplay blocks from legacy sc-line-* / script-* HTML."""
+
+    _TYPE_MAP = (
+        ('scene', 'scene'),
+        ('character', 'character'),
+        ('parenthetical', 'parenthetical'),
+        ('dialogue', 'dialogue'),
+        ('transition', 'transition'),
+        ('action', 'action'),
+        ('left', 'action'),
+        ('auto-normal', 'action'),
+    )
+
+    def __init__(self):
+        super().__init__()
+        self.blocks = []
+        self.has_script_classes = False
+        self._stack = []
+        self._cur_type = None
+        self._cur_buf = []
+
+    def _detect_type(self, cls_str):
+        cls_lower = (cls_str or '').lower()
+        for key, mapped in self._TYPE_MAP:
+            if f'sc-line-{key}' in cls_lower or f'script-{key}' in cls_lower or key == cls_lower.strip():
+                self.has_script_classes = True
+                return mapped
+        if 'auto-normal' in cls_lower:
+            self.has_script_classes = True
+            return 'action'
+        return None
+
+    def _flush(self):
+        if self._cur_buf:
+            text = ''.join(self._cur_buf).strip()
+            if text:
+                self.blocks.append((self._cur_type or 'action', text))
+        self._cur_buf = []
+        self._cur_type = None
+
+    def handle_starttag(self, tag, attrs):
+        tag_l = tag.lower()
+        if tag_l == 'br':
+            if self._cur_type is not None:
+                self._cur_buf.append('\n')
+            return
+        if tag_l in ('div', 'p', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'):
+            attr_dict = dict(attrs)
+            detected = self._detect_type(attr_dict.get('class', ''))
+            if detected is not None or not self._stack:
+                self._flush()
+                self._cur_type = detected or 'action'
+            self._stack.append(tag_l)
+
+    def handle_endtag(self, tag):
+        tag_l = tag.lower()
+        if tag_l in ('div', 'p', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6') and self._stack:
+            self._stack.pop()
+            if not self._stack:
+                self._flush()
+
+    def handle_data(self, data):
+        if self._cur_type is not None:
+            self._cur_buf.append(data)
+        elif data.strip():
+            self._cur_type = 'action'
+            self._cur_buf.append(data)
+
+
+def _format_script_blocks(blocks):
+    """Format (block_type, text) pairs into ScriptEditor tab-indented plain text."""
+    parts = []
+    prev_type = None
+    for ltype, raw_text in blocks:
+        text = (raw_text or '').replace('\r\n', '\n').replace('\r', '\n').strip()
+        if not text:
+            continue
+        if ltype in ('character', 'parenthetical'):
+            formatted = '\n'.join('\t\t' + ln.strip() for ln in text.split('\n') if ln.strip())
+        elif ltype == 'dialogue':
+            formatted = '\n'.join('\t' + ln.strip() for ln in text.split('\n') if ln.strip())
+        elif ltype == 'transition':
+            formatted = '\n'.join('\t\t\t' + ln.strip() for ln in text.split('\n') if ln.strip())
+        else:
+            formatted = '\n'.join(ln.strip() for ln in text.split('\n') if ln.strip())
+
+        if not parts:
+            parts.append(formatted)
+        elif prev_type in ('character', 'parenthetical') and ltype in ('parenthetical', 'dialogue'):
+            parts.append('\n' + formatted)
+        else:
+            parts.append('\n\n' + formatted)
+        prev_type = ltype
+    return ''.join(parts)
+
+
 def _script_content_to_plain_text(raw):
     if not raw:
         return ""
@@ -64,26 +161,20 @@ def _script_content_to_plain_text(raw):
             parsed = json.loads(stripped)
             items = parsed if isinstance(parsed, list) else (parsed.get('content') if isinstance(parsed, dict) else None)
             if isinstance(items, list):
-                out = []
-                for item in items:
-                    if not isinstance(item, dict):
-                        continue
-                    ltype = (item.get('type') or 'action').lower()
-                    text = (item.get('text') or '').strip()
-                    if not text:
-                        continue
-                    if ltype in ('character', 'parenthetical'):
-                        out.append('\t\t' + text)
-                    elif ltype == 'dialogue':
-                        out.append('\t' + text)
-                    elif ltype == 'transition':
-                        out.append('\t\t\t' + text)
-                    else:
-                        out.append(text)
-                return '\n'.join(out)
+                blocks = [
+                    ((item.get('type') or 'action').lower(), item.get('text') or '')
+                    for item in items if isinstance(item, dict)
+                ]
+                return _format_script_blocks(blocks)
         except (ValueError, TypeError):
             pass
     if re.search(r'<(?:p|div|br|span|h[1-6]|li)\b', raw, re.I):
+        parser = _ScriptHTMLBlockParser()
+        parser.feed(raw)
+        parser.close()
+        parser._flush()
+        if parser.has_script_classes and parser.blocks:
+            return _format_script_blocks(parser.blocks)
         return clean_html_text(raw)
     return raw
 
