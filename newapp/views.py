@@ -3850,7 +3850,6 @@ def sunday_issue(request, issue_number=None):
         Book.objects.filter(status__in=['PUBLISHED', 'FINISHED'])
         .order_by('-handpicked', '-views', '-created_at')
         .first()
-        or Book.objects.order_by('-views', '-created_at').first()
     )
     book_excerpt = ''
     book_author_name = ''
@@ -3870,7 +3869,6 @@ def sunday_issue(request, issue_number=None):
         Poem.objects.filter(status__in=['PUBLISHED', 'FINISHED'])
         .order_by('-handpicked', '-created_at')
         .first()
-        or Poem.objects.order_by('-created_at').first()
     )
     poem_lines = []
     poem_author_name = ''
@@ -3952,13 +3950,11 @@ def sunday_archive(request):
         Book.objects.filter(status__in=['PUBLISHED', 'FINISHED'])
         .order_by('-handpicked', '-views', '-created_at')
         .first()
-        or Book.objects.order_by('-views', '-created_at').first()
     )
     fallback_poem = (
         Poem.objects.filter(status__in=['PUBLISHED', 'FINISHED'])
         .order_by('-handpicked', '-created_at')
         .first()
-        or Poem.objects.order_by('-created_at').first()
     )
     fallback_confession = (
         Confession.objects.annotate(num_likes=models.Count('likes'))
@@ -4011,7 +4007,6 @@ def screen_issue(request, issue_number=None):
             Script.objects.filter(status='PUBLISHED')
             .order_by('-handpicked', '-views', '-created_at')
             .first()
-            or Script.objects.order_by('-views', '-created_at').first()
         )
     )
 
@@ -4094,12 +4089,11 @@ def newsstand(request):
 
     top_book = (
         sunday.featured_book if (sunday and sunday.featured_book)
-        else (Book.objects.filter(status__in=['PUBLISHED', 'FINISHED']).order_by('-handpicked', '-views', '-created_at').first()
-              or Book.objects.order_by('-views', '-created_at').first())
+        else Book.objects.filter(status__in=['PUBLISHED', 'FINISHED']).order_by('-handpicked', '-views', '-created_at').first()
     )
     poems_qs = list(
         Poem.objects.filter(status__in=['PUBLISHED', 'FINISHED']).order_by('-handpicked', '-created_at')[:3]
-    ) or list(Poem.objects.order_by('-created_at')[:3])
+    )
     top_poem = (sunday.featured_poem if (sunday and sunday.featured_poem) else (poems_qs[0] if poems_qs else None))
     second_poem = poems_qs[1] if len(poems_qs) > 1 else top_poem
 
@@ -4114,8 +4108,7 @@ def newsstand(request):
 
     top_script = (
         screen.featured_script if (screen and screen.featured_script)
-        else (Script.objects.filter(status='PUBLISHED').order_by('-handpicked', '-views', '-created_at').first()
-              or Script.objects.order_by('-views', '-created_at').first())
+        else Script.objects.filter(status='PUBLISHED').order_by('-handpicked', '-views', '-created_at').first()
     )
     latest_contest = Contest.objects.filter(status='ACTIVE').order_by('-created_at').first() or Contest.objects.order_by('-created_at').first()
 
@@ -4210,7 +4203,7 @@ def verse_issue(request, issue_number=None):
     all_poems = list(
         Poem.objects.filter(status__in=['PUBLISHED', 'FINISHED'])
         .order_by('-handpicked', '-created_at')
-    ) or list(Poem.objects.order_by('-created_at'))
+    )
 
     poem = issue.featured_poem if (issue and issue.featured_poem) else (all_poems[0] if all_poems else None)
 
@@ -4432,18 +4425,9 @@ def admin_issue_builder(request):
             return u.authorprofile.pen_name
         return u.get_full_name() or u.username
 
-    books_qs = (
-        Book.objects.filter(status__in=['PUBLISHED', 'FINISHED']).select_related('author').order_by('-handpicked', '-views', '-created_at')[:3]
-        or Book.objects.select_related('author').order_by('-views', '-created_at')[:3]
-    )
-    poems_qs = (
-        Poem.objects.filter(status__in=['PUBLISHED', 'FINISHED']).select_related('author').order_by('-handpicked', '-created_at')[:3]
-        or Poem.objects.select_related('author').order_by('-created_at')[:3]
-    )
-    scripts_qs = (
-        Script.objects.filter(status='PUBLISHED').select_related('author').order_by('-handpicked', '-views', '-created_at')[:3]
-        or Script.objects.select_related('author').order_by('-views', '-created_at')[:3]
-    )
+    books_qs = Book.objects.filter(status__in=['PUBLISHED', 'FINISHED']).select_related('author').order_by('-handpicked', '-views', '-created_at')[:3]
+    poems_qs = Poem.objects.filter(status__in=['PUBLISHED', 'FINISHED']).select_related('author').order_by('-handpicked', '-created_at')[:3]
+    scripts_qs = Script.objects.filter(status='PUBLISHED').select_related('author').order_by('-handpicked', '-views', '-created_at')[:3]
     confs_qs = Confession.objects.annotate(num_likes=models.Count('likes')).order_by('-num_likes', '-created_at')[:3]
     whispers_qs = ConfessionComment.objects.order_by('-created_at')[:3]
     contests_qs = Contest.objects.order_by('-created_at')[:3]
@@ -4531,7 +4515,7 @@ def admin_issue_builder(request):
                 'id': None,
                 'title': 'Five poems, auto-picked',
                 'by': 'Most recent & liked poems',
-                'stat': f"{Poem.objects.count()} poems on Mypen",
+                'stat': f"{Poem.objects.filter(status__in=['PUBLISHED', 'FINISHED']).count()} poems on Mypen",
                 'href': reverse('poems'),
                 'consent': True,
             }
