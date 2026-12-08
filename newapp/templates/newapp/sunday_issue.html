@@ -395,7 +395,7 @@ function toggleSundaySub() {
 
 function toggleSundayFelt(confessionId) {
     {% if user.is_authenticated %}
-    fetch('/ajax/confession/' + confessionId + '/like/', {
+    fetch('/ajax/confessions/' + confessionId + '/like/', {
         method: 'POST',
         headers: {
             'X-CSRFToken': '{{ csrf_token }}',

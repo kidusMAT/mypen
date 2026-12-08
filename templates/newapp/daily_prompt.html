@@ -416,11 +416,16 @@
     <main class="mypen-main">
         <div class="prompt-banner">
             <span class="prompt-badge">TODAY’S PROMPT</span>
+            {% if has_prompt %}
             <h1 class="prompt-heading">{{ today_prompt }}</h1>
+            {% else %}
+            <h1 class="prompt-heading" style="color: #555; font-size: 28px;">No writing prompt posted yet.</h1>
+            {% endif %}
         </div>
 
         <div class="prompt-body-layout">
             <div class="prompt-input-col">
+                {% if has_prompt %}
                 <form method="POST" action="{% url 'daily_prompt' %}">
                     {% csrf_token %}
                     <label for="pr" style="position: absolute; left: -9999px;">Your answer</label>
@@ -445,6 +450,11 @@
                     No answers posted yet. Be the first to answer today's prompt!
                 </div>
                 {% endfor %}
+                {% else %}
+                <div class="answer-card" style="color: #666;">
+                    Today's writing prompt has not been published yet. Check back soon!
+                </div>
+                {% endif %}
             </div>
 
             <aside class="prompt-side-col">

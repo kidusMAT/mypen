@@ -353,7 +353,7 @@ def create_content(request):
                 content='',
                 status='DRAFT'
             )
-            url = f"/book/write/{chapter.id}/"
+            url = f"/chapter/write/{chapter.id}/"
             if req_contest:
                 url += f"?contest={req_contest}"
             return redirect(url)
@@ -437,6 +437,17 @@ def view_chapter(request, chapter_id):
 from django.contrib.auth.models import User
 from django.db.models import Sum
 
+def _get_active_daily_prompt(today=None):
+    from django.utils import timezone
+    from .models import DailyPrompt
+    if today is None:
+        today = timezone.localdate()
+    prompt_obj = DailyPrompt.objects.filter(show_date=today).first()
+    if not prompt_obj:
+        prompt_obj = DailyPrompt.objects.filter(show_date__lte=today).order_by('-show_date').first()
+    return prompt_obj, today
+
+
 def index(request):
     handpicked_books = list(Book.objects.filter(status__in=['PUBLISHED', 'FINISHED']).select_related('author').annotate(
         total_likes=Count('likes', distinct=True),
@@ -460,17 +471,9 @@ def index(request):
     if not poem_snippet:
         poem_snippet = poem_of_the_day.title if poem_of_the_day else "Read today's featured poetry..."
 
-    # Today's daily prompt
-    daily_prompts = [
-        "Write about a moment when time seemed to stand still, or the rain revealed a hidden secret.",
-        "A sealed envelope found inside an old book at an abandoned railway station.",
-        "The conversation you rehearsed a hundred times in your mind, but never had.",
-        "The smell of petrichor and coffee at dawn in an unfamiliar city.",
-        "A forgotten promise whispered beneath the acacia tree before the seasons turned."
-    ]
-    import datetime
-    today_index = datetime.date.today().timetuple().tm_yday % len(daily_prompts)
-    today_prompt = daily_prompts[today_index]
+    # Today's daily prompt from database
+    prompt_obj, _ = _get_active_daily_prompt()
+    today_prompt = prompt_obj.prompt_text if prompt_obj else ""
 
     # Calculate statistics
     writers_count = User.objects.filter(
@@ -3174,53 +3177,39 @@ def join_contest(request, contest_id):
 def notifications_page(request):
     notifications = []
     if request.user.is_authenticated:
-        from .models import Book, ChapterComment
-        user_books = Book.objects.filter(author=request.user)
-        comments = ChapterComment.objects.filter(chapter__book__in=user_books).select_related('user', 'chapter__book').order_by('-created_at')[:15]
-        for c in comments:
-            notifications.append({
-                'text': f"{c.user.username} commented on {c.chapter.book.title}",
-                'created_at': c.created_at,
-                'url': f"/chapter/{c.chapter.id}/read/",
-                'unread': True
-            })
+        from .models import AuthorProfile, ProfileComment
+        profile = AuthorProfile.objects.filter(user=request.user).first()
+        if profile:
+            comments = (
+                ProfileComment.objects.filter(profile=profile)
+                .exclude(author=request.user)
+                .select_related('author')
+                .order_by('-created_at')[:15]
+            )
+            for c in comments:
+                notifications.append({
+                    'text': f"{c.author.username} left a comment on your profile",
+                    'created_at': c.created_at,
+                    'url': f"/profile/{request.user.username}/",
+                    'unread': True
+                })
     return render(request, 'newapp/notifications.html', {'notifications': notifications})
 
 def daily_prompt(request):
     import datetime
-    from .models import DailyPrompt, PromptResponse
+    from .models import PromptResponse
 
-    prompts_pool = [
-        "Write about a door that has never been opened until tonight.",
-        "Describe a character who realizes they were in someone else's memory all along.",
-        "A sudden storm traps three strangers inside an abandoned bookstore.",
-        "Write about an unsent letter discovered thirty years after it was written.",
-        "The first five minutes after the power went out across the entire country.",
-        "A quiet conversation at a train station before the final departure.",
-        "Write about a secret kept to protect someone who never asked for protection."
-    ]
-    today = datetime.date.today()
-    prompt_index = (today.year * 365 + today.timetuple().tm_yday) % len(prompts_pool)
-
-    prompt_obj = DailyPrompt.objects.filter(show_date=today).first()
-    if not prompt_obj:
-        prompt_obj = DailyPrompt.objects.filter(show_date__lte=today).order_by('-show_date').first()
-
-    today_prompt = prompt_obj.prompt_text if prompt_obj else prompts_pool[prompt_index]
+    prompt_obj, today = _get_active_daily_prompt()
+    today_prompt = prompt_obj.prompt_text if prompt_obj else ""
 
     submitted = False
     user_answer = ""
     session_answers = request.session.get('daily_prompt_answers', {})
     today_key = today.isoformat()
 
-    if request.method == 'POST':
+    if request.method == 'POST' and prompt_obj:
         user_answer = request.POST.get('answer', '').strip()
         if user_answer:
-            if not prompt_obj:
-                prompt_obj, _ = DailyPrompt.objects.get_or_create(
-                    show_date=today,
-                    defaults={'prompt_text': today_prompt}
-                )
             if request.user.is_authenticated:
                 author_name = (
                     request.user.authorprofile.pen_name
@@ -3243,7 +3232,7 @@ def daily_prompt(request):
         if existing:
             submitted = True
             user_answer = existing.answer_text
-    elif today_key in session_answers:
+    elif prompt_obj and today_key in session_answers:
         submitted = True
         user_answer = session_answers[today_key]
 
@@ -3261,7 +3250,7 @@ def daily_prompt(request):
             PromptResponse.objects.filter(user=request.user)
             .values_list('prompt__show_date', flat=True)
         )
-        if today_key in session_answers:
+        if prompt_obj and today_key in session_answers:
             answered_dates.add(today)
         streak_count = 0
         check_day = today if (today in answered_dates) else (today - datetime.timedelta(days=1))
@@ -3284,6 +3273,7 @@ def daily_prompt(request):
         ]
 
     return render(request, 'newapp/daily_prompt.html', {
+        'has_prompt': prompt_obj is not None,
         'today_prompt': today_prompt,
         'submitted': submitted,
         'user_answer': user_answer,
@@ -3755,7 +3745,7 @@ def admin_featured(request):
     handpicked_poem = Poem.objects.filter(handpicked=True).first()
     current_poem_id = handpicked_poem.id if handpicked_poem else (poems.first().id if poems.exists() else None)
 
-    db_prompt = DailyPrompt.objects.filter(show_date=today_obj).first() or DailyPrompt.objects.first()
+    db_prompt, _ = _get_active_daily_prompt(today_obj)
     current_prompt = db_prompt.prompt_text if db_prompt else ""
 
     context = {

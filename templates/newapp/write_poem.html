@@ -254,7 +254,7 @@
             <span style="color:#555">Readers can now find it on Mypen.</span>
             <div style="display:flex;gap:12px;justify-content:center;margin-top:12px">
                 <button type="button" onclick="closePublishModal()" style="padding:10px 20px;border:1px solid #D4D4D4;border-radius:10px;background:#fff;color:#111;font:400 15px Inter,sans-serif;cursor:pointer">Keep writing</button>
-                <a id="viewPoemLink" href="#" style="padding:10px 22px;border-radius:10px;background:#3B3BDB;color:#fff;border:0;font:400 15px Inter,sans-serif;cursor:pointer;text-decoration:none">View it</a>
+                <a id="viewPoemLink" href="{% if poem %}{% url 'read_poem' poem.id %}{% else %}#{% endif %}" style="padding:10px 22px;border-radius:10px;background:#3B3BDB;color:#fff;border:0;font:400 15px Inter,sans-serif;cursor:pointer;text-decoration:none">View it</a>
             </div>
         </div>
 
@@ -374,7 +374,7 @@ function savePoemAjax(status) {
             if (data.status === 'success' && data.poem_id) {
                 poemId = data.poem_id;
                 autosaveLabel.textContent = `Poem · ${status === 'PUBLISHED' ? 'Published' : 'Saved'}`;
-                viewPoemLink.href = `/poem/${poemId}/read/`;
+                viewPoemLink.href = `/poem/read/${poemId}/`;
                 history.replaceState(null, '', `/poem/write/${poemId}/`);
             }
         })
@@ -400,7 +400,7 @@ function savePoemAjax(status) {
     .then(data => {
         if (data.status === 'success') {
             autosaveLabel.textContent = `Poem · ${status === 'PUBLISHED' ? 'Published' : 'Saved'}`;
-            viewPoemLink.href = `/poem/${poemId}/read/`;
+            viewPoemLink.href = `/poem/read/${poemId}/`;
         }
     })
     .catch(() => {
@@ -443,7 +443,7 @@ function publishPoemNow() {
         if (data.status === 'success') {
             if (data.poem_id) poemId = data.poem_id;
             autosaveLabel.textContent = 'Poem · Published';
-            viewPoemLink.href = `/poem/${poemId}/read/`;
+            viewPoemLink.href = `/poem/read/${poemId}/`;
             publishFormSection.style.display = 'none';
             publishSuccessSection.style.display = 'flex';
         } else {
